@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Playful smiling star icon centered safely inside 66dp zone -->
+    <path
+        android:fillColor="#FFD34D"
+        android:strokeColor="#33305A"
+        android:strokeWidth="3.5"
+        android:strokeLineJoin="round"
+        android:pathData="M54,25 L61.5,41 L78.5,43 L66,55.5 L69.5,72.5 L54,64 L38.5,72.5 L42,55.5 L29.5,43 L46.5,41 Z" />
+
+    <path
+        android:fillColor="#33305A"
+        android:pathData="M46,47.5 A2.5,2.5 0 1 1 46,47.49 Z" />
+
+    <path
+        android:fillColor="#33305A"
+        android:pathData="M62,47.5 A2.5,2.5 0 1 1 62,47.49 Z" />
+
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#33305A"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M47,54 Q54,61 61,54" />
+
+    <path
+        android:fillColor="#FF8FB1"
+        android:pathData="M42,52 A2.5,2 0 1 1 42,51.99 Z" />
+    <path
+        android:fillColor="#FF8FB1"
+        android:pathData="M66,52 A2.5,2 0 1 1 66,51.99 Z" />
+
+    <path
+        android:fillColor="#FF6B6B"
+        android:strokeColor="#33305A"
+        android:strokeWidth="1.5"
+        android:pathData="M78,28 L80,33 L85,35 L80,37 L78,42 L76,37 L71,35 L76,33 Z" />
+
+    <path
+        android:fillColor="#58C9E8"
+        android:strokeColor="#33305A"
+        android:strokeWidth="1.5"
+        android:pathData="M28,62 L29.5,65.5 L33,67 L29.5,68.5 L28,72 L26.5,68.5 L23,67 L26.5,65.5 Z" />
+</vector>

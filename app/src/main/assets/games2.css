@@ -1,0 +1,378 @@
+/* ==========================================================================
+   FunWorld Phase 1 Styles - Sudoku & Chess (games2.css)
+   ========================================================================== */
+
+/* ===== Category Filter Tabs ===== */
+.cat-tabs {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+.cat-tab {
+    padding: 6px 14px;
+    border: 3.5px solid #33305A;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #33305A;
+    font-weight: 800;
+    font-size: 15px;
+    box-shadow: 0 3px 0 #33305A;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+}
+.cat-tab:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #33305A;
+}
+.cat-tab.active {
+    background: #FFD34D;
+    transform: translateY(-2px);
+}
+
+/* ===== Common Game Elements ===== */
+.g2-controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+}
+.g2-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #33305A;
+    background: #ffffff;
+    border: 3.5px solid #33305A;
+    border-radius: 16px;
+    box-shadow: 0 4px 0 #33305A;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+.g2-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #33305A;
+}
+.g2-btn.active {
+    background: #FFD34D;
+}
+.g2-btn.danger {
+    background: #FF6B6B;
+    color: #ffffff;
+}
+.g2-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+/* ===== SUDOKU ===== */
+.sdk-board-container {
+    direction: ltr;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 360px;
+}
+.sdk-board {
+    display: grid;
+    background: #33305A;
+    border: 4px solid #33305A;
+    border-radius: 16px;
+    padding: 3px;
+    gap: 2px;
+    box-shadow: 0 6px 0 #33305A;
+    user-select: none;
+    touch-action: manipulation;
+}
+.sdk-cell {
+    aspect-ratio: 1;
+    background: #ffffff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #33305A;
+    cursor: pointer;
+    position: relative;
+    border-radius: 4px;
+    transition: background 0.15s, transform 0.1s;
+    font-size: clamp(16px, 5vw, 24px);
+}
+.sdk-cell.given {
+    background: #EDE9F7;
+    font-weight: 900;
+}
+.sdk-cell.related {
+    background: #FFF3C4;
+}
+.sdk-cell.same-num {
+    background: #C5EBF6;
+}
+.sdk-cell.sel {
+    background: #FFD34D !important;
+    outline: 3.5px solid #33305A;
+    outline-offset: -2px;
+    z-index: 2;
+}
+.sdk-cell.conflict {
+    background: #FFB1B1 !important;
+    color: #D32F2F;
+}
+/* Thick borders for sub-boxes */
+.sdk-cell.b-top { border-top: 3px solid #33305A; }
+.sdk-cell.b-left { border-left: 3px solid #33305A; }
+
+/* Pencil Notes inside cell */
+.sdk-notes {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    padding: 1px;
+    pointer-events: none;
+}
+.sdk-notes.n4 { grid-template-columns: repeat(2, 1fr); }
+.sdk-notes.n6 { grid-template-columns: repeat(3, 1fr); }
+.sdk-notes.n9 { grid-template-columns: repeat(3, 1fr); }
+.sdk-note-val {
+    font-size: clamp(8px, 2.5vw, 11px);
+    font-weight: 700;
+    color: #666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Sudoku Keypad (Strict 44px Minimum Touch Targets) */
+.sdk-keypad {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+    direction: ltr;
+}
+.sdk-key {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+    font-weight: 800;
+    background: #ffffff;
+    color: #33305A;
+    border: 3.5px solid #33305A;
+    border-radius: 14px;
+    box-shadow: 0 4px 0 #33305A;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+.sdk-key:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #33305A;
+}
+
+/* ===== CHESS ===== */
+.chs-board-container {
+    direction: ltr;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 360px;
+}
+.chs-board {
+    display: grid;
+    background: #33305A;
+    border: 5px solid #33305A;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 6px 0 #33305A;
+    aspect-ratio: 1;
+    user-select: none;
+    touch-action: manipulation;
+}
+.chs-sq {
+    position: relative;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.chs-sq.light { background: #FFF6E5; }
+.chs-sq.dark { background: #45C4B0; }
+
+.chs-sq.sel {
+    background: #FFD34D !important;
+}
+.chs-sq.last-move {
+    background: #9BE28C !important;
+}
+.chs-sq.in-check {
+    background: #FF6B6B !important;
+    animation: pulseCheck 0.8s infinite alternate;
+}
+@keyframes pulseCheck {
+    from { opacity: 0.7; }
+    to { opacity: 1; }
+}
+
+.chs-sq.legal-dest::after {
+    content: '';
+    position: absolute;
+    width: 32%;
+    height: 32%;
+    background: rgba(51, 48, 90, 0.35);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.chs-sq.legal-capture::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 4px solid #FF6B6B;
+    border-radius: 8px;
+    pointer-events: none;
+}
+
+.chs-piece-svg {
+    width: 86%;
+    height: 86%;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 0 rgba(51, 48, 90, 0.25));
+}
+
+/* Captured Pieces Bar */
+.chs-captured-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    border: 3.5px solid #33305A;
+    border-radius: 14px;
+    padding: 4px 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 3px 0 #33305A;
+    font-weight: 800;
+    font-size: 14px;
+    direction: ltr;
+}
+.chs-cap-side {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 24px;
+}
+.chs-cap-item {
+    width: 22px;
+    height: 22px;
+}
+
+/* Status Banner */
+.chs-status-banner {
+    display: table;
+    margin: 0 auto 10px;
+    background: #FFF6E5;
+    border: 3.5px solid #33305A;
+    border-radius: 14px;
+    padding: 4px 16px;
+    font-weight: 800;
+    font-size: 15px;
+    box-shadow: 0 3px 0 #33305A;
+    text-align: center;
+}
+
+/* Promotion Modal */
+.chs-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(51, 48, 90, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.chs-modal {
+    background: #FFF6E5;
+    border: 5px solid #33305A;
+    border-radius: 22px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 8px 0 #33305A;
+    max-width: 320px;
+    width: 90%;
+}
+.chs-modal h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+    color: #33305A;
+}
+.chs-promo-opts {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+.chs-promo-btn {
+    width: 56px;
+    height: 56px;
+    background: #ffffff;
+    border: 3.5px solid #33305A;
+    border-radius: 16px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 0 #33305A;
+}
+.chs-promo-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #33305A;
+}
+
+/* Developer Self-Test Overlay (?test=1) */
+#testOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #1e1e2e;
+    color: #a6adc8;
+    font-family: monospace;
+    font-size: 13px;
+    padding: 16px;
+    overflow-y: auto;
+    direction: ltr;
+    text-align: left;
+}
+#testOverlay h1 {
+    color: #f9e2af;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+.test-pass { color: #a6e3a1; font-weight: bold; }
+.test-fail { color: #f38ba8; font-weight: bold; }
+.test-item { margin-bottom: 6px; border-bottom: 1px solid #313244; padding-bottom: 4px; }
+
+/* ===== Responsive Spacing Optimization (Touch targets remain >= 44px) ===== */
+@media (max-height: 720px) {
+    main {
+        padding-top: calc(68px + var(--sat));
+        padding-bottom: calc(100px + var(--sab));
+    }
+    .levelbar { gap: 4px; margin-bottom: 6px; }
+    .level-btn { min-width: 54px; padding: 2px 6px; font-size: 12px; }
+    .level-info { font-size: 13px; margin-bottom: 6px; padding: 2px 10px; }
+    .instr { font-size: 13px; margin-bottom: 8px; padding: 3px 10px; }
+    .g2-controls { gap: 6px; margin-top: 6px; }
+    .g2-btn { min-height: 44px; padding: 4px 10px; font-size: 14px; }
+    .sdk-keypad { gap: 4px; margin-top: 6px; }
+}
+
+@media (max-width: 360px) {
+    .sdk-board-container, .chs-board-container { max-width: 315px; }
+}

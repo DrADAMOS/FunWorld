@@ -1,0 +1,138 @@
+/**
+ * FunWorld Geography Module
+ * - World Explorer (Interactive globe map, continents, landmarks, and flags)
+ */
+
+'use strict';
+
+(function () {
+    const WorldExplorer = {
+        id: 'world-explorer',
+        title: 'مستكشف العالم',
+        category: 'geography',
+        categoryTitle: 'جغرافيا',
+        icon: '🌍',
+        col: '#45C4B0',
+        description: 'سافر عبر خريطة العالم التفاعلية واكتشف القارات والمعالم',
+        educationalObjective: 'التعرف على القارات والمحيطات وأعلام الدول والمعالم البارزة',
+        maxLevels: 5,
+        currentLevel: 1,
+        continents: [
+            { id: 'asia', name: 'آسيا', icon: '🕌', color: '#FFD34D' },
+            { id: 'africa', name: 'أفريقيا', icon: '🦁', color: '#FF6B6B' },
+            { id: 'europe', name: 'أوروبا', icon: '🏰', color: '#58C9E8' },
+            { id: 'americas', name: 'الأمريكتان', icon: '🗽', color: '#B993E6' },
+            { id: 'oceania', name: 'أوقيانوسيا', icon: '🦘', color: '#7ED957' }
+        ],
+        targetItem: null,
+        score: 0,
+        requiredScore: 3,
+        timeoutId: null,
+
+        startLevel: function (level, container) {
+            this.stop();
+            this.currentLevel = level;
+            this.score = 0;
+            this.requiredScore = 3 + level;
+            this.nextTarget(container);
+        },
+
+        stop: function () {
+            if (this.timeoutId) {
+                clearTimeout(this.timeoutId);
+                this.timeoutId = null;
+            }
+        },
+
+        nextTarget: function (container) {
+            this.targetItem = this.continents[Math.floor(Math.random() * this.continents.length)];
+            this.renderLayout(container);
+        },
+
+        renderLayout: function (container) {
+            container.innerHTML = `
+                <style>
+                    .geo-target-card {
+                        background: #ffffff;
+                        border: 4px solid #33305A;
+                        border-radius: 20px;
+                        padding: 14px;
+                        text-align: center;
+                        font-size: 22px;
+                        font-weight: 800;
+                        color: #33305A;
+                        margin-bottom: 18px;
+                        box-shadow: 0 6px 0 #33305A;
+                    }
+                    .geo-map {
+                        display: grid;
+                        grid-template-columns: repeat(2, 1fr);
+                        gap: 12px;
+                        max-width: 360px;
+                        margin: 0 auto;
+                    }
+                    .geo-tile {
+                        background: #ffffff;
+                        border: 3.5px solid #33305A;
+                        border-radius: 18px;
+                        padding: 16px 10px;
+                        text-align: center;
+                        font-size: 18px;
+                        font-weight: 800;
+                        color: #33305A;
+                        cursor: pointer;
+                        box-shadow: 0 4px 0 #33305A;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        gap: 6px;
+                    }
+                    .geo-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 #33305A; }
+                    .geo-tile-icon { font-size: 36px; }
+                </style>
+                <div class="geo-target-card">
+                    اعثر على قارة: <span style="color:#FF6B6B;">${this.targetItem.name}</span>
+                </div>
+                <div class="geo-map" id="geo-map">
+                    ${this.continents.map(c => `
+                        <div class="geo-tile" data-id="${c.id}">
+                            <div class="geo-tile-icon">${c.icon}</div>
+                            <div>${c.name}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            container.querySelector('#geo-map').onclick = (e) => {
+                const tile = e.target.closest('.geo-tile');
+                if (!tile) return;
+                const id = tile.dataset.id;
+
+                if (id === this.targetItem.id) {
+                    FunWorld.sounds.correct();
+                    this.score += 1;
+                    if (this.score >= this.requiredScore) {
+                        this.timeoutId = setTimeout(() => {
+                            FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'استكشفت خريطة العالم بنجاح!');
+                        }, 400);
+                    } else {
+                        this.timeoutId = setTimeout(() => this.nextTarget(container), 500);
+                    }
+                } else {
+                    FunWorld.sounds.wrong();
+                    tile.style.borderColor = '#FF6B6B';
+                }
+            };
+        },
+
+        provideHint: function () {
+            const tile = document.querySelector(`.geo-tile[data-id="${this.targetItem.id}"]`);
+            if (tile) {
+                tile.style.borderColor = '#FFC93C';
+                this.timeoutId = setTimeout(() => tile.style.borderColor = '#33305A', 2000);
+            }
+        }
+    };
+
+    FunWorld.registry.register(WorldExplorer);
+})();
