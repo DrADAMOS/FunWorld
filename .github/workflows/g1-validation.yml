@@ -1,0 +1,23 @@
+name: FunWorld G1 Validation
+on:
+  push:
+    branches:
+      - feature/g1-original-activities
+  pull_request:
+    branches:
+      - main
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: JavaScript syntax
+        run: |
+          find app/src/main/assets -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Gradle tests and debug build
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: chmod +x gradlew
+      - run: ./gradlew testDebugUnitTest assembleDebug
