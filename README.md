@@ -101,6 +101,24 @@ Important components include:
 
 Activities are registered through the shared FunWorld activity registry rather than requiring a separate Android Activity for every game.
 
+## 🌐 Languages & Localization
+
+FunWorld currently supports exactly two UI languages:
+
+- 🇮🇶 Arabic — default/fallback language with RTL layout
+- 🇬🇧 English — LTR layout
+
+Localization is fully offline:
+
+- Persistent language preference uses `funworld_language`
+- First launch detects the device language; English is selected for English devices, otherwise Arabic
+- `funworld-i18n.js` provides the language selector and core UI localization
+- `funworld-content-i18n.js` localizes dynamically generated gameplay text across the original games, G1-G4, legacy activities, Sudoku and Chess
+- Language changes reload the WebView so generated screens are rendered consistently in the selected language
+- Gameplay boards that require fixed orientation (Chess, Sudoku, maps, directional games and mathematical expressions) are not blindly mirrored
+
+No third language is exposed in the current UI.
+
 ## 🏆 Progression
 
 FunWorld provides shared progression and completion infrastructure.
@@ -267,6 +285,8 @@ FunWorld/
 │       ├── assets/
 │       │   ├── activities/
 │       │   ├── index.html
+│       │   ├── funworld-i18n.js
+│       │   ├── funworld-content-i18n.js
 │       │   ├── funworld-engine.js
 │       │   ├── more.js
 │       │   ├── games2.js
