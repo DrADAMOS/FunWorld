@@ -132,14 +132,16 @@
                         }, 300);
                     } else {
                         FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
-                        if (typeof say === 'function') say('تغلب حارس النجوم الفضائي عليك هذه المرة!');
+                        this.isPlayerTurn = false;
+                        if (typeof showWin === 'function') showWin('انتهت الجولة', 'تغلب حارس النجوم الفضائي عليك هذه المرة. حاول مرة أخرى!', (typeof CHARS !== 'undefined' && CHARS.length) ? CHARS[0] : null, FunWorld.ui&&FunWorld.ui.getAttemptStars ? FunWorld.ui.getAttemptStars() : 0);
                     }
                     return true;
                 }
             }
 
             if (this.board.every(cell => cell !== '')) {
-                if (typeof say === 'function') say('تعادل ممتاز! جرب مجدداً.');
+                this.isPlayerTurn = false;
+                if (typeof showWin === 'function') showWin('تعادل', 'تعادل ممتاز! جرّب مرة أخرى.', (typeof CHARS !== 'undefined' && CHARS.length) ? CHARS[0] : null, 0);
                 return true;
             }
 
