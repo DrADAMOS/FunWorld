@@ -22,9 +22,11 @@
         currentHour: 12,
         currentMinute: 0,
         timeoutId: null,
+        sessionToken: 0,
 
         startLevel: function (level, container) {
             this.stop();
+            this.sessionToken += 1;
             this.currentLevel = level;
             this.currentHour = 12;
             this.currentMinute = 0;
@@ -146,7 +148,9 @@
             if (cBtn) cBtn.onclick = () => {
                 if (this.currentHour === this.targetHour && this.currentMinute === this.targetMinute) {
                     FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
+                    const token = this.sessionToken;
                     this.timeoutId = setTimeout(() => {
+                        if (token !== this.sessionToken) return;
                         FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'ضُبطت الساعة وانطلق القطار في موعده!');
                     }, 400);
                 } else {
