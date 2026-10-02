@@ -28,9 +28,11 @@
         score: 0,
         requiredScore: 3,
         timeoutId: null,
+        sessionToken: 0,
 
         startLevel: function (level, container) {
             this.stop();
+            this.sessionToken += 1;
             this.currentLevel = level;
             this.score = 0;
             this.requiredScore = 3 + level;
@@ -112,11 +114,14 @@
                     FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
                     this.score += 1;
                     if (this.score >= this.requiredScore) {
+                        const token = this.sessionToken;
                         this.timeoutId = setTimeout(() => {
+                            if (token !== this.sessionToken) return;
                             FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'استكشفت خريطة العالم بنجاح!');
                         }, 400);
                     } else {
-                        this.timeoutId = setTimeout(() => this.nextTarget(container), 500);
+                        const token = this.sessionToken;
+                        this.timeoutId = setTimeout(() => { if (token !== this.sessionToken) return; this.nextTarget(container); }, 500);
                     }
                 } else {
                     FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
