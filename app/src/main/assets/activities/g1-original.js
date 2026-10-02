@@ -4,8 +4,8 @@
 if(!window.FunWorld||!FunWorld.registry)return;
 const R=(n)=>Math.floor(Math.random()*n),P=a=>a[R(a.length)],S=a=>a.slice().sort(()=>Math.random()-.5);
 if(!document.getElementById('fw-g1-style')){const s=document.createElement('style');s.id='fw-g1-style';s.textContent='.g1{display:flex;flex-direction:column;gap:14px;align-items:center;width:100%}.g1c{width:min(100%,460px);background:#fff;border:4px solid #33305A;border-radius:22px;box-shadow:0 6px 0 #33305A;padding:15px;text-align:center}.g1p{font-size:21px;font-weight:900;line-height:1.4}.g1big{font-size:42px;font-weight:900;margin:8px}.g1r{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}.g1b{min-height:52px;padding:8px 14px;border:3px solid #33305A;border-radius:16px;background:#fff;color:#33305A;font:800 20px inherit;box-shadow:0 4px 0 #33305A;cursor:pointer}.g1b:active{transform:translateY(3px);box-shadow:0 1px 0 #33305A}.g1b.bad{animation:g1shake .35s;border-color:#E8483F}.g1b.good{background:#9BE28C;border-color:#3E7D38}.g1grid{display:grid;gap:8px;width:min(100%,420px);direction:ltr}.g1sq{border:0;min-height:58px;font-size:30px;cursor:pointer}.g1light{background:#FFF6E5}.g1dark{background:#7DD7EA}.g1sel{outline:5px solid #FFD34D;outline-offset:-5px}.g1move{box-shadow:inset 0 0 0 5px #7ED957}@keyframes g1shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}';document.head.appendChild(s)}
-const B=(id,title,category,icon,description,col)=>({id,title,category,icon,description,col,maxLevels:8,currentLevel:1});
-const win=(g,msg)=>{clearTimeout(g.timeoutId);g.timeoutId=setTimeout(()=>FunWorld.ui.showVictoryModal(g.id,g.currentLevel,3,msg),300)};
+const B=(id,title,category,icon,description,col)=>({id,title,category,icon,description,col,maxLevels:8,currentLevel:1,sessionToken:0});
+const win=(g,msg)=>{clearTimeout(g.timeoutId);const token=g.sessionToken;g.timeoutId=setTimeout(()=>{if(token!==g.sessionToken)return;FunWorld.ui.showVictoryModal(g.id,g.currentLevel,3,msg)},300)};
 const bad=b=>{FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);if(b){b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),350)}};
 const good=b=>{FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);if(b)b.classList.add('good')};
 const hint=(c,sel)=>{const b=c&&c.querySelector(sel);if(b){b.style.borderColor='#FFC93C';setTimeout(()=>b.style.borderColor='',1300)}};
@@ -13,7 +13,7 @@ const hint=(c,sel)=>{const b=c&&c.querySelector(sel);if(b){b.style.borderColor='
 /* 1 Math Factory */
 const math=Object.assign(B('fw_math_factory','مصنع الأرقام','math','🏭','حلّ المسألة وشغّل الآلة','#FF6B6B'),{
 startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let max=l<3?10:l<5?20:l<7?50:100,ops=l<3?['+']:l<5?['+','−']:['+','−','×'];this.op=P(ops);this.a=R(max)+1;this.b=R(Math.max(2,max/2))+1;if(this.op==='−'&&this.b>this.a)[this.a,this.b]=[this.b,this.a];if(this.op==='×'){this.a=R(l<7?9:12)+1;this.b=R(l<7?6:9)+1}this.answer=this.op==='+'?this.a+this.b:this.op==='−'?this.a-this.b:this.a*this.b;let d=S([-3,-2,2,3,-5,5,-7,7].map(k=>this.answer+k).filter(x=>x>=0&&x!==this.answer));let o=S([this.answer,...d.slice(0,3)]);c.innerHTML='<div class="g1"><div class="g1c"><div class="g1p">أكمل طلب المصنع</div><div class="g1big">'+this.a+' '+this.op+' '+this.b+' = ؟</div><div>اختر الإجابة الصحيحة</div></div><div class="g1r">'+o.map(x=>'<button class="g1b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g1b');if(!b)return;+b.dataset.v===this.answer?(good(b),win(this,'شغّلت المصنع بالحساب الصحيح!')):bad(b)}} ,
-provideHint(){hint(this.c,'.g1b[data-v="'+this.answer+'"]')},stop(){clearTimeout(this.timeoutId)}
+provideHint(){hint(this.c,'.g1b[data-v="'+this.answer+'"]')},stop(){clearTimeout(this.timeoutId);this.timeoutId=null;this.sessionToken=(this.sessionToken||0)+1}
 });
 
 /* 2 Letter Catcher */
