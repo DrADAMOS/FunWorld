@@ -1436,10 +1436,29 @@
                     this.makeMove(move);
                     return;
                 }
+
+                // Selecting/reselecting one of our own pieces is navigation,
+                // not an illegal move attempt and must not cost a star.
+                if (piece && piece[0] === this.turn) {
+                    if (typeof sPop === 'function') sPop();
+                    this.selectedSq = { r, c };
+                    this.legalDestinations = this.engine.getLegalMoves(this.board, this.turn, {
+                        castling: this.castling,
+                        enPassant: this.enPassant
+                    }).filter(m => m.fromR === r && m.fromC === c);
+                    this.renderUI();
+                    return;
+                }
+
+                // Only a genuine illegal destination counts as a wrong answer.
+                if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(false);
+                this.selectedSq = null;
+                this.legalDestinations = [];
+                this.renderUI();
+                return;
             }
 
-            if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(false);
-
+            // Merely selecting a piece is not an answer attempt.
             if (piece && piece[0] === this.turn) {
                 if (typeof sPop === 'function') sPop();
                 this.selectedSq = { r, c };
@@ -1545,7 +1564,7 @@
                 if (currentSession !== gameSessionId) return;
                 this.isAiBusy = false;
                 if (aiMove) {
-                    this.makeMove(aiMove);
+                    this.makeMove(aiMove, 'Q');
                 }
             });
         },
