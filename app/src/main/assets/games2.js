@@ -733,15 +733,20 @@
             ];
         }
 
-        function cloneBoard(b) {
-            return b.map(row => [...row]);
+        function cloneBoard(board) {
+            return board.map(row => [...row]);
         }
 
-        function cloneState(st) {
+        function cloneState(state) {
             return {
-                turn: st.turn,
-                castling: { wK: st.castling.wK, wQ: st.castling.wQ, bK: st.castling.bK, bQ: st.castling.bQ },
-                enPassant: st.enPassant ? { r: st.enPassant.r, c: st.enPassant.c } : null
+                turn: state.turn,
+                castling: {
+                    wK: !!state.castling?.wK,
+                    wQ: !!state.castling?.wQ,
+                    bK: !!state.castling?.bK,
+                    bQ: !!state.castling?.bQ
+                },
+                enPassant: state.enPassant ? { r: state.enPassant.r, c: state.enPassant.c } : null
             };
         }
 
@@ -749,13 +754,16 @@
             return r >= 0 && r < R_COUNT && c >= 0 && c < C_COUNT;
         }
 
+        // Attack maps are deliberately separate from ordinary move legality.
+        // An attack exists even when the target square contains the enemy king.
+        // This is essential for check, king adjacency, pins, and castling safety.
         function isAttacked(board, r, c, attackerColor) {
             for (let tr = 0; tr < R_COUNT; tr++) {
                 for (let tc = 0; tc < C_COUNT; tc++) {
                     const p = board[tr][tc];
                     if (p && p[0] === attackerColor) {
-                        const moves = getPseudoMoves(board, tr, tc, true, null);
-                        if (moves.some(m => m.toR === r && m.toC === c)) return true;
+                        const attacks = getPseudoMoves(board, tr, tc, true, null);
+                        if (attacks.some(m => m.toR === r && m.toC === c)) return true;
                     }
                 }
             }
@@ -763,10 +771,10 @@
         }
 
         function findKing(board, color) {
-            const kStr = color + 'K';
+            const kingCode = color + 'K';
             for (let r = 0; r < R_COUNT; r++) {
                 for (let c = 0; c < C_COUNT; c++) {
-                    if (board[r][c] === kStr) return { r, c };
+                    if (board[r][c] === kingCode) return { r, c };
                 }
             }
             return null;
@@ -775,14 +783,14 @@
         function isInCheck(board, color) {
             const king = findKing(board, color);
             if (!king) return false;
-            const enemyColor = color === 'w' ? 'b' : 'w';
-            return isAttacked(board, king.r, king.c, enemyColor);
+            return isAttacked(board, king.r, king.c, color === 'w' ? 'b' : 'w');
         }
 
         function getPseudoMoves(board, r, c, attacksOnly, state) {
             const moves = [];
-            const p = board[r][c];
+            const p = board[r]?.[c];
             if (!p) return moves;
+
             const color = p[0];
             const type = p[1];
             const enemy = color === 'w' ? 'b' : 'w';
@@ -791,47 +799,68 @@
                 const dir = color === 'w' ? -1 : 1;
                 const startRank = color === 'w' ? R_COUNT - 2 : 1;
 
-                if (!attacksOnly) {
-                    const fr = r + dir;
-                    if (isOnBoard(fr, c) && !board[fr][c]) {
-                        moves.push({ fromR: r, fromC: c, toR: fr, toC: c });
-                        if (variant === 'standard' && r === startRank) {
-                            const f2r = r + 2 * dir;
-                            if (isOnBoard(f2r, c) && !board[f2r][c]) {
-                                moves.push({ fromR: r, fromC: c, toR: f2r, toC: c, isDoublePawn: true });
-                            }
+                // Pawn attacks are diagonal regardless of whether a piece occupies
+                // the target square. Never include forward squares in the attack map.
+                for (const dc of [-1, 1]) {
+                    const tr = r + dir;
+                    const tc = c + dc;
+                    if (!isOnBoard(tr, tc)) continue;
+
+                    if (attacksOnly) {
+                        moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
+                    } else {
+                        const target = board[tr][tc];
+                        if (target && target[0] === enemy && target[1] !== 'K') {
+                            moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
+                        } else if (
+                            state?.enPassant &&
+                            state.enPassant.r === tr &&
+                            state.enPassant.c === tc &&
+                            board[r]?.[tc] === enemy + 'P'
+                        ) {
+                            moves.push({ fromR: r, fromC: c, toR: tr, toC: tc, isEnPassant: true });
                         }
                     }
                 }
 
-                for (const dc of [-1, 1]) {
-                    const cr = r + dir;
-                    const cc = c + dc;
-                    if (isOnBoard(cr, cc)) {
-                        const target = board[cr][cc];
-                        if (target && target[0] === enemy && target[1] !== 'K') {
-                            moves.push({ fromR: r, fromC: c, toR: cr, toC: cc });
-                        } else if (state && state.enPassant && state.enPassant.r === cr && state.enPassant.c === cc) {
-                            moves.push({ fromR: r, fromC: c, toR: cr, toC: cc, isEnPassant: true });
+                if (!attacksOnly) {
+                    const fr = r + dir;
+                    if (isOnBoard(fr, c) && !board[fr][c]) {
+                        moves.push({ fromR: r, fromC: c, toR: fr, toC: c });
+
+                        if (variant === 'standard' && r === startRank) {
+                            const f2r = r + 2 * dir;
+                            if (isOnBoard(f2r, c) && !board[f2r][c]) {
+                                moves.push({
+                                    fromR: r, fromC: c, toR: f2r, toC: c,
+                                    isDoublePawn: true
+                                });
+                            }
                         }
                     }
                 }
             } else if (type === 'N') {
-                const offsets = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+                const offsets = [
+                    [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+                    [1, -2], [1, 2], [2, -1], [2, 1]
+                ];
                 for (const [dr, dc] of offsets) {
                     const tr = r + dr;
                     const tc = c + dc;
-                    if (isOnBoard(tr, tc)) {
-                        const target = board[tr][tc];
-                        if (!target || (target[0] === enemy && target[1] !== 'K')) {
-                            moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
-                        }
+                    if (!isOnBoard(tr, tc)) continue;
+                    const target = board[tr][tc];
+                    if (attacksOnly || !target || (target[0] === enemy && target[1] !== 'K')) {
+                        moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
                     }
                 }
             } else if (type === 'B' || type === 'R' || type === 'Q') {
                 const dirs = [];
-                if (type === 'B' || type === 'Q') dirs.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
-                if (type === 'R' || type === 'Q') dirs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
+                if (type === 'B' || type === 'Q') {
+                    dirs.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
+                }
+                if (type === 'R' || type === 'Q') {
+                    dirs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
+                }
 
                 for (const [dr, dc] of dirs) {
                     let tr = r + dr;
@@ -841,7 +870,10 @@
                         if (!target) {
                             moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
                         } else {
-                            if (target[0] === enemy && target[1] !== 'K') {
+                            // In attack mode the first occupied square is attacked,
+                            // including an enemy king. In move mode the king itself
+                            // remains uncapturable.
+                            if (attacksOnly || (target[0] === enemy && target[1] !== 'K')) {
                                 moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
                             }
                             break;
@@ -851,34 +883,52 @@
                     }
                 }
             } else if (type === 'K') {
-                const dirs = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+                const dirs = [
+                    [-1, -1], [-1, 0], [-1, 1],
+                    [0, -1], [0, 1],
+                    [1, -1], [1, 0], [1, 1]
+                ];
                 for (const [dr, dc] of dirs) {
                     const tr = r + dr;
                     const tc = c + dc;
-                    if (isOnBoard(tr, tc)) {
-                        const target = board[tr][tc];
-                        if (!target || (target[0] === enemy && target[1] !== 'K')) {
-                            moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
-                        }
+                    if (!isOnBoard(tr, tc)) continue;
+                    const target = board[tr][tc];
+                    if (attacksOnly || !target || (target[0] === enemy && target[1] !== 'K')) {
+                        moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
                     }
                 }
 
-                if (!attacksOnly && variant === 'standard' && state && state.castling) {
-                    const enemyColor = color === 'w' ? 'b' : 'w';
-                    if (!isAttacked(board, r, c, enemyColor)) {
+                if (!attacksOnly && variant === 'standard' && state?.castling) {
+                    const enemyColor = enemy;
+
+                    // King must be on its original rank/file and not currently in check.
+                    const homeRank = color === 'w' ? 7 : 0;
+                    if (r === homeRank && c === 4 && !isAttacked(board, r, c, enemyColor)) {
                         const canK = color === 'w' ? state.castling.wK : state.castling.bK;
-                        const hasRookK = board[r][7] === (color + 'R');
-                        if (canK && hasRookK && !board[r][5] && !board[r][6]) {
-                            if (!isAttacked(board, r, 5, enemyColor) && !isAttacked(board, r, 6, enemyColor)) {
-                                moves.push({ fromR: r, fromC: c, toR: r, toC: 6, isCastleK: true });
-                            }
-                        }
                         const canQ = color === 'w' ? state.castling.wQ : state.castling.bQ;
-                        const hasRookQ = board[r][0] === (color + 'R');
-                        if (canQ && hasRookQ && !board[r][1] && !board[r][2] && !board[r][3]) {
-                            if (!isAttacked(board, r, 3, enemyColor) && !isAttacked(board, r, 2, enemyColor)) {
-                                moves.push({ fromR: r, fromC: c, toR: r, toC: 2, isCastleQ: true });
-                            }
+
+                        const rookK = board[homeRank][7] === color + 'R';
+                        if (
+                            canK && rookK &&
+                            !board[homeRank][5] && !board[homeRank][6] &&
+                            !isAttacked(board, homeRank, 5, enemyColor) &&
+                            !isAttacked(board, homeRank, 6, enemyColor)
+                        ) {
+                            moves.push({
+                                fromR: r, fromC: c, toR: homeRank, toC: 6, isCastleK: true
+                            });
+                        }
+
+                        const rookQ = board[homeRank][0] === color + 'R';
+                        if (
+                            canQ && rookQ &&
+                            !board[homeRank][1] && !board[homeRank][2] && !board[homeRank][3] &&
+                            !isAttacked(board, homeRank, 3, enemyColor) &&
+                            !isAttacked(board, homeRank, 2, enemyColor)
+                        ) {
+                            moves.push({
+                                fromR: r, fromC: c, toR: homeRank, toC: 2, isCastleQ: true
+                            });
                         }
                     }
                 }
@@ -889,27 +939,34 @@
 
         function applyMove(board, move, promoPiece, state) {
             const nextB = cloneBoard(board);
-            const p = nextB[move.fromR][move.fromC];
+            const p = nextB[move.fromR]?.[move.fromC];
+            if (!p) return { nextB, nextState: state ? cloneState(state) : {
+                turn: 'w',
+                castling: { wK: true, wQ: true, bK: true, bQ: true },
+                enPassant: null
+            } };
+
             nextB[move.fromR][move.fromC] = null;
 
             if (move.isEnPassant) {
-                const enemyPawnRow = move.fromR;
-                nextB[enemyPawnRow][move.toC] = null;
+                const capturedRow = move.fromR;
+                nextB[capturedRow][move.toC] = null;
             } else if (move.isCastleK) {
-                const r = move.fromR;
-                nextB[r][5] = nextB[r][7];
-                nextB[r][7] = null;
+                const homeRank = move.fromR;
+                nextB[homeRank][5] = nextB[homeRank][7];
+                nextB[homeRank][7] = null;
             } else if (move.isCastleQ) {
-                const r = move.fromR;
-                nextB[r][3] = nextB[r][0];
-                nextB[r][0] = null;
+                const homeRank = move.fromR;
+                nextB[homeRank][3] = nextB[homeRank][0];
+                nextB[homeRank][0] = null;
             }
 
             let finalPiece = p;
-            if (p && p[1] === 'P') {
+            if (p[1] === 'P') {
                 const promoRank = p[0] === 'w' ? 0 : R_COUNT - 1;
                 if (move.toR === promoRank) {
-                    finalPiece = p[0] + (promoPiece || 'Q');
+                    const choice = ['Q', 'R', 'B', 'N'].includes(promoPiece) ? promoPiece : 'Q';
+                    finalPiece = p[0] + choice;
                 }
             }
             nextB[move.toR][move.toC] = finalPiece;
@@ -919,11 +976,16 @@
                 castling: { wK: true, wQ: true, bK: true, bQ: true },
                 enPassant: null
             };
+            nextState.turn = p[0] === 'w' ? 'b' : 'w';
 
-            nextState.turn = (p && p[0] === 'w') ? 'b' : 'w';
-
-            if (p === 'wK') { nextState.castling.wK = false; nextState.castling.wQ = false; }
-            if (p === 'bK') { nextState.castling.bK = false; nextState.castling.bQ = false; }
+            if (p === 'wK') {
+                nextState.castling.wK = false;
+                nextState.castling.wQ = false;
+            }
+            if (p === 'bK') {
+                nextState.castling.bK = false;
+                nextState.castling.bQ = false;
+            }
             if (p === 'wR') {
                 if (move.fromR === 7 && move.fromC === 7) nextState.castling.wK = false;
                 if (move.fromR === 7 && move.fromC === 0) nextState.castling.wQ = false;
@@ -933,16 +995,18 @@
                 if (move.fromR === 0 && move.fromC === 0) nextState.castling.bQ = false;
             }
 
+            // Capturing a rook on its original square removes that side's right.
             if (move.toR === 7 && move.toC === 7) nextState.castling.wK = false;
             if (move.toR === 7 && move.toC === 0) nextState.castling.wQ = false;
             if (move.toR === 0 && move.toC === 7) nextState.castling.bK = false;
             if (move.toR === 0 && move.toC === 0) nextState.castling.bQ = false;
 
+            nextState.enPassant = null;
             if (move.isDoublePawn) {
-                const epRow = (move.fromR + move.toR) / 2;
-                nextState.enPassant = { r: epRow, c: move.fromC };
-            } else {
-                nextState.enPassant = null;
+                nextState.enPassant = {
+                    r: (move.fromR + move.toR) / 2,
+                    c: move.fromC
+                };
             }
 
             return { nextB, nextState };
@@ -953,13 +1017,13 @@
             for (let r = 0; r < R_COUNT; r++) {
                 for (let c = 0; c < C_COUNT; c++) {
                     const p = board[r][c];
-                    if (p && p[0] === color) {
-                        const pseudo = getPseudoMoves(board, r, c, false, state);
-                        for (const m of pseudo) {
-                            const { nextB } = applyMove(board, m, 'Q', state);
-                            if (!isInCheck(nextB, color)) {
-                                legal.push(m);
-                            }
+                    if (!p || p[0] !== color) continue;
+
+                    const pseudo = getPseudoMoves(board, r, c, false, state);
+                    for (const move of pseudo) {
+                        const { nextB } = applyMove(board, move, 'Q', state);
+                        if (!isInCheck(nextB, color)) {
+                            legal.push(move);
                         }
                     }
                 }
