@@ -67,16 +67,19 @@
         @keyframes hop{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
         .tagline{display:table;margin:12px auto 24px;background:#fff;border:3.5px solid #33305A;border-radius:999px;padding:3px 20px;font-weight:700;font-size:16px;box-shadow:0 4px 0 #33305A}
         .menu{display:flex;flex-direction:column;gap:20px}
-        .mcard{display:flex;align-items:center;gap:16px;padding:15px 18px;border:5px solid #33305A;border-radius:26px;box-shadow:0 8px 0 #33305A;cursor:pointer;color:#33305A;text-align:right;transition:transform .15s,box-shadow .15s}
+        .mcard{display:flex;align-items:center;gap:18px;padding:15px 18px;min-height:96px;border:5px solid #33305A;border-radius:26px;box-shadow:0 8px 0 #33305A;cursor:pointer;color:#33305A;text-align:right;transition:transform .15s,box-shadow .15s}
         .mc1{background:#FF6B6B;transform:rotate(-1.6deg)}
         .mc2{background:#FFD34D;transform:rotate(1.4deg);flex-direction:row-reverse}
         .mc3{background:#45C4B0;transform:rotate(-1.1deg)}
         .mcard:active{transform:translateY(6px) rotate(0);box-shadow:0 2px 0 #33305A}
         @media(hover:hover){.mcard:hover{transform:scale(1.03) rotate(0)}}
-        .micon{flex:0 0 62px;width:62px;height:62px;background:#fff;border:4px solid #33305A;border-radius:50%;display:grid;place-items:center;padding:9px}
-        .micon{overflow:hidden;display:grid;place-items:center;flex:0 0 62px}\n        .micon svg{width:76%;height:76%;display:block;overflow:visible}
-        .mtxt b{display:block;font-size:25px;line-height:1.2}
-        .mtxt small{font-weight:700;font-size:14px;opacity:.9}
+        .micon{flex:0 0 78px;width:78px;height:78px;background:#fff;border:4px solid #33305A;border-radius:50%;display:grid;place-items:center;padding:4px;overflow:hidden}
+        .micon svg{width:100%;height:100%;display:block;overflow:visible}
+        .micon .fw-picture-svg{width:100%;height:100%;max-width:none}
+        .mtxt{min-width:0;flex:1}
+        .mtxt b{display:block;font-size:27px;line-height:1.18}
+        .mtxt small{display:block;font-weight:700;font-size:15px;line-height:1.35;margin-top:4px}
+        @media(max-width:380px){.mcard{gap:12px;padding:13px 12px;min-height:90px}.micon{flex-basis:70px;width:70px;height:70px}.mtxt b{font-size:24px}.mtxt small{font-size:13px}}
 
         /* ===== عناصر مشتركة ===== */
         .instr{display:table;margin:0 auto 16px;background:#FFF6E5;border:3.5px solid #33305A;border-radius:14px;padding:5px 18px;font-weight:800;font-size:16px;box-shadow:0 4px 0 #33305A;transform:rotate(-1deg)}

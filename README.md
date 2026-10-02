@@ -313,3 +313,6 @@ FunWorld activities are implemented as original FunWorld code and presentation. 
 ---
 
 **FunWorld — Learn, Play, Discover. 🌍**
+
+
+<!-- Activity icon audit: semantic SVG catalog pass 2026-10-02. -->

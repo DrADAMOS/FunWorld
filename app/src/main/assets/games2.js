@@ -1811,7 +1811,7 @@
             b.className = 'mcard mc' + (idx % 3 + 1);
             b.dataset.cat = g.cat;
             b.style.background = g.col;
-            b.innerHTML = '<span class="micon" style="font-size:34px">' + g.icon + '</span><span class="mtxt"><b>' + g.title + '</b><small>' + g.sub + '</small></span>';
+            b.innerHTML = '<span class="micon">' + (window.FunWorld && FunWorld.art && typeof FunWorld.art.activityPicture === 'function' ? FunWorld.art.activityPicture(g.id, g.title) : g.icon) + '</span><span class="mtxt"><b>' + g.title + '</b><small>' + g.sub + '</small></span>';
             b.onclick = () => {
                 if (typeof sPop === 'function') sPop();
                 if (typeof go === 'function') go(g.id);

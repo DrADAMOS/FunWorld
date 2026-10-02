@@ -174,7 +174,7 @@ GAMES.forEach((g,k)=>{
   originalStart();
  };
  const b=document.createElement('button');b.className='mcard mc'+(k%3+1);b.dataset.cat=g.cat||'brain';b.style.background=g.col;
- b.innerHTML='<span class="micon">'+(typeof childActivityIcon==='function' ? childActivityIcon(g) : g.icon)+'</span><span class="mtxt"><b>'+g.title+'</b><small>'+g.sub+'</small></span>';
+ b.innerHTML='<span class="micon">'+(window.FunWorld&&FunWorld.art&&typeof FunWorld.art.activityPicture==='function' ? FunWorld.art.activityPicture(g.id,g.title) : (typeof childActivityIcon==='function' ? childActivityIcon(g) : g.icon))+'</span><span class="mtxt"><b>'+g.title+'</b><small>'+g.sub+'</small></span>';
  b.onclick=()=>{sPop();go(g.id);};menu.appendChild(b);
 });
 const og=go;
