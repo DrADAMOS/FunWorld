@@ -40,7 +40,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.parseColor("#7DD7EA"))
         }
         setContentView(web)
-        web.loadUrl("file:///android_asset/index.html")
+        if (savedInstanceState == null) web.loadUrl("file:///android_asset/index.html") else web.restoreState(savedInstanceState)
 
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(
@@ -64,6 +64,32 @@ class MainActivity : Activity() {
             window.statusBarColor = Color.TRANSPARENT
             window.navigationBarColor = Color.TRANSPARENT
         }
+    }
+
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        web.saveState(outState)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onPause() {
+        web.onPause()
+        web.pauseTimers()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        web.resumeTimers()
+        web.onResume()
+    }
+
+    override fun onDestroy() {
+        web.stopLoading()
+        web.loadUrl("about:blank")
+        web.removeAllViews()
+        web.destroy()
+        super.onDestroy()
     }
 
     // Back goes to the menu first; leaves the app only from the menu.
