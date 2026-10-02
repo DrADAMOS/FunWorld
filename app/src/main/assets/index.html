@@ -216,24 +216,24 @@
     <div id="hudTitle" class="hud-title hidden"></div>
     <div class="hspacer"></div>
     <div id="starChip" class="chip"></div>
-    <button id="sndBtn" class="hbtn" aria-label="الصوت"></button>
+    <button id="sndBtn" class="hbtn" data-i18n-aria="sound"></button><button id="langBtn" class="hbtn" aria-label="Language">EN</button>
 </header>
 
 <main>
     <!-- الشاشة الرئيسية -->
     <section id="home" class="screen active">
-        <h1 class="logo"><span class="w1">عالمُ</span> <span class="w2">المَرَح!</span></h1>
-        <p class="tagline">ألعاب تعليمية ممتعة… العب وتعلّم!</p>
+        <h1 class="logo" data-i18n="homeTitle">عالمُ المرح!</h1>
+        <p class="tagline" data-i18n="tagline">ألعاب تعليمية ممتعة… العب وتعلّم!</p>
         <div class="cat-tabs" id="catTabs">
-            <button class="cat-tab active" data-cat="all">الكل</button>
-            <button class="cat-tab" data-cat="puzzles">🧩 ألغاز</button>
-            <button class="cat-tab" data-cat="brain">🧠 ذكاء</button>
-            <button class="cat-tab" data-cat="board">♟ لوحية</button>
-            <button class="cat-tab" data-cat="math">🧮 حساب</button>
-            <button class="cat-tab" data-cat="language">🔤 لغات</button>
-            <button class="cat-tab" data-cat="geography">🌍 جغرافيا</button>
-            <button class="cat-tab" data-cat="time">⏰ وقت</button>
-            <button class="cat-tab" data-cat="action">⚡ حركة</button>
+            <button class="cat-tab active" data-cat="all" data-i18n="all">الكل</button>
+            <button class="cat-tab" data-cat="puzzles" data-i18n="puzzles">🧩 ألغاز</button>
+            <button class="cat-tab" data-cat="brain" data-i18n="brain">🧠 ذكاء</button>
+            <button class="cat-tab" data-cat="board" data-i18n="board">♟ لوحية</button>
+            <button class="cat-tab" data-cat="math" data-i18n="math">🧮 حساب</button>
+            <button class="cat-tab" data-cat="language" data-i18n="language">🔤 لغات</button>
+            <button class="cat-tab" data-cat="geography" data-i18n="geography">🌍 جغرافيا</button>
+            <button class="cat-tab" data-cat="time" data-i18n="time">⏰ وقت</button>
+            <button class="cat-tab" data-cat="action" data-i18n="action">⚡ حركة</button>
         </div>
         <div class="menu">
             <button class="mcard mc1" data-go="puzzle" data-cat="puzzles">
@@ -644,6 +644,8 @@
     const IC_ON='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#33305A"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#33305A" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
     const IC_OFF='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#33305A"/><path d="M16 9l6 6M22 9l-6 6" stroke="#E8483F" stroke-width="2.6" stroke-linecap="round"/></svg>';
     const sndBtn=$('sndBtn');sndBtn.innerHTML=IC_ON;
+    const langBtn=$('langBtn');
+    langBtn.addEventListener('click',()=>{sPop();const next=window.FunWorldI18n&&FunWorldI18n.language==='ar'?'en':'ar';if(window.FunWorldI18n)FunWorldI18n.setLanguage(next);});
     sndBtn.addEventListener('click',()=>{audioOn=!audioOn;sndBtn.innerHTML=audioOn?IC_ON:IC_OFF;if(audioOn)sPop();});
 
     /* ============ نافذة الفوز ============ */
@@ -792,6 +794,7 @@
     updateStars();
     go('home');
 </script>
+<script src="funworld-i18n.js"></script>
 <script src="funworld-engine.js"></script>
 <script src="activities/math.js"></script>
 <script src="activities/logic.js"></script>

@@ -355,6 +355,12 @@ window.FunWorld = (function () {
 
     const ui = new FWUI();
 
+    function localizeActivityMeta(act) {
+        const i18n = window.FunWorldI18n;
+        const meta = i18n && i18n.activityMeta ? i18n.activityMeta(act.id) : null;
+        return meta || { title: act.title, description: act.description };
+    }
+
     /* ==========================================================================
        6. INTEGRATION INITIALIZER
        ========================================================================== */
@@ -384,9 +390,10 @@ window.FunWorld = (function () {
                 b.className = 'mcard mc' + (idx % 3 + 1);
                 b.dataset.cat = act.category || 'brain';
                 b.style.background = act.col || (idx % 3 === 0 ? '#FF6B6B' : idx % 3 === 1 ? '#FFD34D' : '#45C4B0');
+                const meta = localizeActivityMeta(act);
                 b.innerHTML = `
                     <span class="micon" style="font-size:34px">${act.icon}</span>
-                    <span class="mtxt"><b>${act.title}</b><small>${act.description}</small></span>
+                    <span class="mtxt"><b>${meta.title}</b><small>${meta.description}</small></span>
                 `;
                 b.onclick = () => {
                     sounds.tap();
@@ -411,7 +418,7 @@ window.FunWorld = (function () {
                 if (actDef) {
                     ui.currentActivity = actDef;
                     const hudTitle = document.getElementById('hudTitle');
-                    if (hudTitle) hudTitle.textContent = actDef.title;
+                    if (hudTitle) hudTitle.textContent = localizeActivityMeta(actDef).title;
 
                     const sec = document.getElementById(id);
                     if (sec) {
@@ -427,7 +434,7 @@ window.FunWorld = (function () {
                     }
 
                     if (typeof say === 'function') {
-                        say(actDef.title + ' — هيا نبدأ التحدي!');
+                        say(localizeActivityMeta(actDef).title + ' — ' + (window.FunWorldI18n && FunWorldI18n.language === 'en' ? 'Let’s start the challenge!' : 'هيا نبدأ التحدي!'));
                     }
                 } else {
                     ui.currentActivity = null;
