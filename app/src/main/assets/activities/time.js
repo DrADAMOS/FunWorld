@@ -145,12 +145,12 @@
 
             if (cBtn) cBtn.onclick = () => {
                 if (this.currentHour === this.targetHour && this.currentMinute === this.targetMinute) {
-                    FunWorld.sounds.correct();
+                    FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
                     this.timeoutId = setTimeout(() => {
                         FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'ضُبطت الساعة وانطلق القطار في موعده!');
                     }, 400);
                 } else {
-                    FunWorld.sounds.wrong();
+                    FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
                     if (typeof say === 'function') say('تأكد من عقارب الساعة وحاول مجدداً!');
                 }
             };

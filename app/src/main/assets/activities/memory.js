@@ -135,7 +135,7 @@
                 const [c1, c2] = this.flippedCards;
 
                 if (c1.card.icon === c2.card.icon) {
-                    FunWorld.sounds.correct();
+                    FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
                     c1.card.isMatched = true;
                     c2.card.isMatched = true;
                     this.flippedCards = [];
@@ -147,7 +147,7 @@
                         }, 500);
                     }
                 } else {
-                    FunWorld.sounds.wrong();
+                    FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
                     this.timeoutId = setTimeout(() => {
                         c1.card.isFlipped = false;
                         c2.card.isFlipped = false;

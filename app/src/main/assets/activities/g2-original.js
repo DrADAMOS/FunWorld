@@ -12,8 +12,8 @@ if(!document.getElementById('fw-g2-style')){
 }
 const B=(id,title,category,icon,description,col)=>({id,title,category,icon,description,col,maxLevels:8,currentLevel:1});
 const win=(g,msg)=>{clearTimeout(g.timeoutId);g.timeoutId=setTimeout(()=>FunWorld.ui.showVictoryModal(g.id,g.currentLevel,3,msg),250)};
-const ok=b=>{FunWorld.sounds.correct();if(b)b.classList.add('good')};
-const no=b=>{FunWorld.sounds.wrong();if(b){b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),350)}};
+const ok=b=>{FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);if(b)b.classList.add('good')};
+const no=b=>{FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);if(b){b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),350)}};
 const hint=(c,el)=>{if(!el)return;el.style.outline='5px solid #FFC93C';setTimeout(()=>el.style.outline='',1200)};
 const stopBase=function(){clearTimeout(this.timeoutId)};
 

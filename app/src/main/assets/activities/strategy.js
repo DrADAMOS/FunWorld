@@ -126,12 +126,12 @@
                 const first = this.board[line[0]];
                 if (first !== '' && line.every(idx => this.board[idx] === first)) {
                     if (first === this.playerSymbol) {
-                        FunWorld.sounds.correct();
+                        FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
                         this.timeoutId = setTimeout(() => {
                             FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'انتصرت في المعركة الكونية!');
                         }, 300);
                     } else {
-                        FunWorld.sounds.wrong();
+                        FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
                         if (typeof say === 'function') say('تغلب حارس النجوم الفضائي عليك هذه المرة!');
                     }
                     return true;

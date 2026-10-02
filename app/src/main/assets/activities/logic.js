@@ -189,7 +189,7 @@
                     }, 300);
                 }
             } else {
-                FunWorld.sounds.wrong();
+                FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
             }
         },
 
@@ -314,12 +314,12 @@
                 const val = opt.dataset.val;
 
                 if (val === this.answer) {
-                    FunWorld.sounds.correct();
+                    FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
                     this.timeoutId = setTimeout(() => {
                         FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'فككت رمز النمط بنجاح!');
                     }, 400);
                 } else {
-                    FunWorld.sounds.wrong();
+                    FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
                     opt.style.borderColor = '#FF6B6B';
                     this.timeoutId = setTimeout(() => opt.style.borderColor = '#33305A', 600);
                 }

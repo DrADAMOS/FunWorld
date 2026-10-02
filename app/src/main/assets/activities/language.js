@@ -124,7 +124,7 @@
                 const letter = btn.dataset.letter;
 
                 if (letter === item[0]) {
-                    FunWorld.sounds.correct();
+                    FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
                     this.score += 1;
                     if (this.score >= this.requiredScore) {
                         this.timeoutId = setTimeout(() => {
@@ -134,7 +134,7 @@
                         this.timeoutId = setTimeout(() => this.nextQuestion(container), 500);
                     }
                 } else {
-                    FunWorld.sounds.wrong();
+                    FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
                     btn.style.borderColor = '#FF6B6B';
                 }
             };
@@ -270,7 +270,7 @@
             const expected = this.currentWord.word[this.userLetters.length];
 
             if (char === expected) {
-                FunWorld.sounds.correct();
+                FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
                 rune.classList.add('used');
                 const slot = document.getElementById(`wc-slot-${this.userLetters.length}`);
                 if (slot) slot.textContent = char;
@@ -282,7 +282,7 @@
                     }, 400);
                 }
             } else {
-                FunWorld.sounds.wrong();
+                FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
                 rune.style.borderColor = '#FF6B6B';
                 this.timeoutId = setTimeout(() => rune.style.borderColor = '#33305A', 600);
             }

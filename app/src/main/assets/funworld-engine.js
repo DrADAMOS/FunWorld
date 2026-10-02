@@ -176,6 +176,79 @@ window.FunWorld = (function () {
 
     const progression = new ProgressionStore();
 
+    // Attempt-scoped star state. This is separate from ProgressionStore.state.stars,
+    // which is a lifetime/progression total rather than the current attempt score.
+    let currentAttempt = null;
+
+    if (!document.getElementById('fw-attempt-stars-style')) {
+        const style = document.createElement('style');
+        style.id = 'fw-attempt-stars-style';
+        style.textContent = '.fw-attempt-stars{display:flex;align-items:center;justify-content:center;gap:4px;margin:4px auto 10px;font-size:26px;line-height:1;min-height:32px;direction:ltr;user-select:none}';
+        document.head.appendChild(style);
+    }
+
+    function ensureAttemptHud(activityId) {
+        const screen = document.getElementById(activityId) || document.querySelector('.screen.active');
+        if (!screen) return null;
+        let hud = screen.querySelector('.fw-attempt-stars');
+        if (!hud) {
+            hud = document.createElement('div');
+            hud.className = 'fw-attempt-stars';
+            hud.setAttribute('aria-live', 'polite');
+            hud.setAttribute('aria-label', 'Stars earned in this attempt');
+            const levelbar = screen.querySelector('.levelbar');
+            if (levelbar && levelbar.parentNode === screen) screen.insertBefore(hud, levelbar);
+            else screen.insertBefore(hud, screen.firstChild);
+        }
+        return hud;
+    }
+
+    function renderAttemptStars(activityId, stars) {
+        const hud = ensureAttemptHud(activityId);
+        if (!hud) return;
+        const value = Math.max(0, Math.min(3, Number(stars) || 0));
+        hud.textContent = '⭐'.repeat(value) + '☆'.repeat(3 - value);
+        hud.dataset.stars = String(value);
+    }
+
+    function startAttempt(activityId, level) {
+        if (!activityId) return;
+        currentAttempt = {
+            activityId,
+            level: Math.max(1, Number(level) || 1),
+            stars: 3
+        };
+        renderAttemptStars(activityId, 3);
+    }
+
+    function recordAttemptAnswer(isCorrect) {
+        if (!currentAttempt) {
+            const screen = document.querySelector('.screen.active');
+            if (!screen) return;
+            const activityId = screen.id;
+            const act = registry.get(activityId);
+            const level = act && act.currentLevel ? act.currentLevel : 1;
+            startAttempt(activityId, level);
+        }
+        if (!isCorrect) currentAttempt.stars = Math.max(0, currentAttempt.stars - 1);
+        renderAttemptStars(currentAttempt.activityId, currentAttempt.stars);
+        return currentAttempt.stars;
+    }
+
+    function getAttemptStars() {
+        return currentAttempt ? currentAttempt.stars : 3;
+    }
+
+    function discardAttempt() {
+        if (currentAttempt) {
+            const screen = document.getElementById(currentAttempt.activityId);
+            const hud = screen && screen.querySelector('.fw-attempt-stars');
+            if (hud) hud.remove();
+        }
+        currentAttempt = null;
+    }
+
+
     /* ==========================================================================
        2. SYNTHESIZED AUDIO MANAGER
        ========================================================================== */
@@ -312,14 +385,41 @@ window.FunWorld = (function () {
         }
 
         showVictoryModal(activityId, level, stars = 3, message = 'عمل أسطوري يا بطل!') {
+            const earnedStars = currentAttempt &&
+                currentAttempt.activityId === activityId &&
+                currentAttempt.level === level
+                ? currentAttempt.stars
+                : Math.max(0, Math.min(3, Number(stars) || 0));
+
             sounds.win();
-            progression.recordLevelCompletion(activityId, level, stars);
+            progression.recordLevelCompletion(activityId, level, earnedStars);
 
             if (typeof showWin === 'function') {
                 const charObj = (typeof CHARS !== 'undefined' && CHARS.length > 0) ? CHARS[0] : null;
                 const en=window.FunWorldI18n&&FunWorldI18n.language==='en';
-                showWin(en ? 'Well done!' : 'أحسنت يا بطل!', message, charObj, stars);
+                showWin(en ? 'Well done!' : 'أحسنت يا بطل!', message, charObj, earnedStars);
             }
+
+            if (currentAttempt && currentAttempt.activityId === activityId &&
+                currentAttempt.level === level) {
+                currentAttempt = null;
+            }
+        }
+
+        startAttempt(activityId, level) {
+            startAttempt(activityId, level);
+        }
+
+        recordAnswer(isCorrect) {
+            return recordAttemptAnswer(!!isCorrect);
+        }
+
+        getAttemptStars() {
+            return getAttemptStars();
+        }
+
+        discardAttempt() {
+            discardAttempt();
         }
 
         renderLevelBar(gameId, container) {
@@ -345,6 +445,7 @@ window.FunWorld = (function () {
                     btn.onclick = () => {
                         sounds.tap();
                         if (actDef && actDef.startLevel) {
+                            this.startAttempt(gameId, l);
                             actDef.startLevel(l, document.querySelector(`#${gameId} .qopts`));
                             this.renderLevelBar(gameId, container);
                         }
@@ -414,6 +515,10 @@ window.FunWorld = (function () {
                     try { ui.currentActivity.stop(); } catch (e) {}
                 }
 
+                if (ui.currentActivity && ui.currentActivity.id !== id) {
+                    discardAttempt();
+                }
+
                 baseGo(id);
 
                 const actDef = registry.get(id);
@@ -431,6 +536,7 @@ window.FunWorld = (function () {
 
                         if (levelbar) ui.renderLevelBar(id, levelbar);
                         if (actDef.startLevel && qopts) {
+                            ui.startAttempt(id, lvl);
                             actDef.startLevel(lvl, qopts);
                         }
                     }

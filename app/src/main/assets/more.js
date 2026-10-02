@@ -87,7 +87,11 @@ function lvls(g){
 function done(g,m){
  const s=st(g);if(!s.d.includes(g.lv))s.d.push(g.lv);
  if(g.lv<LV)s.u=Math.max(s.u,g.lv+1);sv();lvls(g);
- showWin('أحسنت يا بطل!',g.lv<LV?'فتحت المستوى التالي!':'أنهيت كل المستويات!',rnd(CHARS),m===0?3:m<3?2:1);
+ if(FunWorld&&FunWorld.ui&&FunWorld.ui.showVictoryModal){
+  FunWorld.ui.showVictoryModal(g.id,g.lv,m===0?3:m<3?2:0,g.lv<LV?'فتحت المستوى التالي!':'أنهيت كل المستويات!');
+ }else{
+  showWin('أحسنت يا بطل!',g.lv<LV?'فتحت المستوى التالي!':'أنهيت كل المستويات!',rnd(CHARS),m===0?3:m<3?2:1);
+ }
 }
 function quiz(g){
  const q=g.el.querySelector('.qbox'),o=g.el.querySelector('.qopts'),dt=g.el.querySelector('.dots');
@@ -100,9 +104,9 @@ function quiz(g){
  }
  function pk(x,b){
   if(busy)return;
-  if(x.ok){busy=true;b.classList.add('right');sGood();const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,26,.9);i++;say(rnd(PRAISE));
+  if(x.ok){busy=true;b.classList.add('right');sGood();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,26,.9);i++;say(rnd(PRAISE));
    setTimeout(()=>{busy=false;if(cur!==g.id)return;if(i>=R)done(g,m);else nx();},900);}
-  else{b.classList.add('wrong');m++;sBad();setTimeout(()=>b.classList.remove('wrong'),500);}
+  else{b.classList.add('wrong');m++;if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);sBad();setTimeout(()=>b.classList.remove('wrong'),500);}
  }
  g.start=()=>{R=g.lv<4?5:7;i=0;m=0;busy=false;lvls(g);nx();say('المستوى '+g.lv+' — هيا نلعب!');};
 }
@@ -115,8 +119,8 @@ function order(g){
   q.textContent=desc?'من الأكبر إلى الأصغر':'من الأصغر إلى الأكبر';bx.innerHTML='';
   shuffle([...nums]).forEach(v=>{const b=document.createElement('button');b.className='qopt';b.textContent=v;
    b.onclick=()=>{if(b.classList.contains('ok'))return;
-    if(v===sorted[nxt]){b.classList.add('ok');nxt++;sGood();if(nxt===c)setTimeout(()=>done(g,m),400);}
-    else{m++;sBad();b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),450);}};
+    if(v===sorted[nxt]){b.classList.add('ok');nxt++;sGood();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);if(nxt===c)setTimeout(()=>done(g,m),400);}
+    else{m++;if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);sBad();b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),450);}};
    bx.appendChild(b);});
   say('رتّب الأرقام!');};
 }
@@ -161,6 +165,11 @@ GAMES.forEach((g,k)=>{
  s.innerHTML='<div class="levelbar"></div><div class="level-info"></div><div class="instr">'+g.instr+'</div>'+body;
  main.appendChild(s);g.el=s;g.lv=1;
  ({quiz,order,memory,bubbles})[g.k](g);
+ const originalStart=g.start;
+ g.start=()=>{
+  if(FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt)FunWorld.ui.startAttempt(g.id,g.lv);
+  originalStart();
+ };
  const b=document.createElement('button');b.className='mcard mc'+(k%3+1);b.dataset.cat=g.cat||'brain';b.style.background=g.col;
  b.innerHTML='<span class="micon" style="font-size:34px">'+g.icon+'</span><span class="mtxt"><b>'+g.title+'</b><small>'+g.sub+'</small></span>';
  b.onclick=()=>{sPop();go(g.id);};menu.appendChild(b);

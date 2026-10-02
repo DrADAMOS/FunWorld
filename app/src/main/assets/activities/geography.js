@@ -109,7 +109,7 @@
                 const id = tile.dataset.id;
 
                 if (id === this.targetItem.id) {
-                    FunWorld.sounds.correct();
+                    FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
                     this.score += 1;
                     if (this.score >= this.requiredScore) {
                         this.timeoutId = setTimeout(() => {
@@ -119,7 +119,7 @@
                         this.timeoutId = setTimeout(() => this.nextTarget(container), 500);
                     }
                 } else {
-                    FunWorld.sounds.wrong();
+                    FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
                     tile.style.borderColor = '#FF6B6B';
                 }
             };
