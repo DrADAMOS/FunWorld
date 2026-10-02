@@ -139,7 +139,8 @@
                 const token = this.sessionToken;
 
                 if (c1.card.icon === c2.card.icon) {
-                    FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
+                    FunWorld.sounds.correct();
+                    if (FunWorld.ui && FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(true);
                     c1.card.isMatched = true;
                     c2.card.isMatched = true;
                     this.flippedCards = [];
@@ -147,13 +148,16 @@
 
                     if (this.matchedPairs === this.totalPairs) {
                         this.timeoutId = setTimeout(() => {
+                            this.timeoutId = null;
                             if (token !== this.sessionToken) return;
                             FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'عثرت على جميع الأزواج المتطابقة!');
                         }, 500);
                     }
                 } else {
-                    FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
+                    FunWorld.sounds.wrong();
+                    if (FunWorld.ui && FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(false);
                     this.timeoutId = setTimeout(() => {
+                        this.timeoutId = null;
                         if (token !== this.sessionToken) return;
                         c1.card.isFlipped = false;
                         c2.card.isFlipped = false;
@@ -166,11 +170,18 @@
         },
 
         provideHint: function () {
-            document.querySelectorAll('.mem-card').forEach(el => el.classList.add('flipped'));
+            const grid = document.getElementById('mem-grid');
+            if (!grid) return;
+
+            const token = this.sessionToken;
+            grid.querySelectorAll('.mem-card').forEach(el => el.classList.add('flipped'));
             this.timeoutId = setTimeout(() => {
+                this.timeoutId = null;
+                if (token !== this.sessionToken) return;
+
                 this.cards.forEach(c => {
                     if (!c.isMatched) {
-                        const el = document.querySelector(`.mem-card[data-id="${c.id}"]`);
+                        const el = grid.querySelector(`.mem-card[data-id="${c.id}"]`);
                         if (el) el.classList.remove('flipped');
                         c.isFlipped = false;
                     }
