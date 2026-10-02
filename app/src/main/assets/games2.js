@@ -274,6 +274,7 @@
 
         start() {
             this.pData = loadProgress(STORAGE_KEY_SUDOKU);
+            if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,this.lv);
             if (!this.pData.u) this.pData.u = 1;
             if (!this.pData.d) this.pData.d = [];
 
@@ -351,6 +352,7 @@
                     btn.onclick = () => {
                         if (typeof sPop === 'function') sPop();
                         this.lv = l;
+                        if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,l);
                         this.renderLevels();
                         this.initNewPuzzle();
                     };
@@ -603,6 +605,7 @@
                 this.boardState[idx] = num;
                 this.notesState[idx].clear();
                 if (num !== 0) {
+                    if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(num === this.solutionState[idx]);
                     if (typeof sGood === 'function') sGood();
                 } else {
                     if (typeof sPop === 'function') sPop();
@@ -1193,6 +1196,7 @@
 
         start() {
             this.pData = loadProgress(STORAGE_KEY_CHESS);
+            if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,this.lv);
             if (!this.pData.u) this.pData.u = 1;
             if (!this.pData.d) this.pData.d = [];
 
@@ -1228,6 +1232,7 @@
                     btn.onclick = () => {
                         if (typeof sPop === 'function') sPop();
                         this.lv = l;
+                        if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,l);
                         this.renderLevels();
                         this.initNewGame();
                     };
@@ -1427,10 +1432,13 @@
             if (this.selectedSq) {
                 const move = this.legalDestinations.find(m => m.toR === r && m.toC === c);
                 if (move) {
+                    if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(true);
                     this.makeMove(move);
                     return;
                 }
             }
+
+            if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(false);
 
             if (piece && piece[0] === this.turn) {
                 if (typeof sPop === 'function') sPop();

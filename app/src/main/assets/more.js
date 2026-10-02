@@ -88,7 +88,7 @@ function done(g,m){
  const s=st(g);if(!s.d.includes(g.lv))s.d.push(g.lv);
  if(g.lv<LV)s.u=Math.max(s.u,g.lv+1);sv();lvls(g);
  if(FunWorld&&FunWorld.ui&&FunWorld.ui.showVictoryModal){
-  FunWorld.ui.showVictoryModal(g.id,g.lv,m===0?3:m<3?2:0,g.lv<LV?'فتحت المستوى التالي!':'أنهيت كل المستويات!');
+  FunWorld.ui.showVictoryModal(g.id,g.lv,undefined,g.lv<LV?'فتحت المستوى التالي!':'أنهيت كل المستويات!');
  }else{
   showWin('أحسنت يا بطل!',g.lv<LV?'فتحت المستوى التالي!':'أنهيت كل المستويات!',rnd(CHARS),m===0?3:m<3?2:1);
  }
@@ -136,8 +136,8 @@ function memory(g){
  function tap(k){
   if(busy)return;flash(k);const t=tok;
   if(k===seq[pos]){pos++;if(pos===seq.length){busy=true;sGood();
-   if(seq.length>=g.lv+2)setTimeout(()=>{if(t===tok)done(g,0);},500);else setTimeout(()=>{if(t===tok)add();},800);}}
-  else{busy=true;sBad();say('حاول مرة أخرى!');setTimeout(()=>{if(t===tok)play();},900);}
+   if(seq.length>=g.lv+2){if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);setTimeout(()=>{if(t===tok)done(g,0);},500);}else setTimeout(()=>{if(t===tok)add();},800);}}
+  else{busy=true;sBad();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);say('حاول مرة أخرى!');setTimeout(()=>{if(t===tok)play();},900);}
  }
  g.stop=()=>{tok++;};
  g.start=()=>{tok++;seq=[];pos=0;lvls(g);add();};
@@ -151,8 +151,8 @@ function bubbles(g){
   const b=document.createElement('div'),e=Math.random()<.5?tgt:rnd(T.filter(x=>x!==tgt));
   b.className='bub';b.textContent=e;b.style.left=ri(2,80)+'%';b.style.animationDuration=Math.max(3.2,7-g.lv*.6)+'s';
   b.onclick=()=>{if(!b.parentNode)return;
-   if(e===tgt){n++;sPop();const r=b.getBoundingClientRect();burst(r.left+31,r.top+31,14,.6);b.remove();paint();if(n>=goal()){g.stop();setTimeout(()=>done(g,0),300);}}
-   else{sBad();b.remove();}};
+   if(e===tgt){n++;sPop();const r=b.getBoundingClientRect();burst(r.left+31,r.top+31,14,.6);b.remove();paint();if(n>=goal()){if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);g.stop();setTimeout(()=>done(g,0),300);}}
+   else{sBad();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);b.remove();}};
   b.addEventListener('animationend',()=>b.remove());ar.appendChild(b);}
  g.start=()=>{g.stop();lvls(g);n=0;tgt=rnd(T);paint();say('فقّع '+tgt+' فقط!');iv=setInterval(spawn,Math.max(500,1000-g.lv*90));};
 }
