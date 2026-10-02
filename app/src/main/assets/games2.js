@@ -1067,13 +1067,18 @@
             }
 
             function minimax(b, st, d, alpha, beta, isMax) {
-                if (d === 0) return evaluateChessBoard(b, engine);
                 const turnColor = st.turn;
                 const moves = engine.getLegalMoves(b, turnColor, st);
                 if (moves.length === 0) {
-                    if (engine.isInCheck(b, turnColor)) return isMax ? -15000 : 15000;
+                    if (engine.isInCheck(b, turnColor)) {
+                        // The side to move is checkmated. Evaluation is from White's
+                        // perspective, so White wants this large positive and Black
+                        // wants this large negative. Prefer quicker mates.
+                        return turnColor === 'w' ? -150000 - d : 150000 + d;
+                    }
                     return 0; // Stalemate
                 }
+                if (d === 0) return evaluateChessBoard(b, engine);
 
                 if (isMax) {
                     let maxEval = -99999;
