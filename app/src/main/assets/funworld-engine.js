@@ -317,7 +317,8 @@ window.FunWorld = (function () {
 
             if (typeof showWin === 'function') {
                 const charObj = (typeof CHARS !== 'undefined' && CHARS.length > 0) ? CHARS[0] : null;
-                showWin('أحسنت يا بطل!', message, charObj, stars);
+                const en=window.FunWorldI18n&&FunWorldI18n.language==='en';
+                showWin(en ? 'Well done!' : 'أحسنت يا بطل!', message, charObj, stars);
             }
         }
 
@@ -339,7 +340,8 @@ window.FunWorld = (function () {
                     btn.textContent = '🔒 ' + l;
                     btn.disabled = true;
                 } else {
-                    btn.textContent = (isDone ? '✓ ' : '') + 'المستوى ' + l;
+                    const en=window.FunWorldI18n&&FunWorldI18n.language==='en';
+                    btn.textContent = (isDone ? '✓ ' : '') + (en ? 'Level ' : 'المستوى ') + l;
                     btn.onclick = () => {
                         sounds.tap();
                         if (actDef && actDef.startLevel) {
