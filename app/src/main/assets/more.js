@@ -147,14 +147,14 @@ function memory(g){
 }
 function bubbles(g){
  const ar=g.el.querySelector('.arena'),sc=g.el.querySelector('.qbox'),T=['🍎','⭐','🐟','🎈','🐥','🌸'];
- let n=0,iv=0,tgt='',tok=0;const goal=()=>5+g.lv*2;
+ let n=0,iv=0,tgt='',tok=0,pendingDone=false;const goal=()=>5+g.lv*2;
  const paint=()=>{sc.textContent=tgt+'  '+n+' / '+goal();};
- g.stop=()=>{tok++;clearInterval(iv);iv=0;ar.innerHTML='';};
+ g.stop=()=>{tok++;pendingDone=false;clearInterval(iv);iv=0;ar.innerHTML='';};
  function spawn(){
   const b=document.createElement('div'),e=Math.random()<.5?tgt:rnd(T.filter(x=>x!==tgt));
   b.className='bub';b.textContent=e;b.style.left=ri(2,80)+'%';b.style.animationDuration=Math.max(3.2,7-g.lv*.6)+'s';
   b.onclick=()=>{if(!b.parentNode)return;
-   if(e===tgt){n++;sPop();const r=b.getBoundingClientRect();burst(r.left+31,r.top+31,14,.6);b.remove();paint();if(n>=goal()){if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);const t=tok;g.stop();setTimeout(()=>{if(t===tok-1)done(g,0);},300);}}
+   if(e===tgt){n++;sPop();const r=b.getBoundingClientRect();burst(r.left+31,r.top+31,14,.6);b.remove();paint();if(n>=goal()){if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);const t=tok;g.stop();pendingDone=true;setTimeout(()=>{if(t===tok-1&&pendingDone){pendingDone=false;done(g,0);}},300);}}
    else{sBad();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);b.remove();}};
   b.addEventListener('animationend',()=>b.remove());ar.appendChild(b);}
  g.start=()=>{g.stop();const t=tok;lvls(g);n=0;tgt=rnd(T);paint();say('فقّع '+tgt+' فقط!');iv=setInterval(spawn,Math.max(500,1000-g.lv*90));};
