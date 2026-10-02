@@ -181,7 +181,7 @@ click(r,c){
    }
    return;
   }
-  if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
+  if(p!=='w'&&p!=='W'&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
  }
  if(p==='w'||p==='W'){
   const forced=this.allMoves('w').some(x=>x.j);
