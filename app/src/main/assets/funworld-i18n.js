@@ -69,6 +69,6 @@ function activityMeta(id){
 }
 function setLanguage(v){if(!S.includes(v)||v===l)return;l=v;try{localStorage.setItem(K,l)}catch(e){}apply();window.dispatchEvent(new CustomEvent('funworld-language-change',{detail:{lang:l}}));if(document.readyState!=='loading')location.reload()}
 function observe(){if(!window.MutationObserver||!document.body)return;let timer=0;const mo=new MutationObserver(()=>{if(l!=='en')return;clearTimeout(timer);timer=setTimeout(translatePage,0)});mo.observe(document.body,{childList:true,subtree:true});window.FunWorldI18nObserver=mo}
-window.FunWorldI18n={get language(){return l},supported:S,t,setLanguage,apply,activityMeta,translateString,translatePage};
+window.FunWorldI18n={get language(){return l},supported:S,t,setLanguage,apply,activityMeta,translateString,translateText:translateString,translatePage};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{apply();observe()});else{apply();observe()}
 })();

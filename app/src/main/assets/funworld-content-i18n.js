@@ -64,7 +64,7 @@ function tr(s){
  if(window.FunWorldI18n&&FunWorldI18n.language!=='en')return s;
  let x=s;
  for(const k of keys)x=x.split(k).join(M[k]);
- for(const k of Object.keys(single))x=x.split(k).join(single[k]);
+ 
  return x.replaceAll('؟','?').replaceAll('،',',').replaceAll('«','“').replaceAll('»','”');
 }
 function walk(root){
