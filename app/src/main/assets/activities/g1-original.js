@@ -68,7 +68,7 @@ reset(){
  const rows=this.currentLevel>=5?2:1;
  for(let y=0;y<rows;y++)for(let x=0;x<n;x++)if((x+y)%2)this.board[y][x]='b';
  for(let y=n-rows;y<n;y++)for(let x=0;x<n;x++)if((x+y)%2)this.board[y][x]='w';
- this.sel=null;this.over=false;this.chain=null;this.turn='w';
+ this.sel=null;this.over=false;this.chain=null;this.turn='w';this.quietPly=0;
 },
 dirsFor(p,capturing){
  const king=p==='W'||p==='B',white=p==='w'||p==='W';
@@ -153,6 +153,15 @@ endLoss(msg){
   );
  },180);
 },
+endDraw(msg){
+ if(this.over)return;
+ this.over=true;this.chain=null;this.sel=null;
+ this.draw();
+ setTimeout(()=>{
+  const ch=typeof CHARS!=='undefined'&&CHARS.length?CHARS[0]:null;
+  if(typeof showWin==='function')showWin('تعادل',msg,ch,0);
+ },180);
+},
 click(r,c){
  if(this.chain&&(!this.sel||this.sel.r!==this.chain.r||this.sel.c!==this.chain.c))return;
  const p=this.board[r][c];
@@ -167,6 +176,7 @@ click(r,c){
    if(m.j)this.board[m.j[0]][m.j[1]]=null;
    const promoted=wasMan&&r===0;
    if(promoted)this.board[r][c]='W';
+   this.quietPly=(m.j||promoted)?0:this.quietPly+1;
    this.sel={r,c};
    if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
    if(m.j&&!promoted&&this.moves(r,c,true).length){
@@ -176,6 +186,8 @@ click(r,c){
    this.draw();
    if(!this.hasPieces('b')||!this.allMoves('b').length){
     this.endWin('أحسنت! لم يعد للخصم نقلات.');
+   }else if(this.quietPly>=80){
+    this.endDraw('استمرت اللعبة دون أسر أو ترقية لوقت طويل — تعادل.');
    }else{
     setTimeout(()=>this.ai(),280);
    }
@@ -206,6 +218,7 @@ ai(){
   if(current.j)this.board[current.j[0]][current.j[1]]=null;
   const promoted=wasMan&&current.r===this.n-1;
   if(promoted)this.board[current.r][current.c]='B';
+  this.quietPly=(current.j||promoted)?0:this.quietPly+1;
   r=current.r;c=current.c;
   if(current.j&&!promoted){
    const more=this.moves(r,c,true);
@@ -216,6 +229,8 @@ ai(){
  this.turn='w';this.sel=null;this.chain=null;this.draw();
  if(!this.hasPieces('w')||!this.allMoves('w').length){
   this.endLoss('لم تعد لديك حركة قانونية. يمكنك المحاولة مرة أخرى.');
+ }else if(this.quietPly>=80){
+  this.endDraw('استمرت اللعبة دون أسر أو ترقية لوقت طويل — تعادل.');
  }
 },
 provideHint(){
