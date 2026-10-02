@@ -561,7 +561,7 @@
       el.style.transform=`translate(${t.left+t.width/2-x}px,${t.top+t.height/2-y}px) scale(.4)`;
       el.style.opacity='0.15';
      }));
-     setTimeout(()=>{el.remove();addStars(1);sPop();},780);
+     setTimeout(()=>{el.remove();sPop();},780);
     }
 
     /* ============ الباندا المرشد ============ */
@@ -656,10 +656,11 @@
     function showWin(title,msg,ch,n){
      $('winTitle').textContent=title;$('winMsg').textContent=msg;
      $('winChar').innerHTML=charSVG(ch||CHARS[0]);
-     $('winStars').innerHTML=IC_STAR+IC_STAR+IC_STAR;
+     const earned=Math.max(0,Math.min(3,Number(n)||0));
+     $('winStars').innerHTML=Array.from({length:3},(_,i)=>i<earned?IC_STAR:'<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17l-5.9 3.2 1.3-6.6L2.5 9l6.6-.8z" fill="none" stroke="#33305A" stroke-width="1.5" stroke-linejoin="round"/></svg>').join('');
      winO.classList.add('show');
      sWin();
-     for(let i=0;i<n;i++)setTimeout(()=>flyStar(innerWidth/2,innerHeight/2-40),520+i*280);
+     for(let i=0;i<earned;i++)setTimeout(()=>flyStar(innerWidth/2,innerHeight/2-40),520+i*280);
     }
     function hideWin(){winO.classList.remove('show');}
      // Expose the shared victory UI to the other non-module activity scripts.
