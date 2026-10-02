@@ -193,6 +193,7 @@
                 clearTimeout(this.timeoutId);
                 this.timeoutId = null;
             }
+            this.sessionToken += 1;
         },
 
         renderLayout: function (container) {
@@ -285,7 +286,9 @@
                 this.userLetters.push(char);
 
                 if (this.userLetters.length === this.currentWord.word.length) {
+                    const token = this.sessionToken;
                     this.timeoutId = setTimeout(() => {
+                        if (token !== this.sessionToken) return;
                         FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'صنعت الكلمة الصحيحة بنجاح!');
                     }, 400);
                 }
