@@ -657,6 +657,11 @@
      for(let i=0;i<n;i++)setTimeout(()=>flyStar(innerWidth/2,innerHeight/2-40),520+i*280);
     }
     function hideWin(){winO.classList.remove('show');}
+     // Expose the shared victory UI to the other non-module activity scripts.
+     // index.html is intentionally scoped in an IIFE, so more.js/funworld-engine.js
+     // cannot otherwise resolve showWin() when a level is completed.
+     window.showWin=showWin;
+     window.hideWin=hideWin;
      $('againBtn').addEventListener('click',()=>{sPop();hideWin();
      if(cur==='puzzle')pzNew();else if(cur==='match')mtNew();else if(cur==='guess')gsNew();});
      $('homeBtn').addEventListener('click',()=>{sPop();hideWin();go('home');});
