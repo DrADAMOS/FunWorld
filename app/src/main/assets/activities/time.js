@@ -33,7 +33,7 @@
             if (level === 1) this.targetMinute = 0;
             else if (level === 2) this.targetMinute = Math.random() < 0.5 ? 0 : 30;
             else if (level === 3) this.targetMinute = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
-            else this.targetMinute = Math.floor(Math.random() * 12) * 5;
+            else this.targetMinute = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
 
             this.renderLayout(container);
         },
