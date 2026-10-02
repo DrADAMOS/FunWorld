@@ -6,7 +6,7 @@ The project combines original educational activities, puzzles, strategy games, s
 
 ## ✨ Highlights
 
-- 🎮 **60+ educational activities and games**
+- 🎮 **62 educational activities and games**
 - 📚 Multiple activity waves (G1–G4), each designed as original FunWorld implementations
 - 🧩 **8 levels per new activity**
 - 🧠 Mathematics, language, logic, science, geography, memory, creativity and strategy
@@ -16,6 +16,7 @@ The project combines original educational activities, puzzles, strategy games, s
 - 📱 Designed for Android phones and tablets
 - 🔒 Offline-friendly: game content and activity logic are bundled locally
 - 🚫 No external game CDN or remote game dependency
+- 🛡️ WebView navigation is restricted to bundled app assets and cleartext traffic is disabled
 - ♻️ Shared progression, completion and restart infrastructure
 
 ## 🎯 Activity Waves
@@ -98,6 +99,7 @@ Important components include:
 - `more.js` — additional/core activities
 - `games2.js` — Sudoku and Chess logic
 - `games2.css` — Sudoku/Chess presentation
+- `funworld-content-i18n.js` — offline gameplay/content localization for Arabic and English
 
 Activities are registered through the shared FunWorld activity registry rather than requiring a separate Android Activity for every game.
 
