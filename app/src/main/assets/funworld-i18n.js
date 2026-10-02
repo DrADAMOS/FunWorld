@@ -31,9 +31,7 @@ function t(k){return D[l][k]||D.ar[k]||k}
 function translateString(s){
  if(l!=='en'||!s)return s;
  if(Object.prototype.hasOwnProperty.call(M,s))return M[s];
- let out=s;
- for(const k of WORD_KEYS)if(out.includes(k))out=out.split(k).join(M[k]);
- return out
+ let out=s
    .replace(/ما عاصمة (.+)؟/g,'What is the capital of $1?')
    .replace(/(.+) تقع في أي قارة؟/g,'Which continent is $1 in?')
    .replace(/أي دولة عاصمتها (.+)؟/g,'Which country has $1 as its capital?')
@@ -42,9 +40,10 @@ function translateString(s){
    .replace(/أين يعيش (.+) غالباً؟/g,'Where does $1 usually live?')
    .replace(/ما الصوت الشائع المرتبط بـ (.+)؟/g,'What common sound is associated with $1?')
    .replace(/ما الوحدة المناسبة لـ «(.+)»؟/g,'What is the correct unit for “$1”?')
-   .replace(/فتح الصمام (\d+)/g,'Open valve $1')
+   .replace(/فتح الصمام (\\d+)/g,'Open valve $1')
    .replace(/اختر الحرف المطلوب/g,'Choose the requested letter')
    .replace(/اختر عدد القطع الصحيح/g,'Choose the correct number of pieces');
+ for(const k of WORD_KEYS)if(out.includes(k))out=out.split(k).join(M[k]);
  return out
 }
 function apply(){
