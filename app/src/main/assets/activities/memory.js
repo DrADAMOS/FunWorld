@@ -22,9 +22,11 @@
         matchedPairs: 0,
         totalPairs: 3,
         timeoutId: null,
+        sessionToken: 0,
 
         startLevel: function (level, container) {
             this.stop();
+            this.sessionToken += 1;
             this.currentLevel = level;
             this.totalPairs = level + 2; // 3, 4, 5, 6, 7 pairs
             this.matchedPairs = 0;
@@ -38,6 +40,7 @@
                 clearTimeout(this.timeoutId);
                 this.timeoutId = null;
             }
+            this.sessionToken += 1;
         },
 
         generateCards: function () {
@@ -133,6 +136,7 @@
 
             if (this.flippedCards.length === 2) {
                 const [c1, c2] = this.flippedCards;
+                const token = this.sessionToken;
 
                 if (c1.card.icon === c2.card.icon) {
                     FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
@@ -143,12 +147,14 @@
 
                     if (this.matchedPairs === this.totalPairs) {
                         this.timeoutId = setTimeout(() => {
+                            if (token !== this.sessionToken) return;
                             FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'عثرت على جميع الأزواج المتطابقة!');
                         }, 500);
                     }
                 } else {
                     FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
                     this.timeoutId = setTimeout(() => {
+                        if (token !== this.sessionToken) return;
                         c1.card.isFlipped = false;
                         c2.card.isFlipped = false;
                         c1.el.classList.remove('flipped');
