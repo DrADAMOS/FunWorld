@@ -40,7 +40,7 @@ function translateString(s){
    .replace(/أين يعيش (.+) غالباً؟/g,'Where does $1 usually live?')
    .replace(/ما الصوت الشائع المرتبط بـ (.+)؟/g,'What common sound is associated with $1?')
    .replace(/ما الوحدة المناسبة لـ «(.+)»؟/g,'What is the correct unit for “$1”?')
-   .replace(/فتح الصمام (\\d+)/g,'Open valve $1')
+   .replace(/فتح الصمام (\d+)/g,'Open valve $1')
    .replace(/اختر الحرف المطلوب/g,'Choose the requested letter')
    .replace(/اختر عدد القطع الصحيح/g,'Choose the correct number of pieces');
  for(const k of WORD_KEYS)if(out.includes(k))out=out.split(k).join(M[k]);
