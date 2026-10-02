@@ -7,11 +7,11 @@ if(!document.getElementById('fw-g3-style')){
  const s=document.createElement('style');s.id='fw-g3-style';s.textContent='.g3{display:flex;flex-direction:column;gap:14px;align-items:center;width:100%}.g3c{width:min(100%,480px);background:#fff;border:4px solid #33305A;border-radius:22px;box-shadow:0 6px 0 #33305A;padding:16px;text-align:center}.g3p{font-size:20px;font-weight:900;line-height:1.5}.g3big{font-size:44px;margin:8px}.g3r{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.g3b{min-height:52px;min-width:76px;padding:9px 14px;border:3px solid #33305A;border-radius:16px;background:#fff;color:#33305A;font:800 18px inherit;box-shadow:0 4px 0 #33305A;cursor:pointer}.g3b:active{transform:translateY(3px);box-shadow:0 1px 0 #33305A}.g3board{display:grid;gap:4px;width:min(92vw,390px);direction:ltr}.g3cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:2px solid #33305A;border-radius:8px;background:#F8FAFF;font-size:28px;cursor:pointer}.g3cell.sel{background:#9BE28C}.g3cell.target{background:#FFE082}.g3path{background:#7DD7EA!important}.g3bad{background:#FFB3B3!important}.g3good{background:#9BE28C!important}.g3shape{width:56px;height:56px;border:4px solid #33305A;margin:auto}.g3circle{border-radius:50%}.g3tri{clip-path:polygon(50% 0,100% 100%,0 100%);background:#9B7BFF}.g3sq{background:#58C9E8}.g3diamond{transform:rotate(45deg);background:#FFD34D}.g3dots{font-size:24px;letter-spacing:6px}';
  document.head.appendChild(s);
 }
-const B=(id,title,category,icon,description,col)=>({id,title,category,icon,description,col,maxLevels:8,currentLevel:1});
-const win=(g,msg)=>{clearTimeout(g.timeoutId);g.timeoutId=setTimeout(()=>FunWorld.ui.showVictoryModal(g.id,g.currentLevel,3,msg),220)};
+const B=(id,title,category,icon,description,col)=>({id,title,category,icon,description,col,maxLevels:8,currentLevel:1,sessionToken:0});
+const win=(g,msg)=>{clearTimeout(g.timeoutId);const token=g.sessionToken;g.timeoutId=setTimeout(()=>{if(token!==g.sessionToken)return;FunWorld.ui.showVictoryModal(g.id,g.currentLevel,3,msg)},220)};
 const ok=b=>{FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);if(b)b.classList.add('g3good')};
 const no=b=>{FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);if(b){b.classList.add('g3bad');setTimeout(()=>b.classList.remove('g3bad'),320)}};
-const stopBase=function(){clearTimeout(this.timeoutId)};
+const stopBase=function(){clearTimeout(this.timeoutId);this.timeoutId=null;this.sessionToken=(this.sessionToken||0)+1};
 const outline=(c,e)=>{if(!e)return;e.style.outline='5px solid #FFC93C';setTimeout(()=>e.style.outline='',1100)};
 
 /* 1 Pipe Flow — connect a route through a small grid */
