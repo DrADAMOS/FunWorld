@@ -1532,7 +1532,9 @@
                     if (this.puzzleIdx >= puzzleList.length) {
                         this.onGameEnd('w');
                     } else {
+                        const puzzleSession = gameSessionId;
                         setTimeout(() => {
+                            if (puzzleSession !== gameSessionId) return;
                             const pz = puzzleList[this.puzzleIdx];
                             this.board = this.engine.cloneBoard(pz.board);
                             this.turn = pz.turn;
