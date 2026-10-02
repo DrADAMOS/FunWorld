@@ -10,12 +10,12 @@ if(!document.getElementById('fw-g2-style')){
  '.g2{display:flex;flex-direction:column;gap:14px;align-items:center;width:100%}.g2c{width:min(100%,470px);background:#fff;border:4px solid #33305A;border-radius:22px;box-shadow:0 6px 0 #33305A;padding:16px;text-align:center}.g2p{font-size:21px;font-weight:900;line-height:1.45}.g2big{font-size:42px;font-weight:900;margin:8px}.g2r{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.g2b{min-height:52px;min-width:74px;padding:9px 14px;border:3px solid #33305A;border-radius:16px;background:#fff;color:#33305A;font:800 19px inherit;box-shadow:0 4px 0 #33305A;cursor:pointer}.g2b:active{transform:translateY(3px);box-shadow:0 1px 0 #33305A}.g2b.good{background:#9BE28C}.g2b.bad{animation:g2shake .35s;border-color:#E8483F}.g2grid{display:grid;gap:8px;width:min(100%,430px);direction:ltr}.g2tile{min-height:62px;font-size:28px;display:flex;align-items:center;justify-content:center}.g2seq{font-size:22px;font-weight:900;letter-spacing:4px;margin:8px}.g2dot{display:inline-flex;width:18px;height:18px;border-radius:50%;margin:3px}@keyframes g2shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}';
  document.head.appendChild(s);
 }
-const B=(id,title,category,icon,description,col)=>({id,title,category,icon,description,col,maxLevels:8,currentLevel:1});
-const win=(g,msg)=>{clearTimeout(g.timeoutId);g.timeoutId=setTimeout(()=>FunWorld.ui.showVictoryModal(g.id,g.currentLevel,3,msg),250)};
+const B=(id,title,category,icon,description,col)=>({id,title,category,icon,description,col,maxLevels:8,currentLevel:1,sessionToken:0});
+const win=(g,msg)=>{clearTimeout(g.timeoutId);const token=g.sessionToken;g.timeoutId=setTimeout(()=>{if(token!==g.sessionToken)return;FunWorld.ui.showVictoryModal(g.id,g.currentLevel,3,msg)},250)};
 const ok=b=>{FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);if(b)b.classList.add('good')};
 const no=b=>{FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);if(b){b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),350)}};
 const hint=(c,el)=>{if(!el)return;el.style.outline='5px solid #FFC93C';setTimeout(()=>el.style.outline='',1200)};
-const stopBase=function(){clearTimeout(this.timeoutId)};
+const stopBase=function(){clearTimeout(this.timeoutId);this.timeoutId=null;this.sessionToken=(this.sessionToken||0)+1};
 
 /* 1 Math Bakery */
 const bakery=Object.assign(B('fw_math_bakery','مخبز الأرقام','math','🥐','اجمع المكونات للوصول إلى الرقم المطلوب','#FF9F43'),{
