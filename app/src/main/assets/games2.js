@@ -653,7 +653,9 @@
             if (typeof burst === 'function') burst(box.left + box.width / 2, box.top + box.height / 2, 60, 1.2);
             if (typeof say === 'function') say('برافو! حَلَلْتَ السودوكو بنجاح!');
 
-            if (typeof showWin === 'function') {
+            if (window.FunWorld && FunWorld.ui && FunWorld.ui.showVictoryModal) {
+                FunWorld.ui.showVictoryModal(this.id, this.lv, 3, 'حلَلْتَ ألغاز السودوكو بالكامل!');
+            } else if (typeof showWin === 'function') {
                 const charObj = (typeof CHARS !== 'undefined' && CHARS.length > 0) ? CHARS[0] : null;
                 showWin('أحسنت يا بطل!', 'حلَلْتَ ألغاز السودوكو بالكامل!', charObj, 3);
             }
@@ -1530,7 +1532,9 @@
                     if (this.puzzleIdx >= puzzleList.length) {
                         this.onGameEnd('w');
                     } else {
+                        const puzzleSession = gameSessionId;
                         setTimeout(() => {
+                            if (puzzleSession !== gameSessionId) return;
                             const pz = puzzleList[this.puzzleIdx];
                             this.board = this.engine.cloneBoard(pz.board);
                             this.turn = pz.turn;
@@ -1638,7 +1642,9 @@
                 if (typeof burst === 'function') burst(box.left + box.width / 2, box.top + box.height / 2, 60, 1.2);
                 if (typeof say === 'function') say('برافو! انتصرت في الشطرنج!');
 
-                if (typeof showWin === 'function') {
+                if (window.FunWorld && FunWorld.ui && FunWorld.ui.showVictoryModal) {
+                    FunWorld.ui.showVictoryModal(this.id, this.lv, 3, 'انتصرت في الشطرنج ببراعة!');
+                } else if (typeof showWin === 'function') {
                     const charObj = (typeof CHARS !== 'undefined' && CHARS.length > 0) ? CHARS[0] : null;
                     showWin('أحسنت يا بطل!', 'انتصرت في الشطرنج ببراعة!', charObj, 3);
                 }

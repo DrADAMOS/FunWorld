@@ -23,9 +23,12 @@
         aiSymbol: '👾',
         isPlayerTurn: true,
         timeoutId: null,
+        hintTimeoutId: null,
+        sessionToken: 0,
 
         startLevel: function (level, container) {
             this.stop();
+            this.sessionToken += 1;
             this.currentLevel = level;
             this.gridSize = level <= 3 ? 3 : 4;
             this.board = Array(this.gridSize * this.gridSize).fill('');
@@ -38,6 +41,11 @@
                 clearTimeout(this.timeoutId);
                 this.timeoutId = null;
             }
+            if (this.hintTimeoutId) {
+                clearTimeout(this.hintTimeoutId);
+                this.hintTimeoutId = null;
+            }
+            this.sessionToken += 1;
         },
 
         renderLayout: function (container) {
@@ -78,7 +86,8 @@
                     this.makeMove(idx, this.playerSymbol);
                     if (!this.checkWinner()) {
                         this.isPlayerTurn = false;
-                        this.timeoutId = setTimeout(() => this.aiTurn(), 400);
+                        const token = this.sessionToken;
+                        this.timeoutId = setTimeout(() => { if (token !== this.sessionToken) return; this.aiTurn(); }, 400);
                     }
                 }
             };
@@ -127,7 +136,9 @@
                 if (first !== '' && line.every(idx => this.board[idx] === first)) {
                     if (first === this.playerSymbol) {
                         FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
+                        const token = this.sessionToken;
                         this.timeoutId = setTimeout(() => {
+                            if (token !== this.sessionToken) return;
                             FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'انتصرت في المعركة الكونية!');
                         }, 300);
                     } else {
@@ -154,7 +165,8 @@
                 const cell = document.querySelector(`.ttt-cell[data-idx="${emptyIdx}"]`);
                 if (cell) {
                     cell.style.borderColor = '#FFC93C';
-                    this.timeoutId = setTimeout(() => cell.style.borderColor = '#33305A', 2000);
+                    const token = this.sessionToken;
+                    this.hintTimeoutId = setTimeout(() => { if (token !== this.sessionToken) return; cell.style.borderColor = '#33305A'; }, 2000);
                 }
             }
         }

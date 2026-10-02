@@ -32,9 +32,11 @@
         score: 0,
         requiredScore: 4,
         timeoutId: null,
+        sessionToken: 0,
 
         startLevel: function (level, container) {
             this.stop();
+            this.sessionToken += 1;
             this.currentLevel = level;
             this.score = 0;
             this.requiredScore = 3 + level;
@@ -46,6 +48,7 @@
                 clearTimeout(this.timeoutId);
                 this.timeoutId = null;
             }
+            this.sessionToken += 1;
         },
 
         nextQuestion: function (container) {
@@ -127,11 +130,14 @@
                     FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
                     this.score += 1;
                     if (this.score >= this.requiredScore) {
+                        const token = this.sessionToken;
                         this.timeoutId = setTimeout(() => {
+                            if (token !== this.sessionToken) return;
                             FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'تعرفت على جميع الحروف المطلوبة!');
                         }, 400);
                     } else {
-                        this.timeoutId = setTimeout(() => this.nextQuestion(container), 500);
+                        const token = this.sessionToken;
+                        this.timeoutId = setTimeout(() => { if (token !== this.sessionToken) return; this.nextQuestion(container); }, 500);
                     }
                 } else {
                     FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
@@ -171,9 +177,11 @@
         currentWord: null,
         userLetters: [],
         timeoutId: null,
+        sessionToken: 0,
 
         startLevel: function (level, container) {
             this.stop();
+            this.sessionToken += 1;
             this.currentLevel = level;
             this.userLetters = [];
             this.currentWord = this.vocabulary[(level - 1) % this.vocabulary.length];
@@ -185,6 +193,7 @@
                 clearTimeout(this.timeoutId);
                 this.timeoutId = null;
             }
+            this.sessionToken += 1;
         },
 
         renderLayout: function (container) {
@@ -277,14 +286,17 @@
                 this.userLetters.push(char);
 
                 if (this.userLetters.length === this.currentWord.word.length) {
+                    const token = this.sessionToken;
                     this.timeoutId = setTimeout(() => {
+                        if (token !== this.sessionToken) return;
                         FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'صنعت الكلمة الصحيحة بنجاح!');
                     }, 400);
                 }
             } else {
                 FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
                 rune.style.borderColor = '#FF6B6B';
-                this.timeoutId = setTimeout(() => rune.style.borderColor = '#33305A', 600);
+                const token = this.sessionToken;
+                this.timeoutId = setTimeout(() => { if (token !== this.sessionToken) return; rune.style.borderColor = '#33305A'; }, 600);
             }
         },
 
