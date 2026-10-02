@@ -6,7 +6,7 @@ The project combines original educational activities, puzzles, strategy games, s
 
 ## ✨ Highlights
 
-- 🎮 **62 educational activities and games**
+- 🎮 **68 educational activities and games**
 - 📚 Multiple activity waves (G1–G4), each designed as original FunWorld implementations
 - 🧩 **8 levels per new activity**
 - 🧠 Mathematics, language, logic, science, geography, memory, creativity and strategy
