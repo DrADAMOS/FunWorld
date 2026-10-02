@@ -184,10 +184,28 @@
         },
 
         replenishGrid: function () {
-            this.gems.forEach(g => {
+            const replaced = this.gems.filter(g => {
+                const el = document.querySelector(`.tq-gem[data-id="${g.id}"]`);
+                return el && el.classList.contains('matched');
+            });
+            replaced.forEach(g => {
+                g.value = Math.floor(Math.random() * (this.targetSum - 1)) + 1;
+            });
+            // Guarantee the refreshed board remains playable by forcing at least
+            // one valid pair when matched cells are replenished.
+            if (replaced.length >= 2) {
+                const a = replaced[0];
+                const b = replaced[1];
+                const first = Math.floor(Math.random() * (this.targetSum - 1)) + 1;
+                a.value = first;
+                b.value = this.targetSum - first;
+            } else if (replaced.length === 1) {
+                const candidate = this.gems.find(g => g !== replaced[0] && g.value < this.targetSum);
+                if (candidate) replaced[0].value = this.targetSum - candidate.value;
+            }
+            replaced.forEach(g => {
                 const gemEl = document.querySelector(`.tq-gem[data-id="${g.id}"]`);
-                if (gemEl && gemEl.classList.contains('matched')) {
-                    g.value = Math.floor(Math.random() * (this.targetSum - 1)) + 1;
+                if (gemEl) {
                     gemEl.textContent = g.value;
                     gemEl.classList.remove('matched');
                 }
