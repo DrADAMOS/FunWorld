@@ -145,8 +145,11 @@ window.FunWorld = (function () {
             if (level >= actData.unlockedLevel && level < 8) {
                 actData.unlockedLevel = level + 1;
             }
-            this.state.coins += starsEarned * 5;
-            const xpRes = this.addXP(xpEarned);
+            // Rewards are tied to a new personal best for this level.
+            // Replaying an already-completed level must not farm coins/XP.
+            const starDelta = Math.max(0, starsEarned - prevStars);
+            this.state.coins += starDelta * 5;
+            const xpRes = starDelta > 0 ? this.addXP(xpEarned) : { leveledUp: false, level: this.state.level };
 
             // Sync with global star display
             if (typeof addStars === 'function') {
