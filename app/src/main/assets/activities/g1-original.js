@@ -137,7 +137,7 @@ endWin(msg){
  FunWorld.sounds.correct();
  if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
  this.draw();
- setTimeout(()=>win(this,msg),180);
+ const t=++this.endToken;setTimeout(()=>{if(t!==this.endToken)return;win(this,msg)},180);
 },
 endLoss(msg){
  if(this.over)return;
@@ -145,7 +145,7 @@ endLoss(msg){
  FunWorld.sounds.wrong();
  if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
  this.draw();
- setTimeout(()=>{
+ const t=++this.endToken;setTimeout(()=>{if(t!==this.endToken)return;
   const ch=typeof CHARS!=='undefined'&&CHARS.length?CHARS[0]:null;
   if(typeof showWin==='function')showWin(
    window.FunWorldI18n&&FunWorldI18n.language==='en'?'Try again':'حاول مرة أخرى',
@@ -157,7 +157,7 @@ endDraw(msg){
  if(this.over)return;
  this.over=true;this.chain=null;this.sel=null;
  this.draw();
- setTimeout(()=>{
+ const t=++this.endToken;setTimeout(()=>{if(t!==this.endToken)return;
   const ch=typeof CHARS!=='undefined'&&CHARS.length?CHARS[0]:null;
   if(typeof showWin==='function')showWin('تعادل',msg,ch,0);
  },180);
@@ -189,7 +189,7 @@ click(r,c){
    }else if(this.quietPly>=80){
     this.endDraw('استمرت اللعبة دون أسر أو ترقية لوقت طويل — تعادل.');
    }else{
-    setTimeout(()=>this.ai(),280);
+    this.timeoutId=setTimeout(()=>{if(this.over)return;this.ai()},280);
    }
    return;
   }
@@ -242,7 +242,7 @@ provideHint(){
   cells[m.r*this.n+m.c].style.boxShadow='inset 0 0 0 5px #FFC93C';
  }
 },
-stop(){this.over=true;clearTimeout(this.timeoutId)}
+stop(){this.over=true;clearTimeout(this.timeoutId);this.timeoutId=0;this.endToken=(this.endToken||0)+1}
 });
 
 [math,letter,shape,spot,color,world,cycle,check].forEach(g=>FunWorld.registry.register(g));
