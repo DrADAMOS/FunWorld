@@ -17,7 +17,7 @@ provideHint(){hint(this.c,'.g1b[data-v="'+this.answer+'"]')},stop(){clearTimeout
 });
 
 /* 2 Letter Catcher */
-const letters='أبتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
+const letters=(window.FunWorldI18n&&FunWorldI18n.language==='en'?'ABCDEFGHIJKLMNOPQRSTUVWXYZ':'أبتثجحخدذرزسشصضطظعغفقكلمنهوي').split('');
 const letter=Object.assign(B('fw_letter_catcher','صيّاد الحروف','language','🔤','اصطد الحرف المطلوب','#FFD34D'),{
 startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();this.target=P(letters);let n=l<3?4:l<5?6:l<7?8:10,o=S([this.target,...S(letters.filter(x=>x!==this.target)).slice(0,n-1)]);c.innerHTML='<div class="g1"><div class="g1c"><div class="g1p">التقط هذا الحرف</div><div class="g1big">'+this.target+'</div></div><div class="g1r">'+o.map(x=>'<button class="g1b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g1b');if(!b)return;b.dataset.v===this.target?(good(b),win(this,'أمسكت الحرف الصحيح!')):bad(b)}} ,
 provideHint(){hint(this.c,'.g1b[data-v="'+this.target+'"]')},stop(){clearTimeout(this.timeoutId)}
