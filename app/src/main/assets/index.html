@@ -577,7 +577,8 @@
     </svg>`;}
     const bubble=$('guideBubble');
     function say(t){
-        bubble.textContent=t;
+        const shown=(window.FunWorldI18n&&FunWorldI18n.translateText)?FunWorldI18n.translateText(t):t;
+        bubble.textContent=shown;
         bubble.classList.remove('sayAnim');
         void bubble.offsetWidth;
         bubble.classList.add('sayAnim');
