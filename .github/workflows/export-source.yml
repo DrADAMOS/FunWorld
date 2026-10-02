@@ -3,6 +3,8 @@ name: Export Source ZIP
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 jobs:
   export:
