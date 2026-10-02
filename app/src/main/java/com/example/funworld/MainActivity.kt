@@ -9,6 +9,7 @@ import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebResourceRequest
 import android.window.OnBackInvokedDispatcher
 
 class MainActivity : Activity() {
@@ -25,7 +26,16 @@ class MainActivity : Activity() {
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
             settings.allowContentAccess = true
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                return !request.url.toString().startsWith("file:///android_asset/")
+            }
+
+            @Suppress("DEPRECATION")
+            override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
+                return !url.startsWith("file:///android_asset/")
+            }
+        }
             webChromeClient = WebChromeClient()
             setBackgroundColor(Color.parseColor("#7DD7EA"))
         }

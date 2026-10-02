@@ -50,7 +50,7 @@ startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let q=sentences[(l-1)%s
 provideHint(){let need=sentences[(this.currentLevel-1)%sentences.length][this.used.length];let b=[...this.c.querySelectorAll('.g2b')].find(x=>x.textContent===need);hint(this.c,b)},stop:stopBase});
 
 /* 7 Sound & Letter Hunt */
-const sounds=[['ب','🚌','باص'],['ت','🍎','تفاح'],['س','☀️','شمس'],['ق','✏️','قلم'],['ك','📖','كتاب'],['م','🔑','مفتاح'],['ن','🐜','نملة'],['ش','🌳','شجرة']];
+const sounds=[['ب','🚌','باص'],['ت','🍎','تفاح'],['ش','☀️','شمس'],['ق','✏️','قلم'],['ك','📖','كتاب'],['م','🔑','مفتاح'],['ن','🐜','نملة'],['ش','🌳','شجرة']];
 const sound=Object.assign(B('fw_sound_letter','صائد الحرف','language','🔎','اختر الحرف الذي تبدأ به الكلمة','#45C4B0'),{
 startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let q=sounds[(l-1)%sounds.length];this.answer=q[0];let o=S([q[0],...S(sounds.filter(x=>x[0]!==q[0])).slice(0,Math.min(3,l<4?2:3)).map(x=>x[0])]);c.innerHTML='<div class="g2"><div class="g2c"><div class="g2big">'+q[1]+'</div><div class="g2p">ما الحرف الأول من «'+q[2]+'»؟</div></div><div class="g2r">'+o.map(x=>'<button class="g2b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g2b');if(!b)return;b.dataset.v===this.answer?(ok(b),win(this,'التقطت الحرف الصحيح!')):no(b)}},
 provideHint(){hint(this.c,this.c.querySelector('[data-v="'+this.answer+'"]'))},stop:stopBase});

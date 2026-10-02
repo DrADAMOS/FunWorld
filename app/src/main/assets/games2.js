@@ -313,7 +313,10 @@
         },
 
         resumeSavedPuzzle() {
-            this.stop();
+            if (this.timerIv) {
+                clearInterval(this.timerIv);
+                this.timerIv = null;
+            }
             const sp = this.pData.savedPuzzle;
             this.lv = sp.lv;
             this.boardState = [...sp.boardState];
