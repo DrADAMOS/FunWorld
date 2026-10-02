@@ -93,25 +93,40 @@
     function initCategoryTabs() {
         const catTabs = document.getElementById('catTabs');
         if (!catTabs) return;
+        const cards = () => Array.from(document.querySelectorAll('.menu .mcard'));
+        const countEl = document.getElementById('activityCatalogCount');
+        const apply = (cat) => {
+            const allCards = cards();
+            let visible = 0;
+            allCards.forEach(card => {
+                const cardCat = card.dataset.cat || 'brain';
+                const show = cat === 'all' || cardCat === cat;
+                card.style.display = show ? 'flex' : 'none';
+                if (show) visible++;
+            });
+            if (countEl) {
+                const en = window.FunWorldI18n && FunWorldI18n.language === 'en';
+                countEl.textContent = en ? `${visible} ${visible === 1 ? 'activity' : 'activities'}` : `${visible} نشاطًا`;
+            }
+        };
+        // Remove category tabs that have no activities, preventing dead filters.
+        const allCards = cards();
+        catTabs.querySelectorAll('.cat-tab').forEach(btn => {
+            if (btn.dataset.cat === 'all') return;
+            const exists = allCards.some(card => (card.dataset.cat || 'brain') === btn.dataset.cat);
+            btn.hidden = !exists;
+        });
         catTabs.addEventListener('click', (e) => {
             const btn = e.target.closest('.cat-tab');
-            if (!btn) return;
+            if (!btn || btn.hidden) return;
             if (typeof sPop === 'function') sPop();
-            document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+            catTabs.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
             btn.classList.add('active');
-            const cat = btn.dataset.cat;
-            document.querySelectorAll('.menu .mcard').forEach(card => {
-                const cardCat = card.dataset.cat || 'brain';
-                if (cat === 'all' || cardCat === cat) {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
+            apply(btn.dataset.cat);
             setTimeout(checkGuideCollision, 50);
         });
+        apply('all');
     }
-
     /* ==========================================================================
        1) SUDOKU ENGINE & UI WITH PERSISTENCE
        ========================================================================== */
@@ -1783,8 +1798,6 @@
     function initGames2() {
         const main = document.querySelector('main');
         const menu = document.querySelector('.menu');
-
-        initCategoryTabs();
 
         GAMES2.forEach((g, idx) => {
             const s = document.createElement('section');

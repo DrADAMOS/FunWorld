@@ -367,6 +367,7 @@ window.FunWorld = (function () {
         { id: 'all', title: 'الكل', icon: '🌟' },
         { id: 'puzzles', title: 'ألغاز', icon: '🧩' },
         { id: 'brain', title: 'ذكاء', icon: '🧠' },
+        { id: 'logic', title: 'منطق', icon: '🧩' },
         { id: 'board', title: 'لوحية', icon: '♟' },
         { id: 'math', title: 'حساب', icon: '🧮' },
         { id: 'language', title: 'لغات', icon: '🔤' },
