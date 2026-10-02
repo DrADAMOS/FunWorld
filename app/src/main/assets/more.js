@@ -122,7 +122,7 @@ function order(g){
   q.textContent=desc?'من الأكبر إلى الأصغر':'من الأصغر إلى الأكبر';bx.innerHTML='';
   shuffle([...nums]).forEach(v=>{const b=document.createElement('button');b.className='qopt';b.textContent=v;
    b.onclick=()=>{if(b.classList.contains('ok'))return;
-    if(v===sorted[nxt]){b.classList.add('ok');nxt++;sGood();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);if(nxt===c)setTimeout(()=>done(g,m),400);}
+    if(v===sorted[nxt]){b.classList.add('ok');nxt++;sGood();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);if(nxt===c)setTimeout(()=>{if(t===tok)done(g,m);},400);}
     else{m++;if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);sBad();b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),450);}};
    bx.appendChild(b);});
   say('رتّب الأرقام!');};
