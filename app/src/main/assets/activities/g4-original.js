@@ -7,11 +7,11 @@ if(!document.getElementById('fw-g4-style')){
  const s=document.createElement('style');s.id='fw-g4-style';s.textContent='.g4{display:flex;flex-direction:column;gap:14px;align-items:center;width:100%}.g4c{width:min(100%,480px);background:#fff;border:4px solid #33305A;border-radius:22px;box-shadow:0 6px 0 #33305A;padding:16px;text-align:center}.g4big{font-size:44px;margin:8px}.g4p{font-size:20px;font-weight:900;line-height:1.5}.g4r{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.g4b{min-height:52px;min-width:78px;padding:9px 14px;border:3px solid #33305A;border-radius:16px;background:#fff;color:#33305A;font:800 18px inherit;box-shadow:0 4px 0 #33305A}.g4b:active{transform:translateY(3px);box-shadow:0 1px 0 #33305A}.g4bar{height:34px;border:3px solid #33305A;border-radius:18px;overflow:hidden;background:#F2F5FA}.g4fill{height:100%;transition:width .35s}.g4grid{display:grid;gap:7px;width:min(92vw,390px);direction:ltr}.g4cell{aspect-ratio:1;border:3px solid #33305A;border-radius:10px;background:#fff;font-size:27px}.g4cell.on{background:#FFD34D}.g4cell.hit{background:#9BE28C}.g4swatch{width:62px;height:62px;border:4px solid #33305A;border-radius:16px}.g4clock{font-size:54px;font-weight:900;letter-spacing:2px}';
  document.head.appendChild(s);
 }
-const B=(id,title,category,icon,description,col)=>({id,title,category,icon,description,col,maxLevels:8,currentLevel:1});
-const win=(g,msg)=>{clearTimeout(g.timeoutId);g.timeoutId=setTimeout(()=>FunWorld.ui.showVictoryModal(g.id,g.currentLevel,3,msg),220)};
+const B=(id,title,category,icon,description,col)=>({id,title,category,icon,description,col,maxLevels:8,currentLevel:1,sessionToken:0});
+const win=(g,msg)=>{clearTimeout(g.timeoutId);const token=g.sessionToken;g.timeoutId=setTimeout(()=>{if(token!==g.sessionToken)return;FunWorld.ui.showVictoryModal(g.id,g.currentLevel,3,msg)},220)};
 const ok=b=>{FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);if(b)b.classList.add('hit')};
 const no=b=>{FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);if(b){b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),300)}};
-const stopBase=function(){clearTimeout(this.timeoutId)};
+const stopBase=function(){clearTimeout(this.timeoutId);this.timeoutId=null;this.sessionToken=(this.sessionToken||0)+1};
 const mark=(c,e)=>{if(!e)return;e.style.outline='5px solid #FFC93C';setTimeout(()=>e.style.outline='',1000)};
 
 /* 1 Color Mixer */
