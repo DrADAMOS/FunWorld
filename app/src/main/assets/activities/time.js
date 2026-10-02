@@ -45,6 +45,7 @@
                 clearTimeout(this.timeoutId);
                 this.timeoutId = null;
             }
+            this.sessionToken += 1;
         },
 
         renderLayout: function (container) {
