@@ -98,9 +98,9 @@ function quiz(g){
  let R=5,i=0,m=0,busy=false,tok=0;
  function dots(){dt.innerHTML='';for(let k=0;k<R;k++){const d=document.createElement('span');d.className='dot'+(k<i?' done':k===i?' cur':'');dt.appendChild(d);}}
  function nx(){
-  const r=gens[g.id](g.lv);q.innerHTML=r.q;o.innerHTML='';dots();
+  const r=gens[g.id](g.lv);const visual=x=>{const s=String(x);return ['count','letters','odd','pattern','colors'].includes(g.id)&&/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(s)?FunWorld.art.picture(s,s):s;};q.innerHTML=(g.id==='count'||g.id==='letters'||g.id==='odd'||g.id==='pattern')?String(r.q).replace(/([^\\s]+)/g,m=>/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(m)?FunWorld.art.picture(m,m):m):r.q;o.innerHTML='';dots();
   const seen=new Set([r.a]),ds=r.d.filter(x=>!seen.has(x)&&seen.add(x));
-  shuffle([{h:r.a,ok:1},...ds.map(h=>({h}))]).forEach(x=>{const b=document.createElement('button');b.className='qopt';b.innerHTML=x.h;b.onclick=()=>pk(x,b);o.appendChild(b);});
+  shuffle([{h:r.a,ok:1},...ds.map(h=>({h}))]).forEach(x=>{const b=document.createElement('button');b.className='qopt';b.innerHTML=visual(x.h);b.onclick=()=>pk(x,b);o.appendChild(b);});
  }
  function pk(x,b){
   if(busy)return;
@@ -152,7 +152,7 @@ function bubbles(g){
  g.stop=()=>{tok++;pendingDone=false;clearInterval(iv);iv=0;ar.innerHTML='';};
  function spawn(){
   const b=document.createElement('div'),e=Math.random()<.5?tgt:rnd(T.filter(x=>x!==tgt));
-  b.className='bub';b.textContent=e;b.style.left=ri(2,80)+'%';b.style.animationDuration=Math.max(3.2,7-g.lv*.6)+'s';
+  b.className='bub';b.innerHTML=FunWorld.art.picture(e,e);b.style.left=ri(2,80)+'%';b.style.animationDuration=Math.max(3.2,7-g.lv*.6)+'s';
   b.onclick=()=>{if(!b.parentNode)return;
    if(e===tgt){n++;sPop();const r=b.getBoundingClientRect();burst(r.left+31,r.top+31,14,.6);b.remove();paint();if(n>=goal()){if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);const t=tok;g.stop();pendingDone=true;setTimeout(()=>{if(t===tok-1&&pendingDone){pendingDone=false;done(g,0);}},300);}}
    else{sBad();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);b.remove();}};
@@ -174,7 +174,7 @@ GAMES.forEach((g,k)=>{
   originalStart();
  };
  const b=document.createElement('button');b.className='mcard mc'+(k%3+1);b.dataset.cat=g.cat||'brain';b.style.background=g.col;
- b.innerHTML='<span class="micon" style="font-size:34px">'+g.icon+'</span><span class="mtxt"><b>'+g.title+'</b><small>'+g.sub+'</small></span>';
+ b.innerHTML='<span class="micon">'+(typeof childActivityIcon==='function' ? childActivityIcon(g) : g.icon)+'</span><span class="mtxt"><b>'+g.title+'</b><small>'+g.sub+'</small></span>';
  b.onclick=()=>{sPop();go(g.id);};menu.appendChild(b);
 });
 const og=go;

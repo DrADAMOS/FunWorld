@@ -376,3 +376,14 @@
 @media (max-width: 360px) {
     .sdk-board-container, .chs-board-container { max-width: 315px; }
 }
+
+
+/* ===== Child-friendly typography ===== */
+.cat-tab { font-size: 16px; font-weight: 700; }
+.g2-btn { font-size: 18px; font-weight: 700; min-height: 48px; }
+.sdk-cell { font-weight: 700; }
+.sdk-key { font-size: 21px; font-weight: 700; }
+.sdk-note-val { font-weight: 600; }
+.chs-captured-bar { font-size: 16px; font-weight: 700; }
+.chs-status-banner { font-size: 17px; font-weight: 700; }
+.chs-modal h3 { font-size: 23px; font-weight: 800; }
