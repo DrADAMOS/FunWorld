@@ -1,0 +1,91 @@
+/* FunWorld G2 — 12 original offline educational activities
+ * Inspired by educational game mechanics; all FunWorld names, artwork and implementations are original.
+ */
+(function(){
+'use strict';
+if(!window.FunWorld||!FunWorld.registry)return;
+const R=n=>Math.floor(Math.random()*n), P=a=>a[R(a.length)], S=a=>a.slice().sort(()=>Math.random()-.5);
+if(!document.getElementById('fw-g2-style')){
+ const s=document.createElement('style');s.id='fw-g2-style';s.textContent=
+ '.g2{display:flex;flex-direction:column;gap:14px;align-items:center;width:100%}.g2c{width:min(100%,470px);background:#fff;border:4px solid #33305A;border-radius:22px;box-shadow:0 6px 0 #33305A;padding:16px;text-align:center}.g2p{font-size:21px;font-weight:900;line-height:1.45}.g2big{font-size:42px;font-weight:900;margin:8px}.g2r{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.g2b{min-height:52px;min-width:74px;padding:9px 14px;border:3px solid #33305A;border-radius:16px;background:#fff;color:#33305A;font:800 19px inherit;box-shadow:0 4px 0 #33305A;cursor:pointer}.g2b:active{transform:translateY(3px);box-shadow:0 1px 0 #33305A}.g2b.good{background:#9BE28C}.g2b.bad{animation:g2shake .35s;border-color:#E8483F}.g2grid{display:grid;gap:8px;width:min(100%,430px);direction:ltr}.g2tile{min-height:62px;font-size:28px;display:flex;align-items:center;justify-content:center}.g2seq{font-size:22px;font-weight:900;letter-spacing:4px;margin:8px}.g2dot{display:inline-flex;width:18px;height:18px;border-radius:50%;margin:3px}@keyframes g2shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}';
+ document.head.appendChild(s);
+}
+const B=(id,title,category,icon,description,col)=>({id,title,category,icon,description,col,maxLevels:8,currentLevel:1});
+const win=(g,msg)=>{clearTimeout(g.timeoutId);g.timeoutId=setTimeout(()=>FunWorld.ui.showVictoryModal(g.id,g.currentLevel,3,msg),250)};
+const ok=b=>{FunWorld.sounds.correct();if(b)b.classList.add('good')};
+const no=b=>{FunWorld.sounds.wrong();if(b){b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),350)}};
+const hint=(c,el)=>{if(!el)return;el.style.outline='5px solid #FFC93C';setTimeout(()=>el.style.outline='',1200)};
+const stopBase=function(){clearTimeout(this.timeoutId)};
+
+/* 1 Math Bakery */
+const bakery=Object.assign(B('fw_math_bakery','مخبز الأرقام','math','🥐','اجمع المكونات للوصول إلى الرقم المطلوب','#FF9F43'),{
+startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let max=l<3?12:l<5?30:l<7?80:150;let a=R(max-1)+1,b=R(Math.max(2,Math.floor(max/2)))+1,op=l<3?'+':l<5?P(['+','−']):P(['+','−','×']);if(op==='−'&&b>a)[a,b]=[b,a];if(op==='×'){a=R(l<7?9:12)+1;b=R(l<7?6:9)+1}this.a=a;this.b=b;this.answer=op==='+'?a+b:op==='−'?a-b:a*b;let o=S([this.answer,this.answer+1,this.answer-2,this.answer+4].filter((x,i,a)=>x>=0&&a.indexOf(x)===i));c.innerHTML='<div class="g2"><div class="g2c"><div class="g2big">🥖 '+a+' '+op+' '+b+' = ?</div><div class="g2p">اختر عدد القطع الصحيح</div></div><div class="g2r">'+o.map(x=>'<button class="g2b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g2b');if(!b)return;+b.dataset.v===this.answer?(ok(b),win(this,'وصفة رياضية ناجحة!')):no(b)}},
+provideHint(){hint(this.c,this.c.querySelector('[data-v="'+this.answer+'"]'))},stop:stopBase});
+
+/* 2 Number Train */
+const train=Object.assign(B('fw_number_train','قطار الأرقام','math','🚂','أكمل العربة المفقودة','#58C9E8'),{
+startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let n=l<3?4:l<5?5:l<7?6:7,start=R(20)+1,step=l<3?1:(l<7?P([2,3,5]):P([3,4,5,10])),seq=Array.from({length:n},(_,i)=>start+i*step),miss=R(n);this.answer=seq[miss];c.innerHTML='<div class="g2"><div class="g2c"><div class="g2big">🚂</div><div class="g2seq">'+seq.map((x,i)=>i===miss?'❓':x).join('  →  ')+'</div><div class="g2p">ما الرقم المفقود؟</div></div><div class="g2r">'+S([this.answer,this.answer-step,this.answer+step,this.answer+2*step]).map(x=>'<button class="g2b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g2b');if(!b)return;+b.dataset.v===this.answer?(ok(b),win(this,'وصل القطار بالترتيب الصحيح!')):no(b)}},
+provideHint(){hint(this.c,this.c.querySelector('[data-v="'+this.answer+'"]'))},stop:stopBase});
+
+/* 3 Equation Builder */
+const equation=Object.assign(B('fw_equation_builder','بنّاء المعادلات','math','🧩','رتّب قطع المعادلة','#9B7BFF'),{
+startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let a=R(l<5?9:15)+1,b=R(l<5?9:15)+1,ans=a+b;if(l>=5&&R(2)){a=R(8)+2;b=R(8)+1;ans=a*b;this.parts=[a,'×',b,'=',ans]}else this.parts=[a,'+',b,'=',ans];this.answer=this.parts.join('|');let order=S(this.parts.map((_,i)=>i));c.innerHTML='<div class="g2"><div class="g2c"><div class="g2p">رتّب القطع لصنع المعادلة</div><div id="eq" class="g2seq">؟</div></div><div class="g2r">'+order.map(i=>'<button class="g2b" data-i="'+i+'">'+this.parts[i]+'</button>').join('')+'</div></div>';this.used=[];c.onclick=e=>{let b=e.target.closest('.g2b');if(!b||b.disabled)return;this.used.push(+b.dataset.i);b.disabled=true;c.querySelector('#eq').textContent=this.used.map(i=>this.parts[i]).join(' ');if(this.used.length===this.parts.length){let built=this.used.map(i=>this.parts[i]).join('|');built===this.answer?(ok(b),win(this,'بنيت المعادلة الصحيحة!')):(no(b),setTimeout(()=>this.startLevel(l,c),450))}}},
+provideHint(){let i=this.parts.indexOf(this.parts[this.used.length]);let b=this.c.querySelector('[data-i="'+i+'"]');hint(this.c,b)},stop:stopBase});
+
+/* 4 Logic Locks */
+const locks=Object.assign(B('fw_logic_locks','أقفال المنطق','logic','🔐','استنتج رمز القفل من الأدلة','#FF6B6B'),{
+startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let n=l<3?3:l<6?4:5,vals=S(Array.from({length:9},(_,i)=>i+1)).slice(0,n);this.answer=vals.join('');let clue=vals.map((v,i)=>i===0?'البداية: '+v:'ثم: '+v).join(' • ');let opts=S([this.answer,vals.slice().reverse().join(''),S(vals).join(''),vals.map(v=>v===9?1:v+1).join('')]);c.innerHTML='<div class="g2"><div class="g2c"><div class="g2big">🔐</div><div class="g2p">اكتشف ترتيب الرمز</div><div>'+clue+'</div></div><div class="g2r">'+opts.map(x=>'<button class="g2b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g2b');if(!b)return;b.dataset.v===this.answer?(ok(b),win(this,'فتحت القفل بالمنطق!')):no(b)}},
+provideHint(){hint(this.c,this.c.querySelector('[data-v="'+this.answer+'"]'))},stop:stopBase});
+
+/* 5 Word Detective */
+const words=[['قمر','🌙'],['كتاب','📖'],['تفاح','🍎'],['سمكة','🐟'],['شمس','☀️'],['باب','🚪'],['مفتاح','🔑'],['شجرة','🌳']];
+const detective=Object.assign(B('fw_word_detective','محقق الكلمات','language','🕵️','اكتشف الكلمة من الصورة','#FF8FB1'),{
+startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let q=P(words),w=q[0],mask=l<3?w[0][0]+'__':l<5?w[0][0]+'_'+w[0].slice(2):w[0].split('').map((x,i)=>i%2?'_':x).join('');this.answer=w[0];let o=S([w[0],...S(words.filter(x=>x[0]!==w[0])).slice(0,3).map(x=>x[0])]);c.innerHTML='<div class="g2"><div class="g2c"><div class="g2big">'+w[1]+'</div><div class="g2big" style="font-size:32px">'+mask+'</div><div class="g2p">ما الكلمة؟</div></div><div class="g2grid" style="grid-template-columns:repeat(2,1fr)">'+o.map(x=>'<button class="g2b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g2b');if(!b)return;b.dataset.v===this.answer?(ok(b),win(this,'حللت لغز الكلمة!')):no(b)}},
+provideHint(){hint(this.c,this.c.querySelector('[data-v="'+this.answer+'"]'))},stop:stopBase});
+
+/* 6 Sentence Builder */
+const sentences=[['الطفل','يقرأ','كتاباً'],['القط','يشرب','الحليب'],['الشمس','تشرق','صباحاً'],['الطائر','يطير','في السماء'],['الزهرة','تحتاج','الماء'],['الطالب','يكتب','الدرس'],['السيارة','تسير','بسرعة'],['المطر','يسقي','الأرض']];
+const sentence=Object.assign(B('fw_sentence_builder','بنّاء الجمل','language','📝','رتّب الكلمات لتكوين جملة','#FFD34D'),{
+startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let q=sentences[(l-1)%sentences.length];this.answer=q.join('|');let o=S(q);this.used=[];c.innerHTML='<div class="g2"><div class="g2c"><div class="g2p">رتّب الكلمات</div><div id="sent" class="g2seq">…</div></div><div class="g2r">'+o.map((x,i)=>'<button class="g2b" data-i="'+i+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g2b');if(!b||b.disabled)return;this.used.push(+b.dataset.i);b.disabled=true;c.querySelector('#sent').textContent=this.used.map(i=>o[i]).join(' ');if(this.used.length===o.length){this.used.map(i=>o[i]).join('|')===this.answer?(ok(b),win(this,'جملة صحيحة!')):(no(b),setTimeout(()=>this.startLevel(l,c),450))}}},
+provideHint(){let need=sentences[(this.currentLevel-1)%sentences.length][this.used.length];let b=[...this.c.querySelectorAll('.g2b')].find(x=>x.textContent===need);hint(this.c,b)},stop:stopBase});
+
+/* 7 Sound & Letter Hunt */
+const sounds=[['ب','🚌','باص'],['ت','🍎','تفاح'],['س','☀️','شمس'],['ق','✏️','قلم'],['ك','📖','كتاب'],['م','🔑','مفتاح'],['ن','🐜','نملة'],['ش','🌳','شجرة']];
+const sound=Object.assign(B('fw_sound_letter','صائد الحرف','language','🔎','اختر الحرف الذي تبدأ به الكلمة','#45C4B0'),{
+startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let q=sounds[(l-1)%sounds.length];this.answer=q[0];let o=S([q[0],...S(sounds.filter(x=>x[0]!==q[0])).slice(0,Math.min(3,l<4?2:3)).map(x=>x[0])]);c.innerHTML='<div class="g2"><div class="g2c"><div class="g2big">'+q[1]+'</div><div class="g2p">ما الحرف الأول من «'+q[2]+'»؟</div></div><div class="g2r">'+o.map(x=>'<button class="g2b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g2b');if(!b)return;b.dataset.v===this.answer?(ok(b),win(this,'التقطت الحرف الصحيح!')):no(b)}},
+provideHint(){hint(this.c,this.c.querySelector('[data-v="'+this.answer+'"]'))},stop:stopBase});
+
+/* 8 Energy Lab */
+const energy=[['☀️','لوح شمسي','💡'],['💨','توربين رياح','🔋'],['💧','توربين مائي','🏠'],['⛽','مولد وقود','💡']];
+const lab=Object.assign(B('fw_energy_lab','مختبر الطاقة','science','⚡','صل المصدر بالمخرج المناسب','#FF9F43'),{
+startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let q=P(energy);this.answer=q[1];this.target=q[2];let o=S([q[1],...S(energy.filter(x=>x!==q)).slice(0,3).map(x=>x[1])]);c.innerHTML='<div class="g2"><div class="g2c"><div class="g2big">'+q[0]+' → ? → '+q[2]+'</div><div class="g2p">ما الجهاز الوسيط؟</div></div><div class="g2r">'+o.map(x=>'<button class="g2b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g2b');if(!b)return;b.dataset.v===this.answer?(ok(b),win(this,'وصلت الطاقة بنجاح!')):no(b)}},
+provideHint(){hint(this.c,this.c.querySelector('[data-v="'+this.answer+'"]'))},stop:stopBase});
+
+/* 9 Eco Builder */
+const eco=[['إطفاء الضوء غير المستخدم','💡'],['إغلاق الصنبور أثناء تنظيف الأسنان','🚰'],['فرز الورق لإعادة التدوير','♻️'],['استخدام حقيبة قابلة لإعادة الاستخدام','🛍️'],['زراعة شجرة','🌳'],['المشي لمسافة قصيرة','🚶']];
+const ecoGame=Object.assign(B('fw_eco_builder','باني البيئة','science','🌱','اختر السلوك الذي يحافظ على الموارد','#7ED957'),{
+startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let goodOne=P(eco),badOne=P(['ترك الماء جارياً','رمي النفايات في الشارع','ترك الأجهزة تعمل بلا حاجة','استخدام البلاستيك أحادي الاستخدام']);this.answer=goodOne[0];let o=S([goodOne[0],badOne,...(l>4?[P(eco.filter(x=>x[0]!==goodOne[0]))[0]]:[])]);c.innerHTML='<div class="g2"><div class="g2c"><div class="g2big">'+goodOne[1]+'</div><div class="g2p">أي اختيار يساعد البيئة؟</div></div><div class="g2r">'+o.map(x=>'<button class="g2b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g2b');if(!b)return;b.dataset.v===this.answer?(ok(b),win(this,'اختيار صديق للبيئة!')):no(b)}},
+provideHint(){hint(this.c,this.c.querySelector('[data-v="'+this.answer+'"]'))},stop:stopBase});
+
+/* 10 Science Sorter */
+const science=[['ماء','سائل'],['حجر','صلب'],['هواء','غاز'],['ثلج','صلب'],['عصير','سائل'],['بخار','غاز'],['خشب','صلب'],['حليب','سائل']];
+const sorter=Object.assign(B('fw_science_sorter','مختبر التصنيف','science','🔬','صنّف المادة حسب حالتها','#9B7BFF'),{
+startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let q=P(science);this.answer=q[1];let o=['صلب','سائل','غاز'];c.innerHTML='<div class="g2"><div class="g2c"><div class="g2big">🧪 '+q[0]+'</div><div class="g2p">ما حالتها؟</div></div><div class="g2r">'+o.map(x=>'<button class="g2b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g2b');if(!b)return;b.dataset.v===this.answer?(ok(b),win(this,'تصنيف علمي صحيح!')):no(b)}},
+provideHint(){hint(this.c,this.c.querySelector('[data-v="'+this.answer+'"]'))},stop:stopBase});
+
+/* 11 Map Explorer */
+const mapPlaces=[['العراق','آسيا','بغداد','🇮🇶'],['مصر','أفريقيا','القاهرة','🇪🇬'],['فرنسا','أوروبا','باريس','🇫🇷'],['اليابان','آسيا','طوكيو','🇯🇵'],['البرازيل','أمريكا الجنوبية','برازيليا','🇧🇷'],['كندا','أمريكا الشمالية','أوتاوا','🇨🇦'],['أستراليا','أوقيانوسيا','كانبيرا','🇦🇺'],['المغرب','أفريقيا','الرباط','🇲🇦']];
+const map=Object.assign(B('fw_map_explorer','مستكشف الخريطة','geography','🗺️','اكتشف الدولة والقارة والعاصمة','#58C9E8'),{
+startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let q=P(mapPlaces),mode=l%3,prompt,ans,vals;if(mode===0){prompt='في أي قارة تقع '+q[0]+'؟';ans=q[1];vals=[...new Set(mapPlaces.map(x=>x[1]))]}else if(mode===1){prompt='ما عاصمة '+q[0]+'؟';ans=q[2];vals=mapPlaces.map(x=>x[2])}else{prompt='ما الدولة التي عاصمتها '+q[2]+'؟';ans=q[0];vals=mapPlaces.map(x=>x[0])}this.answer=ans;let o=S([ans,...S(vals.filter(x=>x!==ans)).slice(0,3)]);c.innerHTML='<div class="g2"><div class="g2c"><div class="g2big">'+q[3]+'</div><div class="g2p">'+prompt+'</div></div><div class="g2grid" style="grid-template-columns:repeat(2,1fr)">'+o.map(x=>'<button class="g2b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g2b');if(!b)return;b.dataset.v===this.answer?(ok(b),win(this,'اكتشاف جغرافي صحيح!')):no(b)}},
+provideHint(){hint(this.c,this.c.querySelector('[data-v="'+this.answer+'"]'))},stop:stopBase});
+
+/* 12 Culture Quest */
+const culture=[['العراق','بلاد الرافدين القديمة','🇮🇶'],['مصر','الأهرامات في الجيزة','🇪🇬'],['اليابان','جبل فوجي','🇯🇵'],['البرازيل','غابة الأمازون','🇧🇷'],['أستراليا','الحاجز المرجاني العظيم','🇦🇺'],['فرنسا','برج إيفل','🇫🇷'],['المغرب','مدينة مراكش التاريخية','🇲🇦'],['الهند','تاج محل','🇮🇳']];
+const cultureGame=Object.assign(B('fw_culture_quest','رحلة الثقافات','geography','🌎','اربط المكان بمعلومة موثقة','#FF8FB1'),{
+startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let q=culture[(l-1)%culture.length],o=S([q[1],...S(culture.filter(x=>x!==q)).slice(0,3).map(x=>x[1])]);this.answer=q[1];c.innerHTML='<div class="g2"><div class="g2c"><div class="g2big">'+q[2]+'</div><div class="g2p">أي معلومة مرتبطة بـ '+q[0]+'؟</div></div><div class="g2r">'+o.map(x=>'<button class="g2b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g2b');if(!b)return;b.dataset.v===this.answer?(ok(b),win(this,'معلومة جديدة اكتُشفت!')):no(b)}},
+provideHint(){hint(this.c,this.c.querySelector('[data-v="'+this.answer+'"]'))},stop:stopBase});
+
+const games=[bakery,train,equation,locks,detective,sentence,sound,lab,ecoGame,sorter,map,cultureGame];
+games.forEach(g=>FunWorld.registry.register(g));
+console.log('FunWorld G2: 12 original activities registered');
+})();

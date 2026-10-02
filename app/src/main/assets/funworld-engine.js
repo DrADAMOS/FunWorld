@@ -296,7 +296,11 @@ window.FunWorld = (function () {
         { id: 'language', title: 'لغات', icon: '🔤' },
         { id: 'geography', title: 'جغرافيا', icon: '🌍' },
         { id: 'time', title: 'وقت', icon: '⏰' },
-        { id: 'action', title: 'حركة', icon: '⚡' }
+        { id: 'action', title: 'حركة', icon: '⚡' },
+        { id: 'science', title: 'علوم', icon: '🔬' },
+        { id: 'strategy', title: 'استراتيجية', icon: '♟️' },
+        { id: 'creative', title: 'إبداع', icon: '🎨' },
+        { id: 'memory', title: 'ذاكرة', icon: '🧠' }
     ];
 
     /* ==========================================================================
