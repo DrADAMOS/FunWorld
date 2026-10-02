@@ -26,8 +26,8 @@ provideHint(){hint(this.c,'.g1b[data-v="'+this.target+'"]')},stop(){clearTimeout
 /* 3 Shape Builder */
 const shapes=[['دائرة','<circle cx="50" cy="50" r="32" fill="#FF6B6B"/>'],['مربع','<rect x="18" y="18" width="64" height="64" rx="8" fill="#45C4B0"/>'],['مثلث','<path d="M50 12L90 86H10Z" fill="#FFD34D"/>'],['نجمة','<path d="M50 8l11 29 31 1-24 18 9 30-27-17-27 17 9-30-24-18 31-1z" fill="#9B7BFF"/>']];
 const shape=Object.assign(B('fw_shape_builder','بنّاء الأشكال','brain','🔷','طابق الشكل المطلوب','#45C4B0'),{
-startLevel(l,c){this.currentLevel=l;this.c=c;this.target=shapes[(l-1)%4];let n=l<3?2:l<5?3:4,o=S([this.target,...S(shapes.filter(x=>x!==this.target)).slice(0,n-1)]);c.innerHTML='<div class="g1"><div class="g1c"><div class="g1p">ابنِ نسخة من</div><svg width="100" height="100" viewBox="0 0 100 100">'+this.target[1]+'</svg></div><div class="g1r">'+o.map((x,i)=>'<button class="g1b" data-i="'+i+'"><svg width="72" height="72" viewBox="0 0 100 100">'+x[1]+'</svg></button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g1b');if(!b)return;o[+b.dataset.i]===this.target?(good(b),win(this,'بنيت الشكل المطابق!')):bad(b)}} ,
-provideHint(){hint(this.c,'.g1b')},stop(){clearTimeout(this.timeoutId)}
+startLevel(l,c){this.currentLevel=l;this.c=c;this.target=shapes[(l-1)%4];let n=l<3?2:l<5?3:4,o=S([this.target,...S(shapes.filter(x=>x!==this.target)).slice(0,n-1)]);this.options=o;c.innerHTML='<div class="g1"><div class="g1c"><div class="g1p">ابنِ نسخة من</div><svg width="100" height="100" viewBox="0 0 100 100">'+this.target[1]+'</svg></div><div class="g1r">'+o.map((x,i)=>'<button class="g1b" data-i="'+i+'"><svg width="72" height="72" viewBox="0 0 100 100">'+x[1]+'</svg></button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g1b');if(!b)return;o[+b.dataset.i]===this.target?(good(b),win(this,'بنيت الشكل المطابق!')):bad(b)}} ,
+provideHint(){const i=this.options?.findIndex(x=>x===this.target);if(i>=0)hint(this.c,'.g1b[data-i="'+i+'"]')},stop(){clearTimeout(this.timeoutId)}
 });
 
 /* 4 Spot Difference */
