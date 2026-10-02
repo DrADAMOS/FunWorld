@@ -704,6 +704,7 @@
      const a=pzSel;pzSel=-1;
      [pzOrder[a],pzOrder[pos]]=[pzOrder[pos],pzOrder[a]];
      sSwap();renderPz();
+     if(!(pzOrder.every((v,i)=>v===i)) && window.FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(false);
      pzGrid.children[a].classList.add('swap');pzGrid.children[pos].classList.add('swap');
      setTimeout(()=>{pzGrid.children[a]&&pzGrid.children[a].classList.remove('swap');
                      pzGrid.children[pos]&&pzGrid.children[pos].classList.remove('swap');},480);
@@ -750,6 +751,7 @@
        },430);
       }else{
        sBad();
+       if(window.FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(false);
        setTimeout(()=>{x.classList.remove('open');y.classList.remove('open');mtOpen=[];mtLock=false;},820);
       }
      }
