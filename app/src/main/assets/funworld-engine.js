@@ -497,8 +497,14 @@ window.FunWorld = (function () {
                 b.dataset.cat = act.category || 'brain';
                 b.style.background = act.col || (idx % 3 === 0 ? '#FF6B6B' : idx % 3 === 1 ? '#FFD34D' : '#45C4B0');
                 const meta = localizeActivityMeta(act);
+                // Keep the registry independent from optional legacy helpers.
+                // childActivityIcon is not part of the unified engine contract.
+                const iconMarkup = window.FunWorld && window.FunWorld.art &&
+                    typeof window.FunWorld.art.picture === 'function'
+                    ? window.FunWorld.art.picture(act.icon || '❓', meta.title)
+                    : String(act.icon || '❓');
                 b.innerHTML = `
-                    <span class="micon">${childActivityIcon(act)}</span>
+                    <span class="micon">${iconMarkup}</span>
                     <span class="mtxt"><b>${meta.title}</b><small>${meta.description}</small></span>
                 `;
                 b.onclick = () => {
