@@ -551,7 +551,11 @@ window.FunWorld = (function () {
                         const levelbar = sec.querySelector('.levelbar');
                         const qopts = sec.querySelector('.qopts');
                         const actData = progression.getActivityData(id);
-                        const lvl = actData.unlockedLevel || 1;
+                        const declaredMax = actDef && actDef.maxLevels ? actDef.maxLevels : 5;
+                        const ageMax = window.FunWorldAge ? window.FunWorldAge.maxLevels(id, declaredMax) : declaredMax;
+                        // Never start an activity above the active age profile's maximum,
+                        // even when the same device previously unlocked higher levels.
+                        const lvl = Math.max(1, Math.min(Number(actData.unlockedLevel) || 1, ageMax));
 
                         if (levelbar) ui.renderLevelBar(id, levelbar);
                         if (actDef.startLevel && qopts) {
