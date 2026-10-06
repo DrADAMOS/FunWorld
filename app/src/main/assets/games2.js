@@ -277,7 +277,8 @@
         seconds: 0,
 
         getN() {
-            return this.lv <= 3 ? 4 : this.lv <= 5 ? 6 : 9;
+            const l = window.FunWorldAge ? window.FunWorldAge.effectiveLevel(this.id, this.lv) : this.lv;
+            return l <= 3 ? 4 : l <= 5 ? 6 : 9;
         },
         getBoxDims() {
             return this.lv <= 3 ? { r: 2, c: 2 } : this.lv <= 5 ? { r: 2, c: 3 } : { r: 3, c: 3 };
@@ -354,7 +355,8 @@
             const bar = this.el.querySelector('.levelbar');
             const info = this.el.querySelector('.level-info');
             bar.innerHTML = '';
-            for (let l = 1; l <= 8; l++) {
+            const maxAgeLevel = window.FunWorldAge ? window.FunWorldAge.maxLevels(this.id, 8) : 8;
+            for (let l = 1; l <= maxAgeLevel; l++) {
                 const btn = document.createElement('button');
                 const isDone = this.pData.d.includes(l);
                 btn.className = 'level-btn' + (l === this.lv ? ' active' : '') + (isDone ? ' done' : '');
@@ -1236,7 +1238,8 @@
             const bar = this.el.querySelector('.levelbar');
             const info = this.el.querySelector('.level-info');
             bar.innerHTML = '';
-            for (let l = 1; l <= 8; l++) {
+            const maxAgeLevel = window.FunWorldAge ? window.FunWorldAge.maxLevels(this.id, 8) : 8;
+            for (let l = 1; l <= maxAgeLevel; l++) {
                 const btn = document.createElement('button');
                 const isDone = this.pData.d.includes(l);
                 btn.className = 'level-btn' + (l === this.lv ? ' active' : '') + (isDone ? ' done' : '');
@@ -1576,7 +1579,8 @@
             const statusBanner = this.el.querySelector('#chsStatus');
             if (statusBanner) statusBanner.textContent = 'بو يفكر... 💭';
 
-            const depth = (this.lv === 3 || this.lv === 4) ? 1 : (this.lv === 7 ? 2 : 3);
+            const aiLevel = window.FunWorldAge ? window.FunWorldAge.effectiveLevel(this.id, this.lv) : this.lv;
+            const depth = (aiLevel === 3 || aiLevel === 4) ? 1 : (aiLevel === 7 ? 2 : 3);
             const currentSession = gameSessionId;
 
             getBestMoveAI(this.board, this.engine, { turn: this.turn, castling: this.castling, enPassant: this.enPassant }, depth, currentSession, (aiMove) => {
