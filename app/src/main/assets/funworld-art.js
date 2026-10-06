@@ -44,7 +44,26 @@
     '🏖️':'places/beach','beach':'places/beach',
     '🏔️':'places/mountains','mountains':'places/mountains',
     '🌊':'places/river','river':'places/river',
-    // non-raster tokens use the deterministic SVG fallback below
+
+    // Approved new-designed artwork from the final FunWorld art sheet.
+    '🐱':'animals/cat','cat':'animals/cat',
+    '🐶':'animals/dog','dog':'animals/dog',
+    'bear':'animals/bear','🐻':'animals/bear',
+    'robot':'characters/robot','🤖':'characters/robot',
+    'moon':'characters/moon','🌙':'characters/moon',
+    'sun':'characters/sun','☀️':'characters/sun',
+    'drum':'music/drum','🥁':'music/drum',
+    'guitar':'music/guitar','🎸':'music/guitar',
+    'trumpet':'music/trumpet','🎺':'music/trumpet',
+    'piano':'music/piano','🎹':'music/piano',
+    'circle':'shapes/circle','🔵':'shapes/circle',
+    'square':'shapes/square','🟦':'shapes/square',
+    'triangle':'shapes/triangle','🔺':'shapes/triangle',
+    'star':'shapes/star','⭐':'shapes/star',
+    'ruler':'tools/ruler','📏':'tools/ruler',
+    'compass':'tools/compass','🧭':'tools/compass',
+    'flower':'plants/flower','🌸':'plants/flower','🌹':'plants/flower','🌷':'plants/flower','🌻':'plants/flower',
+        // non-raster tokens use the deterministic SVG fallback below
     '🦊':'fallback:fox','fox':'fallback:fox','🐻':'fallback:bear','bear':'fallback:bear',
     '🐶':'fallback:dog','dog':'fallback:dog','🐱':'fallback:cat','cat':'fallback:cat',
     '🐧':'fallback:penguin','penguin':'fallback:penguin','🐋':'fallback:whale','whale':'fallback:whale',
