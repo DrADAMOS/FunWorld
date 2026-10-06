@@ -1,0 +1,27 @@
+name: FunWorld Main Validation
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: JavaScript syntax
+        run: |
+          find app/src/main/assets -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Chess legality suite
+        run: node scripts/chess-engine-test.js
+      - name: Chess AI smoke test
+        run: node scripts/chess-ai-test.js
+      - name: Gradle tests and debug build
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: chmod +x gradlew
+      - run: ./gradlew testDebugUnitTest assembleDebug
