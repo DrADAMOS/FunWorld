@@ -117,7 +117,7 @@
                         <div class="mem-card" data-id="${c.id}">
                             <div class="mem-card-inner">
                                 <div class="mem-card-face mem-card-front">❓</div>
-                                <div class="mem-card-face mem-card-back">${c.icon}</div>
+                                <div class="mem-card-face mem-card-back">${FunWorld.art.picture(c.icon,'')}</div>
                             </div>
                         </div>
                     `).join('')}
