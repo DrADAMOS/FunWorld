@@ -127,6 +127,7 @@
                         box-shadow:0 4px 0 #33305A;
                         overflow:hidden;
                     }
+                    .alf-btn .fw-picture-svg > rect:first-child { display:none; }
                     .alf-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #33305A; }
                 </style>
                 <div class="alf-card">
