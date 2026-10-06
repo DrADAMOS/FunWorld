@@ -261,9 +261,12 @@
         tapPoint(Number(node.dataset.point));
       },{passive:false});
     });
-    el.querySelector('[data-act="roll"]')?.addEventListener('pointerup',e=>{e.preventDefault();roll()},{passive:false});
-    el.querySelector('[data-act="new"]')?.addEventListener('pointerup',e=>{e.preventDefault();reset();render()},{passive:false});
-    el.querySelector('[data-off]')?.addEventListener('pointerup',e=>{
+    const rollBtn=el.querySelector('[data-act="roll"]');
+    if(rollBtn)rollBtn.addEventListener('pointerup',e=>{e.preventDefault();roll()},{passive:false});
+    const newBtn=el.querySelector('[data-act="new"]');
+    if(newBtn)newBtn.addEventListener('pointerup',e=>{e.preventDefault();reset();render()},{passive:false});
+    const offBtn=el.querySelector('[data-off]');
+    if(offBtn)offBtn.addEventListener('pointerup',e=>{
       e.preventDefault();
       e.stopPropagation();
       const color=state.turn;
