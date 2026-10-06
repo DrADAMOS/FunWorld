@@ -972,5 +972,24 @@
 <script src="more.js"></script>
 <script src="games2.js"></script>
 <script src="backgammon.js"></script>
+<script>
+/* Final engine bootstrap: all activity scripts are loaded before this point.
+   Re-run the registry/menu integration so the Games screen can never remain
+   empty because of script-load timing. Existing cards/sections are preserved. */
+(function(){
+  function bootGames(){
+    try{
+      if(window.FunWorld && typeof FunWorld.init==='function') FunWorld.init();
+      if(typeof window.applyGameCategoryFilter==='function')
+        window.applyGameCategoryFilter(window.activeGameCategory||'all');
+      if(window.FunWorldAge && typeof FunWorldAge.boot==='function')
+        FunWorldAge.boot();
+    }catch(e){ console.error('FunWorld final bootstrap failed:',e); }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bootGames,{once:true});
+  else bootGames();
+  setTimeout(bootGames,300);
+})();
+</script>
 </body>
 </html>
