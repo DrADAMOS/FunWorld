@@ -30,7 +30,8 @@
         startLevel: function (level, container) {
             this.stop();
             this.currentLevel = level;
-            this.gridSize = 5 + level * 2; // 7, 9, 11, 13, 15
+            const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.gridSize = ageCfg ? ageCfg.logicGrid : 5 + level * 2;
             this.playerPos = { r: 0, c: 0 };
             this.goalPos = { r: this.gridSize - 1, c: this.gridSize - 1 };
             this.generateMaze();
