@@ -612,7 +612,7 @@
         const g=document.getElementById('guide'), b=document.getElementById('guideBubble');
         if(!g||!b)return;
         const br=b.getBoundingClientRect();
-        const targets=active.querySelectorAll('.bg-board, .g1board, .g2board, .g3board, .g4board, .qbox, .qopts, .arena');
+        const targets=active.querySelectorAll('.bg-board, .g1board, .g2board, .g3board, .g4board, .qbox, .qopts, .arena, .clk-card, .clk-face, .clk-controls, .g1c, .g1grid, .g2-card, .g2-controls, .g3-card, .g3-controls, .g4-card, .g4-controls');
         let hit=false;
         for(const el of targets){
           const r=el.getBoundingClientRect();
