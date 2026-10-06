@@ -133,8 +133,12 @@
   function tapPoint(i){
     const color=state.turn;
     if(!state.dice.length)return;
+    if(state.bar[color]>0){
+      const entry=barDestinations().find(x=>x.to===i);
+      if(entry){move('bar',i,entry.d);return;}
+      return;
+    }
     if(state.selected===null){
-      if(state.bar[color]>0)return;
       if(state.points[i]?.includes(color))state.selected=i;
       render();return;
     }
