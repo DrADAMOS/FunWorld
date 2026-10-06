@@ -5,6 +5,10 @@
 
 'use strict';
 
+// Preserve the raster-first artwork bridge loaded immediately before the engine.
+// The engine also has an internal SVG renderer; both APIs must coexist.
+const rasterArtBridge = window.FunWorld && window.FunWorld.art ? window.FunWorld.art : null;
+
 window.FunWorld = (function () {
     /* ==========================================================================
        1. PROGRESSION STORE WITH LOCALSTORAGE SYNC & MIGRATION
@@ -912,7 +916,10 @@ window.FunWorld = (function () {
         registry,
         ui,
         CATEGORIES,
-        art,
+        // Keep the installed raster artwork API (including .fallback) public.
+        // Without this merge, the engine's legacy art object replaces it and
+        // activities that call FunWorld.art.fallback() render an empty game.
+        art: Object.assign({}, art, rasterArtBridge || {}),
         init: initEngineIntegration
     };
 })();
