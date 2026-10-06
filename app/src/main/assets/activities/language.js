@@ -54,7 +54,8 @@
 
         nextQuestion: function (container) {
             const item = this.letterData[Math.floor(Math.random() * this.letterData.length)];
-            const options = [item];
+            const optionCount = this.ageDifficulty ? this.ageDifficulty.choices : 4;
+            const options = [item, ...this.letterData.filter(x => x !== item).sort(() => Math.random() - 0.5).slice(0, Math.max(2, optionCount - 1))];
 
             while (options.length < 4) {
                 const rnd = this.letterData[Math.floor(Math.random() * this.letterData.length)];
