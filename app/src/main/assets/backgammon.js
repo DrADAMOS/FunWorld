@@ -1,0 +1,173 @@
+'use strict';
+(function(){
+  /* FunWorld Backgammon — local 2-player board game */
+  const ID='backgammon', STORAGE='funworld_backgammon_v1';
+
+  const STYLE=`
+    #backgammon .bg-wrap{width:min(96vw,760px);margin:auto}
+    #backgammon .bg-top{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
+    #backgammon .bg-btn{border:3px solid #33305A;border-radius:14px;background:#fff;padding:9px 14px;font:800 15px inherit;cursor:pointer;box-shadow:0 3px 0 #33305A}
+    #backgammon .bg-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #33305A}
+    #backgammon .bg-status{font-weight:900;text-align:center;min-height:28px}
+    #backgammon .bg-dice{font-size:30px;min-width:110px;text-align:center}
+    #backgammon .bg-board{display:grid;grid-template-columns:1fr 34px 1fr;gap:4px;background:#9a633d;border:7px solid #4a2b1b;border-radius:18px;padding:7px;box-shadow:0 8px 0 #3a2115;touch-action:manipulation}
+    #backgammon .bg-half{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:#c9905d;padding:3px}
+    #backgammon .bg-point{position:relative;height:min(27vw,190px);min-height:130px;display:flex;align-items:center;justify-content:flex-start;flex-direction:column;cursor:pointer;overflow:hidden;border-radius:5px}
+    #backgammon .bg-point:nth-child(odd){background:linear-gradient(180deg,#d8a06b 0 72%,transparent 72%)}
+    #backgammon .bg-point:nth-child(even){background:linear-gradient(180deg,#713f2b 0 72%,transparent 72%)}
+    #backgammon .bg-bottom .bg-point{justify-content:flex-end}
+    #backgammon .bg-bottom .bg-point:nth-child(odd){background:linear-gradient(0deg,#d8a06b 0 72%,transparent 72%)}
+    #backgammon .bg-bottom .bg-point:nth-child(even){background:linear-gradient(0deg,#713f2b 0 72%,transparent 72%)}
+    #backgammon .bg-point.selected{outline:4px solid #FFD34D;outline-offset:-4px}
+    #backgammon .bg-checkers{display:flex;flex-direction:column;align-items:center;max-height:96%;overflow:hidden}
+    #backgammon .bg-bottom .bg-checkers{flex-direction:column-reverse}
+    #backgammon .bg-checker{width:min(8vw,42px);height:min(8vw,42px);max-width:42px;max-height:42px;border-radius:50%;border:3px solid #333;box-shadow:0 2px 2px #222;font-size:0}
+    #backgammon .bg-white{background:#f5eee0}.bg-black{background:#252525}
+    #backgammon .bg-count{font-size:12px;font-weight:900;background:#fff8;border-radius:8px;padding:1px 5px;z-index:2}
+    #backgammon .bg-bar{background:#4d2e20;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border-radius:10px}
+    #backgammon .bg-bar .bg-checker{width:25px;height:25px}
+    #backgammon .bg-off{display:flex;justify-content:space-around;font-weight:900;margin-top:7px}
+    @media(max-width:520px){#backgammon .bg-board{grid-template-columns:1fr 25px 1fr;padding:4px;border-width:5px}.bg-point{min-height:108px!important}.bg-checker{border-width:2px!important}}
+  `;
+  function installStyle(){
+    if(document.getElementById('fw-backgammon-style'))return;
+    const s=document.createElement('style');s.id='fw-backgammon-style';s.textContent=STYLE;document.head.appendChild(s);
+  }
+
+  const state={points:[],bar:{w:0,b:0},off:{w:0,b:0},turn:'w',dice:[],moves:[],selected:null,level:1};
+  function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(e){}}
+  function load(){try{const x=JSON.parse(localStorage.getItem(STORAGE)||'null');if(x&&Array.isArray(x.points)&&x.points.length===24)Object.assign(state,x)}catch(e){}}
+  function reset(){
+    state.points=Array.from({length:24},()=>[]);
+    state.points[0]=Array(2).fill('w'); state.points[11]=Array(5).fill('w'); state.points[16]=Array(3).fill('w'); state.points[18]=Array(5).fill('w');
+    state.points[23]=Array(2).fill('b'); state.points[12]=Array(5).fill('b'); state.points[7]=Array(3).fill('b'); state.points[5]=Array(5).fill('b');
+    state.bar={w:0,b:0};state.off={w:0,b:0};state.turn='w';state.dice=[];state.moves=[];state.selected=null;save();
+  }
+  function roll(){
+    if(state.dice.length)return;
+    const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
+    state.dice=a===b?[a,a,a,a]:[a,b];state.moves=[];
+    render();
+  }
+  function homeRange(color){
+    return color==='w' ? [0,1,2,3,4,5] : [18,19,20,21,22,23];
+  }
+  function allHome(color){
+    if(state.bar[color]>0)return false;
+    return state.points.every((p,i)=>!p.includes(color)||homeRange(color).includes(i));
+  }
+  function distance(color,from,to){return color==='w'?to-from:from-to}
+  function destinationOpen(color,to){
+    if(to<0||to>23)return false;
+    const p=state.points[to];return p.length===0||p[0]===color||p.length===1;
+  }
+  function legalDestinations(from){
+    const color=state.turn;
+    if(state.bar[color]>0)return [];
+    if(!state.points[from]?.includes(color))return [];
+    const out=[];
+    for(const d of [...new Set(state.dice)]){
+      const to=color==='w'?from+d:from-d;
+      if(to<0||to>23){if(allHome(color))out.push({to:null,d});continue}
+      if(destinationOpen(color,to))out.push({to,d});
+    }
+    return out;
+  }
+  function barDestinations(){
+    const color=state.turn, out=[];
+    for(const d of [...new Set(state.dice)]){
+      const to=color==='w'?d-1:24-d;
+      if(destinationOpen(color,to))out.push({to,d});
+    }
+    return out;
+  }
+  function consumeDie(d){
+    const i=state.dice.indexOf(d);if(i>=0)state.dice.splice(i,1);
+  }
+  function move(from,to,d){
+    const color=state.turn;
+    if(from==='bar'){
+      if(state.bar[color]<=0)return;
+      const legal=barDestinations().find(x=>x.d===d&&x.to===to);if(!legal)return;
+      state.bar[color]--;
+    }else{
+      const legal=legalDestinations().find(x=>x.d===d&&x.to===to);if(!legal)return;
+      const arr=state.points[from],idx=arr.lastIndexOf(color);if(idx<0)return;arr.splice(idx,1);
+    }
+    if(to===null){state.off[color]++;consumeDie(d);finishTurnIfNeeded();save();render();return}
+    if(state.points[to].length===1&&state.points[to][0]!==color){
+      state.bar[state.points[to][0]]++;state.points[to]=[];
+    }
+    state.points[to].push(color);consumeDie(d);state.selected=null;finishTurnIfNeeded();save();render();
+  }
+  function finishTurnIfNeeded(){
+    if(state.off[state.turn]>=15){state.dice=[];state.moves=[];return}
+    if(!state.dice.length){state.turn=state.turn==='w'?'b':'w';state.moves=[]}
+  }
+  function pointHTML(i,bottom){
+    const arr=state.points[i], selected=state.selected===i;
+    let h='<div class="bg-point '+(selected?'selected':'')+'" data-point="'+i+'">';
+    h+='<span class="bg-count">'+(arr.length?arr.length:'')+'</span><div class="bg-checkers">';
+    arr.forEach(c=>h+='<span class="bg-checker '+(c==='w'?'bg-white':'bg-black')+'"></span>');
+    return h+'</div></div>';
+  }
+  function render(){
+    const el=document.getElementById(ID);if(!el)return;
+    const diceText=state.dice.length?state.dice.join(' • '):'—';
+    const canRoll=!state.dice.length&&state.off[state.turn]<15;
+    let html='<div class="bg-wrap"><div class="bg-top">';
+    html+='<button class="bg-btn" data-act="new">🔄 لعبة جديدة</button><button class="bg-btn" data-act="roll" '+(canRoll?'':'disabled')+'>🎲 رمي النرد</button>';
+    html+='<span class="bg-dice">🎲 '+diceText+'</span></div>';
+    html+='<div class="bg-status">'+(state.off[state.turn]>=15?'🏆 '+(state.turn==='w'?'الأبيض':'الأسود')+' فاز!': 'الدور: '+(state.turn==='w'?'⚪ الأبيض':'⚫ الأسود')+(state.dice.length?' — اختر قطعة ثم مكانها':' — ارمِ النرد'))+'</div>';
+    html+='<div class="bg-board"><div class="bg-half">'+[12,13,14,15,16,17].map(i=>pointHTML(i,false)).join('')+'</div>';
+    html+='<div class="bg-bar"><span>BAR</span>';
+    for(let n=0;n<state.bar.w;n++)html+='<span class="bg-checker bg-white"></span>';
+    for(let n=0;n<state.bar.b;n++)html+='<span class="bg-checker bg-black"></span>';
+    html+='</div><div class="bg-half">'+[11,10,9,8,7,6].map(i=>pointHTML(i,true)).join('')+'</div></div>';
+    html+='<div class="bg-off"><span>⚪ خارج: '+state.off.w+'/15</span><span>⚫ خارج: '+state.off.b+'/15</span></div></div>';
+    el.querySelector('.qopts').innerHTML=html;
+    el.querySelectorAll('[data-point]').forEach(node=>node.onclick=()=>tapPoint(Number(node.dataset.point)));
+    el.querySelector('[data-act="roll"]')?.addEventListener('click',roll);
+    el.querySelector('[data-act="new"]')?.addEventListener('click',()=>{reset();render()});
+  }
+  function tapPoint(i){
+    const color=state.turn;
+    if(!state.dice.length)return;
+    if(state.selected===null){
+      if(state.bar[color]>0)return;
+      if(state.points[i]?.includes(color))state.selected=i;
+      render();return;
+    }
+    const opts=legalDestinations(state.selected);
+    const opt=opts.find(x=>x.to===i);
+    if(opt){move(state.selected,i,opt.d);return}
+    if(state.points[i]?.includes(color))state.selected=i;else state.selected=null;
+    render();
+  }
+  function start(){
+    installStyle();load();
+    if(!state.points.length)reset();
+    render();
+  }
+  function stop(){save()}
+
+  const screen=document.createElement('section');
+  screen.className='screen';screen.id=ID;
+  screen.innerHTML='<div class="levelbar"></div><div class="level-info">طاولة الزهر</div><div class="instr">حرّك القطع حسب النرد، اضرب القطعة المفردة، وأخرج كل قطعك أولاً.</div><div class="qopts"></div>';
+  const menu=document.querySelector('.menu'),main=document.querySelector('main');
+  if(main&&!document.getElementById(ID))main.appendChild(screen);
+  if(menu&&!menu.querySelector('[data-game-id="'+ID+'"]')){
+    const b=document.createElement('button');b.className='mcard mc3';b.dataset.gameId=ID;b.dataset.cat='board';b.style.background='#D99A63';
+    b.innerHTML='<span class="micon">🎲</span><span class="mtxt"><b>طاولة الزهر</b><small>لعبة استراتيجية للاعبين</small></span>';
+    b.onclick=()=>{if(typeof sPop==='function')sPop();if(typeof go==='function')go(ID);start()};menu.appendChild(b);
+  }
+  function refreshAge(){
+    const card=menu?.querySelector('[data-game-id="'+ID+'"]');
+    const visible=!window.FunWorldAge||window.FunWorldAge.isActivityAvailable(ID);
+    if(card){card.hidden=!visible;card.style.display=visible?'':'none'}
+    const active=document.querySelector('.screen.active')?.id;
+    if(active===ID&&!visible&&typeof go==='function')go('home');
+  }
+  window.addEventListener('funworld:agechange',refreshAge);refreshAge();
+  window.FunWorldBackgammon={start,stop,reset,roll,state};
+})();
