@@ -68,6 +68,14 @@
         .tagline{display:table;margin:12px auto 24px;background:#fff;border:3.5px solid #33305A;border-radius:999px;padding:3px 20px;font-weight:700;font-size:16px;box-shadow:0 4px 0 #33305A}
         .menu{display:flex;flex-direction:column;gap:20px}
         .mcard{display:flex;align-items:center;gap:18px;padding:15px 18px;min-height:96px;border:5px solid #33305A;border-radius:26px;box-shadow:0 8px 0 #33305A;cursor:pointer;color:#33305A;text-align:right;transition:transform .15s,box-shadow .15s}
+        html[dir="ltr"] .mcard{text-align:left;direction:ltr}
+        html[dir="ltr"] .mcard.mc2{flex-direction:row}
+        html[dir="rtl"] .mcard{text-align:right;direction:rtl}
+        html[dir="rtl"] .mcard.mc2{flex-direction:row-reverse}
+        html[dir="ltr"] .mtxt{text-align:left;direction:ltr}
+        html[dir="rtl"] .mtxt{text-align:right;direction:rtl}
+        html[dir="ltr"] #guideBubble{text-align:left;direction:ltr}
+        html[dir="rtl"] #guideBubble{text-align:right;direction:rtl}
         .mc1{background:#FF6B6B;transform:rotate(-1.6deg)}
         .mc2{background:#FFD34D;transform:rotate(1.4deg);flex-direction:row-reverse}
         .mc3{background:#45C4B0;transform:rotate(-1.1deg)}
@@ -243,7 +251,7 @@
             <button class="cat-tab" data-cat="creative" data-i18n="creative">🎨 إبداع</button>
             <button class="cat-tab" data-cat="memory" data-i18n="memory">🧠 ذاكرة</button>
         </div>
-        <div id="activityCatalogCount" class="activity-catalog-count" aria-live="polite">68 نشاطًا</div>
+        <div id="activityCatalogCount" class="activity-catalog-count" aria-live="polite" data-fw-activity-count>68 نشاطًا</div>
         <div class="menu">
             <button class="mcard mc1" data-go="puzzle" data-cat="puzzles">
                 <span class="micon"><svg viewBox="0 0 48 48"><g stroke="#33305A" stroke-width="4" stroke-linejoin="round"><rect x="6" y="6" width="16" height="16" rx="4" fill="#FF6B6B"/><rect x="26" y="6" width="16" height="16" rx="4" fill="#FFC93C"/><rect x="6" y="26" width="16" height="16" rx="4" fill="#58C9E8"/><rect x="26" y="26" width="16" height="16" rx="4" fill="#7ED957"/></g></svg></span>
