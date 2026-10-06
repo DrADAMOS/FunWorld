@@ -1217,6 +1217,12 @@
             return (this.lv === 3 || this.lv === 4) ? 'mini' : 'standard';
         },
 
+        // Human is always White; the built-in chess engine controls Black
+        // on playable chess levels. Mate-in-1 levels remain puzzle-only.
+        isVsAi() {
+            return this.lv === 3 || this.lv === 4 || this.lv === 7 || this.lv === 8;
+        },
+
         start() {
             const maxAgeLevel = window.FunWorldAge ? window.FunWorldAge.maxLevels(this.id, 8) : 8;
             this.lv = Math.max(1, Math.min(Number(this.lv) || 1, maxAgeLevel));
@@ -1337,7 +1343,7 @@
             const statusBanner = document.createElement('div');
             statusBanner.className = 'chs-status-banner';
             statusBanner.id = 'chsStatus';
-            statusBanner.textContent = 'دور الأبيض';
+            statusBanner.textContent = this.isVsAi() ? 'أنت الأبيض • بو هو الأسود' : 'دور الأبيض';
             container.appendChild(statusBanner);
 
             // Board Markup
@@ -1443,15 +1449,18 @@
             if (isCheck) {
                 statusBanner.textContent = 'كش ملك! دور ' + (this.turn === 'w' ? 'الأبيض' : 'الأسود');
                 if (typeof sBad === 'function') sBad();
+            } else if (this.isVsAi() && this.turn === 'b') {
+                statusBanner.textContent = 'دور بو (الأسود) • يفكر... 💭';
             } else {
-                statusBanner.textContent = 'دور ' + (this.turn === 'w' ? 'الأبيض' : 'الأسود');
+                statusBanner.textContent = this.isVsAi() ? 'دورك (الأبيض)' : 'دور ' + (this.turn === 'w' ? 'الأبيض' : 'الأسود');
             }
         },
 
         onSquareClick(r, c) {
             if (this.isAiBusy) return;
 
-            if ((this.lv === 3 || this.lv === 4 || this.lv === 7 || this.lv === 8) && this.turn !== 'w') return;
+            // In human-vs-AI mode the user can only move White.
+            if (this.isVsAi() && this.turn !== 'w') return;
 
             const piece = this.board[r][c];
 
@@ -1575,7 +1584,8 @@
                 }
             }
 
-            if ((this.lv === 3 || this.lv === 4 || this.lv === 7 || this.lv === 8) && this.turn === 'b') {
+            // After every valid White move, immediately hand the turn to the AI.
+            if (this.isVsAi() && this.turn === 'b') {
                 this.triggerAiMove();
             }
         },
@@ -1602,7 +1612,7 @@
             if (this.history.length === 0 || this.isAiBusy) return;
             if (typeof sPop === 'function') sPop();
 
-            const isVsAi = (this.lv === 3 || this.lv === 4 || this.lv === 7 || this.lv === 8);
+            const isVsAi = this.isVsAi();
             const steps = (isVsAi && this.history.length >= 2) ? 2 : 1;
 
             for (let i = 0; i < steps; i++) {
