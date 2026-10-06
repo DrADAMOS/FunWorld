@@ -101,12 +101,14 @@
                         gap:12px;
                         direction:rtl;
                     }
+                    .alf-btn .fw-picture,
                     .alf-btn .fw-picture-svg {
-                        width:150px;
-                        height:150px;
+                        width:150px !important;
+                        height:150px !important;
                         max-width:100%;
                         flex:0 0 150px;
                         margin:0;
+                        object-fit:contain;
                     }
                     .alf-btn {
                         width:100%;
