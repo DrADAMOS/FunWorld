@@ -90,13 +90,13 @@
                     }
                     .clk-hand-hour {
                         width: 6px;
-                        height: 50px;
+                        height: 44px;
                         background: #33305A;
                         z-index: 2;
                     }
                     .clk-hand-minute {
                         width: 4px;
-                        height: 72px;
+                        height: 64px;
                         background: #FF6B6B;
                         z-index: 1;
                     }
