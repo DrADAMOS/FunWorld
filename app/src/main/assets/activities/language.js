@@ -117,7 +117,7 @@
                 <div class="alf-opts">
                     ${options.map(o => `
                         <button class="alf-btn" data-letter="${o[0]}">
-                            ${this.currentLevel <= 2 ? FunWorld.art.picture(o[2], o[1]) + '<span>'+o[1]+'</span>' : o[0]}
+                            ${this.currentLevel <= 2 ? FunWorld.art.picture(o[2], '') : o[0]}
                         </button>
                     `).join('')}
                 </div>
