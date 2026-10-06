@@ -104,7 +104,80 @@ function activityMeta(id){
  if(l==='en'&&m[id])return{title:m[id][0],description:m[id][1]};return null
 }
 function setLanguage(v){if(!S.includes(v)||v===l)return;l=v;try{localStorage.setItem(K,l)}catch(e){}apply();window.dispatchEvent(new CustomEvent('funworld-language-change',{detail:{lang:l}}));if(document.readyState!=='loading')location.reload()}
-function observe(){if(!window.MutationObserver||!document.body)return;let timer=0;const mo=new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(translatePage,0)});mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder']});window.FunWorldI18nObserver=mo}
+function observe(){
+  if(!window.MutationObserver||!document.body)return;
+
+  let timer=0;
+  const pending=new Set();
+
+  function queue(node){
+    if(node)pending.add(node);
+    clearTimeout(timer);
+    timer=setTimeout(flush,0);
+  }
+
+  function translateNode(node){
+    if(!node)return;
+
+    if(node.nodeType===Node.TEXT_NODE){
+      const p=node.parentElement;
+      if(!p||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(p.tagName))return;
+      const v=node.nodeValue;
+      const x=translateString(v);
+      if(x!==v)node.nodeValue=x;
+      return;
+    }
+
+    if(node.nodeType!==Node.ELEMENT_NODE)return;
+
+    const el=node;
+
+    for(const a of ['aria-label','title','placeholder']){
+      if(el.hasAttribute(a)){
+        const v=el.getAttribute(a);
+        const x=translateString(v);
+        if(x!==v)el.setAttribute(a,x);
+      }
+    }
+
+    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    const nodes=[];
+    while(walker.nextNode())nodes.push(walker.currentNode);
+    for(const n of nodes)translateNode(n);
+  }
+
+  function flush(){
+    timer=0;
+    if(!pending.size)return;
+
+    const nodes=[...pending];
+    pending.clear();
+
+    for(const node of nodes)translateNode(node);
+  }
+
+  const mo=new MutationObserver(mutations=>{
+    for(const m of mutations){
+      if(m.type==='childList'){
+        for(const n of m.addedNodes)queue(n);
+      }else if(m.type==='characterData'){
+        queue(m.target);
+      }else if(m.type==='attributes'){
+        queue(m.target);
+      }
+    }
+  });
+
+  mo.observe(document.body,{
+    childList:true,
+    subtree:true,
+    characterData:true,
+    attributes:true,
+    attributeFilter:['aria-label','title','placeholder']
+  });
+
+  window.FunWorldI18nObserver=mo;
+}
 window.FunWorldI18n={get language(){return l},supported:S,t,setLanguage,apply,activityMeta,translateString,translateText:translateString,translatePage};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{apply();observe()});else{apply();observe()}
 })();

@@ -1,7 +1,7 @@
 'use strict';
 (function(){
 const DECLARED_LV=6,ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const ageMax=g=>window.FunWorldAge?window.FunWorldAge.maxLevels(g.id,DECLARED_LV):DECLARED_LV;
+const ageMax=g=>window.FunWorldAge?FunWorldAge.maxLevels(g.id,DECLARED_LV):DECLARED_LV;
 const clampLv=g=>Math.max(1,Math.min(Number(g.lv)||1,ageMax(g)));
 const PRAISE=['برافو!','أحسنت!','رائع!','ممتاز!','يا لك من ذكي!'];
 const ST=document.createElement('style');
@@ -9,7 +9,7 @@ ST.textContent=`.qbox{display:table;margin:0 auto 16px;background:#fff;border:5p
 .qopts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .qopt{min-width:78px;min-height:78px;padding:6px 14px;font-size:34px;font-weight:800;background:#fff;color:#33305A;border:5px solid #33305A;border-radius:22px;box-shadow:0 6px 0 #33305A;cursor:pointer}
 .qopt:active{transform:translateY(4px);box-shadow:0 2px 0 #33305A}
-.qopt.right{background:#9BE28C;animation:rightPop .6s}.qopt.wrong{background:#FFB1B1;animation:shake .45s}.qopt.ok{background:#9BE28C;opacity:.6}
+.qopt.right{background:#9BE28C;animation:rightPop .6s}.qopt.wrong{background:#FFB1B1;animation:shake .45s}.qopt.ok{background:#9BE28C;opacity:.6}.g3cell.wrong{background:#FFB1B1!important;animation:shake .35s}.g3cell.sel{background:#9BE28C!important}
 .count-items{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;max-width:100%;padding:8px 4px;line-height:1.05;font-size:42px;direction:ltr}
 .count-items .count-item{display:inline-grid;place-items:center;width:42px;height:42px;flex:0 0 42px}
 .sw{display:inline-block;width:46px;height:46px;border-radius:50%;border:4px solid #33305A;vertical-align:middle}
@@ -38,7 +38,7 @@ const SHP=[['مثلث','🔺'],['مربع','⬛'],['دائرة','⭕'],['نجم�
 const CIR=[['حمراء','🔴'],['زرقاء','🔵'],['خضراء','🟢'],['صفراء','🟡'],['برتقالية','🟠'],['بنفسجية','🟣']];
 const SQR=[['أحمر','🟥'],['أزرق','🟦'],['أخضر','🟩'],['أصفر','🟨'],['برتقالي','🟧'],['بنفسجي','🟪']];
 
-/* ---------- generators (each returns question html, answer, distractors) ---------- */
+/* ---------- generators ---------- */
 const gens={
  count:lv=>{const m=3+lv*2,n=ri(Math.max(1,m-4),m),e=rnd(E);return{q:(e+' ').repeat(n).trim(),a:''+n,d:near(n,lv<3?2:3,1)};},
  math:lv=>{let a,b,r,op='+';
@@ -151,7 +151,8 @@ function memory(g){
  const flash=k=>{pads[k].classList.add('lit');beep(F[k],F[k],.25,'sine',.25);setTimeout(()=>pads[k].classList.remove('lit'),300);};
  function play(){busy=true;const t=tok,gap=Math.max(380,720-g.lv*55);
   seq.forEach((k,j)=>setTimeout(()=>{if(t===tok)flash(k);},500+j*gap));
-  setTimeout(()=>{if(t===tok){busy=false;pos=0;say(fwMoreTr('دورك!'));}},500+seq.length*gap);}
+  setTimeout(()=>{if(t===tok){busy=false;pos=0;say(fwMoreTr('دورك!'));}},500+seq.length*gap);
+ }
  function add(){seq.push(ri(0,3));say(fwMoreTr('الجولة')+' '+seq.length+' '+fwMoreTr('من')+' '+(g.lv+2)+' — '+fwMoreTr('شاهد!'));play();}
  function tap(k){
   if(busy)return;flash(k);const t=tok;
@@ -164,45 +165,227 @@ function memory(g){
 }
 function bubbles(g){
  const ar=g.el.querySelector('.arena'),sc=g.el.querySelector('.qbox'),T=['🍎','⭐','🐟','🎈','🐥','🌸'];
- let n=0,iv=0,tgt='',tok=0,pendingDone=false;const goal=()=>5+g.lv*2;
+ let n=0,iv=0,tgt='',tok=0,pendingDone=false;
+ const goal=()=>5+g.lv*2;
  const paint=()=>{sc.textContent=tgt+'  '+n+' / '+goal();};
- g.stop=()=>{tok++;pendingDone=false;clearInterval(iv);iv=0;ar.innerHTML='';};
- function spawn(){
-  const b=document.createElement('div'),e=Math.random()<.5?tgt:rnd(T.filter(x=>x!==tgt));
-  b.className='bub';b.innerHTML=FunWorld.art.picture(e,e);b.style.left=ri(2,80)+'%';b.style.animationDuration=Math.max(2.2,4.2-g.lv*.3)+'s';
-  const hit=()=>{if(!b.parentNode)return;
-   if(e===tgt){n++;sPop();const r=b.getBoundingClientRect();burst(r.left+31,r.top+31,14,.6);b.classList.add('pop');setTimeout(()=>{if(b.parentNode)b.remove();},180);paint();if(n>=goal()){if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);const t=tok;g.stop();pendingDone=true;setTimeout(()=>{if(t===tok-1&&pendingDone){pendingDone=false;done(g,0);}},300);}}
-   else{sBad();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);b.classList.add('miss');setTimeout(()=>{if(b.parentNode)b.remove();},220);}};
-  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hit();},{passive:false});b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();hit();});b.addEventListener('animationend',()=>{if(b.parentNode)b.remove();});ar.appendChild(b);}
- g.start=()=>{g.lv=clampLv(g);g.stop();const t=tok;lvls(g);n=0;tgt=rnd(T);paint();say(fwMoreTr('فقّع')+' '+fwMoreTr(tgt)+' '+fwMoreTr('فقط!'));iv=setInterval(spawn,Math.max(300,520-g.lv*35));spawn();spawn();};
-}
 
+ g.stop=()=>{
+  tok++;
+  pendingDone=false;
+  clearInterval(iv);
+  iv=0;
+  ar.innerHTML='';
+ };
+
+ function spawn(){
+  const b=document.createElement('div');
+  const e=Math.random()<.5?tgt:rnd(T.filter(x=>x!==tgt));
+
+  b.className='bub';
+  b.innerHTML=FunWorld.art.picture(e,e);
+  b.style.left=ri(2,80)+'%';
+  b.style.animationDuration=Math.max(2.2,4.2-g.lv*.3)+'s';
+
+  let hitDone=false;
+
+  const hit=ev=>{
+   if(ev){
+    ev.preventDefault();
+    ev.stopPropagation();
+   }
+
+   if(hitDone || !b.parentNode)return;
+   hitDone=true;
+   b.dataset.hit='1';
+
+   if(e===tgt){
+    n++;
+    sPop();
+
+    const r=b.getBoundingClientRect();
+    burst(
+     r.left+r.width/2,
+     r.top+r.height/2,
+     14,
+     .6
+    );
+
+    b.remove();
+    paint();
+
+    if(n>=goal()){
+     if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)
+      FunWorld.ui.recordAnswer(true);
+
+     const t=tok;
+     g.stop();
+     pendingDone=true;
+
+     setTimeout(()=>{
+      if(t===tok-1&&pendingDone){
+       pendingDone=false;
+       done(g,0);
+      }
+     },300);
+    }
+   }else{
+    sBad();
+
+    if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)
+     FunWorld.ui.recordAnswer(false);
+
+    b.classList.add('wrong');
+
+    setTimeout(()=>{
+     if(b.parentNode)b.remove();
+    },120);
+   }
+  };
+
+  /*
+   * Android WebView can occasionally fail to dispatch click
+   * reliably for animated/positioned elements.
+   * pointerdown is therefore the primary input and click
+   * remains as a fallback.
+   */
+  b.addEventListener('pointerdown',hit,{passive:false});
+  b.addEventListener('click',hit);
+
+  b.addEventListener('animationend',()=>{
+   if(b.parentNode)b.remove();
+  });
+
+  ar.appendChild(b);
+ }
+
+ g.start=()=>{
+  g.lv=clampLv(g);
+  g.stop();
+
+  const t=tok;
+
+  lvls(g);
+  n=0;
+  tgt=rnd(T);
+  paint();
+
+  say(
+   fwMoreTr('فقّع')+' '+
+   fwMoreTr(tgt)+' '+
+   fwMoreTr('فقط!')
+  );
+
+  iv=setInterval(
+   spawn,
+   Math.max(300,520-g.lv*35)
+  );
+
+  spawn();
+  spawn();
+ }
+}
 /* ---------- build screens + menu ---------- */
 const main=document.querySelector('main'),menu=document.querySelector('.menu');
+
 GAMES.forEach((g,k)=>{
- const s=document.createElement('section');s.className='screen';s.id=g.id;
- const body=g.k==='memory'?'<div class="smgrid"></div>':g.k==='bubbles'?'<div class="qbox"></div><div class="arena"></div>':g.k==='order'?'<div class="qbox"></div><div class="qopts"></div>':'<div class="qbox"></div><div class="qopts"></div><div class="dots"></div>';
- s.innerHTML='<div class="levelbar"></div><div class="level-info"></div><div class="instr">'+fwMoreTr(g.instr)+'</div>'+body;
- main.appendChild(s);g.el=s;g.lv=1;
+ const s=document.createElement('section');
+ s.className='screen';
+ s.id=g.id;
+
+ const body=
+  g.k==='memory'
+   ?'<div class="smgrid"></div>'
+   :g.k==='bubbles'
+    ?'<div class="qbox"></div><div class="arena"></div>'
+    :g.k==='order'
+     ?'<div class="qbox"></div><div class="qopts"></div>'
+     :'<div class="qbox"></div><div class="qopts"></div><div class="dots"></div>';
+
+ s.innerHTML=
+  '<div class="levelbar"></div>'+
+  '<div class="level-info"></div>'+
+  '<div class="instr">'+fwMoreTr(g.instr)+'</div>'+
+  body;
+
+ main.appendChild(s);
+ g.el=s;
+ g.lv=1;
+
  ({quiz,order,memory,bubbles})[g.k](g);
+
  const originalStart=g.start;
+
  g.start=()=>{
-  if(FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt)FunWorld.ui.startAttempt(g.id,g.lv);
+  if(FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt)
+   FunWorld.ui.startAttempt(g.id,g.lv);
   originalStart();
  };
- const b=document.createElement('button');b.className='mcard mc'+(k%3+1);b.dataset.cat=g.cat||'brain';b.style.background=g.col;
- b.innerHTML='<span class="micon">'+(window.FunWorld&&FunWorld.art&&typeof FunWorld.art.activityPicture==='function' ? FunWorld.art.activityPicture(g.id,fwMoreTr(g.title)) : (typeof childActivityIcon==='function' ? childActivityIcon(g) : g.icon))+'</span><span class="mtxt"><b>'+fwMoreTr(g.title)+'</b><small>'+fwMoreTr(g.sub)+'</small></span>';
- b.onclick=()=>{sPop();go(g.id);};menu.appendChild(b);
+
+ const b=document.createElement('button');
+ b.className='mcard mc'+(k%3+1);
+ b.dataset.cat=g.cat||'brain';
+ b.style.background=g.col;
+
+ b.innerHTML=
+  '<span class="micon">'+
+  (window.FunWorld&&FunWorld.art&&typeof FunWorld.art.activityPicture==='function'
+   ?FunWorld.art.activityPicture(g.id,fwMoreTr(g.title))
+   :(typeof childActivityIcon==='function'
+    ?childActivityIcon(g)
+    :g.icon))+
+  '</span>'+
+  '<span class="mtxt"><b>'+
+  fwMoreTr(g.title)+
+  '</b><small>'+
+  fwMoreTr(g.sub)+
+  '</small></span>';
+
+ b.onclick=()=>{
+  sPop();
+  go(g.id);
+ };
+
+ menu.appendChild(b);
 });
+
 const og=go;
+
 go=function(id){
- og(id);const g=GAMES.find(x=>x.id===id);
- GAMES.forEach(x=>{if(x!==g&&x.stop)x.stop();});
- if(g){hudTitle.textContent=fwMoreTr(g.title);g.lv=clampLv(g);g.lv=st(g).u;g.lv=clampLv(g);g.start();}
+ og(id);
+
+ const g=GAMES.find(x=>x.id===id);
+
+ GAMES.forEach(x=>{
+  if(x!==g&&x.stop)x.stop();
+ });
+
+ if(g){
+  hudTitle.textContent=fwMoreTr(g.title);
+  g.lv=clampLv(g);
+  g.lv=st(g).u;
+  g.lv=clampLv(g);
+  g.start();
+ }
 };
+
 window.addEventListener('funworld:agechange',()=>{
- GAMES.forEach(g=>{const s=st(g);if(g.lv>ageMax(g))g.lv=ageMax(g);});
- const g=GAMES.find(x=>x.id===cur);if(g){g.lv=clampLv(g);lvls(g);g.start();}
+ GAMES.forEach(g=>{
+  const s=st(g);
+  if(g.lv>ageMax(g))g.lv=ageMax(g);
+ });
+
+ const g=GAMES.find(x=>x.id===cur);
+
+ if(g){
+  g.lv=clampLv(g);
+  lvls(g);
+  g.start();
+ }
 });
-$('againBtn').addEventListener('click',()=>{const g=GAMES.find(x=>x.id===cur);if(g)g.start();});
+
+$('againBtn').addEventListener('click',()=>{
+ const g=GAMES.find(x=>x.id===cur);
+ if(g)g.start();
+});
+
 })();
