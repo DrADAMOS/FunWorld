@@ -10,6 +10,8 @@ ST.textContent=`.qbox{display:table;margin:0 auto 16px;background:#fff;border:5p
 .qopt{min-width:78px;min-height:78px;padding:6px 14px;font-size:34px;font-weight:800;background:#fff;color:#33305A;border:5px solid #33305A;border-radius:22px;box-shadow:0 6px 0 #33305A;cursor:pointer}
 .qopt:active{transform:translateY(4px);box-shadow:0 2px 0 #33305A}
 .qopt.right{background:#9BE28C;animation:rightPop .6s}.qopt.wrong{background:#FFB1B1;animation:shake .45s}.qopt.ok{background:#9BE28C;opacity:.6}
+.count-items{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;max-width:100%;padding:8px 4px;line-height:1.05;font-size:42px;direction:ltr}
+.count-items .count-item{display:inline-grid;place-items:center;width:42px;height:42px;flex:0 0 42px}
 .sw{display:inline-block;width:46px;height:46px;border-radius:50%;border:4px solid #33305A;vertical-align:middle}
 .smgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:300px;margin:0 auto;direction:ltr}
 .smpad{aspect-ratio:1;border:5px solid #33305A;border-radius:24px;box-shadow:0 6px 0 #33305A;opacity:.55;cursor:pointer}
@@ -105,7 +107,15 @@ function quiz(g){
  let R=5,i=0,m=0,busy=false,tok=0;
  function dots(){dt.innerHTML='';for(let k=0;k<R;k++){const d=document.createElement('span');d.className='dot'+(k<i?' done':k===i?' cur':'');dt.appendChild(d);}}
  function nx(){
-  const r=gens[g.id](g.lv);r.q=fwMoreTr(r.q);r.a=fwMoreTr(r.a);r.d=(r.d||[]).map(fwMoreTr);const visual=x=>{const s=String(x);return ['count','letters','odd','pattern','colors'].includes(g.id)&&/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(s)?FunWorld.art.picture(s,s):s;};q.innerHTML=(g.id==='count'||g.id==='letters'||g.id==='odd'||g.id==='pattern')?String(r.q).replace(/([^\\s]+)/g,m=>/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(m)?FunWorld.art.picture(m,m):m):r.q;o.innerHTML='';dots();
+  const r=gens[g.id](g.lv);r.q=fwMoreTr(r.q);r.a=fwMoreTr(r.a);r.d=(r.d||[]).map(fwMoreTr);
+  const visual=x=>{const s=String(x);return ['count','letters','odd','pattern','colors'].includes(g.id)&&/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(s)?FunWorld.art.picture(s,s):s;};
+  if(g.id==='count'){
+   const items=String(r.q).trim().split(/\s+/).filter(Boolean);
+   q.innerHTML='<div class="count-items">'+items.map(x=>'<span class="count-item">'+x+'</span>').join('')+'</div>';
+  }else{
+   q.innerHTML=(g.id==='letters'||g.id==='odd'||g.id==='pattern')?String(r.q).replace(/([^\\s]+)/g,m=>/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(m)?FunWorld.art.picture(m,m):m):r.q;
+  }
+  o.innerHTML='';dots();
   const seen=new Set([r.a]),ds=r.d.filter(x=>!seen.has(x)&&seen.add(x));
   shuffle([{h:r.a,ok:1},...ds.map(h=>({h}))]).forEach(x=>{const b=document.createElement('button');b.className='qopt';b.innerHTML=visual(x.h);b.onclick=()=>pk(x,b);o.appendChild(b);});
  }
