@@ -15,7 +15,7 @@
         col: '#F79AD3',
         description: 'اقلب البطاقات واعثر على الصور المتطابقة',
         educationalObjective: 'تعزيز الذاكرة البصرية القصيرة المدى وقوة الملاحظة والتركيز',
-        maxLevels: 5,
+        maxLevels: 8,
         currentLevel: 1,
         cards: [],
         flippedCards: [],
