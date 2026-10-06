@@ -130,7 +130,7 @@
                     .alf-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #33305A; }
                 </style>
                 <div class="alf-card">
-                    <div>${this.currentLevel <= 2 ? item[0] : FunWorld.art.fallback(item[2], item[1])}</div>
+                    <div>${this.currentLevel <= 2 ? item[0] : FunWorld.art.picture(item[2], item[1])}</div>
                     <div style="font-size:16px;color:#33305A;font-weight:700;margin-top:4px;">
                         ${this.currentLevel <= 2 ? 'اختر الصورة التي يبدأ اسمها بهذا الحرف' : 'اختر الحرف المناسب للصورة'}
                     </div>
@@ -138,7 +138,7 @@
                 <div class="alf-opts">
                     ${options.map(o => `
                         <button class="alf-btn" data-letter="${o[0]}" aria-label="${o[1]}">
-                            ${this.currentLevel <= 2 ? FunWorld.art.fallback(o[2], o[1]) : o[0]}
+                            ${this.currentLevel <= 2 ? FunWorld.art.picture(o[2], o[1]) : o[0]}
                         </button>
                     `).join('')}
                 </div>
