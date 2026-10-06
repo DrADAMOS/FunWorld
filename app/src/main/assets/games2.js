@@ -1890,8 +1890,15 @@
         refreshAgeVisibility();
         window.addEventListener('funworld:agechange',()=>{
             refreshAgeVisibility();
+            const activeId=document.querySelector('.screen.active')?.id;
             GAMES2.forEach(g=>{
-                if(g.start && g.id===document.querySelector('.screen.active')?.id && !window.FunWorldAge.isActivityAvailable(g.id) && typeof go==='function') go('home');
+                if(g.id!==activeId) return;
+                if(!window.FunWorldAge.isActivityAvailable(g.id)){
+                    if(typeof go==='function') go('home');
+                    return;
+                }
+                // Re-enter the selected age's content tier immediately.
+                if(g.start) g.start();
             });
         });
 
