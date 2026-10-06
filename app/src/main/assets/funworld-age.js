@@ -116,6 +116,36 @@
   // but the visible levels/content must match the selected age.
   // minLevel is important for older players: they should not be shown
   // child-level variants such as Sudoku 4x4 when a harder content tier exists.
+  /*
+   * AGE CONTENT CATALOG
+   * -------------------
+   * The age selector must change the actual game catalog, not only numbers,
+   * hints, or level bounds. School is the broad/default catalog. Preschool
+   * receives a curated first-learning set; Teen removes the explicitly
+   * child-level activities and keeps the deeper strategy/science/language set.
+   */
+  const PRESCHOOL_IDS=new Set([
+    'puzzle','match','guess',
+    'letter-catcher','alphabet-safari','shape-builder','color-detective','spot-difference',
+    'maze-explorer','pattern-detective','memory-expedition',
+    'ten-quest','num-builder',
+    'word-crafter',
+    'world-explorer','fw_world_explorer_2',
+    'fw_letter_catcher','fw_shape_builder','fw_spot_difference','fw_color_detective',
+    'fw_shadow_match','fw_animal_habitat','fw_find_intruder','fw_animal_facts',
+    'fw_color_mixer','fw_pattern_orchestra','fw_water_cycle','fw_waterworks',
+    'count','letters','colors','odd','pattern','order','memory','bubbles'
+  ]);
+
+  const TEEN_HIDDEN_IDS=new Set([
+    'puzzle','match','guess',
+    'letter-catcher','alphabet-safari','shape-builder','color-detective','spot-difference',
+    'word-crafter','ten-quest','num-builder','memory-expedition',
+    'clock-master','world-explorer',
+    'asia','africa','europe','north-america','south-america','oceania','antarctica',
+    'count','letters','colors','bubbles'
+  ]);
+
   const ACTIVITY_RULES={
     sudoku:{preschool:{minLevel:1,maxLevel:3},school:{minLevel:1,maxLevel:5},teen:{minLevel:4,maxLevel:8}},
     chess:{preschool:{available:false},school:{minLevel:1,maxLevel:4},teen:{minLevel:1,maxLevel:8}},
@@ -124,14 +154,20 @@
     match:{preschool:{minLevel:1,maxLevel:3},school:{minLevel:1,maxLevel:5},teen:{minLevel:3,maxLevel:5}},
     guess:{preschool:{minLevel:1,maxLevel:3},school:{minLevel:1,maxLevel:5},teen:{minLevel:3,maxLevel:5}}
   };
+
   function activityRule(activity){
     const id=typeof activity==='string'?activity:(activity&&activity.id);
     const p=getProfile();
-    return (ACTIVITY_RULES[id]&&ACTIVITY_RULES[id][p.id])||null;
+    const explicit=ACTIVITY_RULES[id]&&ACTIVITY_RULES[id][p.id];
+    if(explicit) return explicit;
+
+    if(p.id==='preschool') return PRESCHOOL_IDS.has(id)?{minLevel:1,maxLevel:p.maxLevels}:{available:false};
+    if(p.id==='teen') return TEEN_HIDDEN_IDS.has(id)?{available:false}:{minLevel:1,maxLevel:p.maxLevels};
+    return {minLevel:1,maxLevel:p.maxLevels};
   }
   function isActivityAvailable(activity){
     const rule=activityRule(activity);
-    return !rule || rule.available !== false;
+    return !!rule && rule.available !== false;
   }
   function levelBounds(activity,declared){
     const p=getProfile();
