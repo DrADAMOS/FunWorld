@@ -25,11 +25,19 @@ const M={
 'المصدر':'source','المستهلك':'consumer'
 };
 const WORD_KEYS=Object.keys(M).sort((a,b)=>b.length-a.length);
+const R={};for(const k of WORD_KEYS){if(M[k]&&!Object.prototype.hasOwnProperty.call(R,M[k]))R[M[k]]=k}
+const REVERSE_KEYS=Object.keys(R).sort((a,b)=>b.length-a.length);
 let l='ar';
 try{const v=localStorage.getItem(K);l=S.includes(v)?v:((navigator.language||'').toLowerCase().startsWith('en')?'en':'ar')}catch(e){}
 function t(k){return D[l][k]||D.ar[k]||k}
 function translateString(s){
- if(l!=='en'||!s)return s;
+ if(!s)return s;
+ if(l==='ar'){
+   if(Object.prototype.hasOwnProperty.call(R,s))return R[s];
+   let out=s;
+   for(const k of REVERSE_KEYS)if(out.includes(k))out=out.split(k).join(R[k]);
+   return out;
+ }
  if(Object.prototype.hasOwnProperty.call(M,s))return M[s];
  let out=s
    .replace(/ما عاصمة (.+)؟/g,'What is the capital of $1?')
