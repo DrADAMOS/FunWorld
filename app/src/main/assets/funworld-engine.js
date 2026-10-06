@@ -439,11 +439,13 @@ window.FunWorld = (function () {
             const actDef = registry.get(gameId);
             const actData = progression.getActivityData(gameId);
             const declaredMax = actDef && actDef.maxLevels ? actDef.maxLevels : 5;
-            const maxLvl = window.FunWorldAge ? window.FunWorldAge.maxLevels(gameId, declaredMax) : declaredMax;
+            const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(gameId, declaredMax) : {min:1,max:declaredMax};
+            const maxLvl = bounds.max;
+            const minLvl = bounds.min;
             const currentLvl = actDef && actDef._fwSelectedLevel ? actDef._fwSelectedLevel : (actDef && actDef.currentLevel ? actDef.currentLevel : 1);
 
             container.innerHTML = '';
-            for (let l = 1; l <= maxLvl; l++) {
+            for (let l = minLvl; l <= maxLvl; l++) {
                 const btn = document.createElement('button');
                 const isDone = (actData.stars[l - 1] || 0) > 0;
                 const isLocked = l > actData.unlockedLevel;
@@ -483,7 +485,8 @@ window.FunWorld = (function () {
         const data = progression.getActivityData(act.id);
         const declaredMax = act.maxLevels || 5;
         const ageMax = window.FunWorldAge ? window.FunWorldAge.maxLevels(act.id, declaredMax) : declaredMax;
-        const level = Math.max(1, Math.min(Number(data.unlockedLevel) || 1, ageMax));
+        const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(act.id, declaredMax) : {min:1,max:ageMax};
+        const level = Math.max(bounds.min, Math.min(Number(data.unlockedLevel) || 1, bounds.max));
         act._fwSelectedLevel = level;
         const levelbar = sec.querySelector('.levelbar');
         if (levelbar) ui.renderLevelBar(act.id, levelbar);
@@ -536,7 +539,9 @@ window.FunWorld = (function () {
                 // Add Menu Card Button
                 const b = document.createElement('button');
                 b.className = 'mcard mc' + (idx % 3 + 1);
+                b.dataset.gameId = act.id;
                 b.dataset.cat = act.category || 'brain';
+                b.dataset.ageVisible = 'true';
                 b.style.background = act.col || (idx % 3 === 0 ? '#FF6B6B' : idx % 3 === 1 ? '#FFD34D' : '#45C4B0');
                 const meta = localizeActivityMeta(act);
                 // Keep the registry independent from optional legacy helpers.
@@ -558,6 +563,22 @@ window.FunWorld = (function () {
                 };
                 menu.appendChild(b);
             }
+        });
+
+        function refreshAgeVisibility(){
+            const age=window.FunWorldAge;
+            if(!age) return;
+            menu.querySelectorAll('.mcard[data-game-id]').forEach(card=>{
+                const visible=age.isActivityAvailable(card.dataset.gameId);
+                card.hidden=!visible;
+                card.style.display=visible?'':'none';
+            });
+            if(typeof window.applyGameCategoryFilter==='function') window.applyGameCategoryFilter(window.activeGameCategory||'all');
+        }
+        refreshAgeVisibility();
+        window.addEventListener('funworld:agechange',()=>{
+            refreshAgeVisibility();
+            if(ui.currentActivity && !window.FunWorldAge.isActivityAvailable(ui.currentActivity.id) && typeof go==='function') go('home');
         });
 
         // Hook global go() to manage engine activities
@@ -587,10 +608,11 @@ window.FunWorld = (function () {
                         const qopts = sec.querySelector('.qopts');
                         const actData = progression.getActivityData(id);
                         const declaredMax = actDef && actDef.maxLevels ? actDef.maxLevels : 5;
-                        const ageMax = window.FunWorldAge ? window.FunWorldAge.maxLevels(id, declaredMax) : declaredMax;
+                        const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(id, declaredMax) : {min:1,max:declaredMax};
+                        const ageMax = bounds.max;
                         // Never start an activity above the active age profile's maximum,
                         // even when the same device previously unlocked higher levels.
-                        const lvl = Math.max(1, Math.min(Number(actData.unlockedLevel) || 1, ageMax));
+                        const lvl = Math.max(bounds.min, Math.min(Number(actData.unlockedLevel) || 1, ageMax));
 
                         if (levelbar) ui.renderLevelBar(id, levelbar);
                         if (actDef.startLevel && qopts) {
