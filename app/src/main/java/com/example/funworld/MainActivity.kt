@@ -94,15 +94,17 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    // Back goes to the menu first; leaves the app only from the menu.
+    // Android Back always stays inside FunWorld.
+    // From a game/activity screen it returns to the Home screen.
+    // From Home, do nothing instead of exiting the app.
     private fun handleBack() {
-        web.evaluateJavascript("(function(){if(cur!=='home'){go('home');return 1}return 0})()") { r ->
-            if (r != "1") finish()
-        }
+        web.evaluateJavascript(
+            "(function(){if(typeof cur!=='undefined' && cur!=='home'){go('home');return 1}return 1})()"
+        )
     }
 
     @Deprecated("Used below API 33")
     override fun onBackPressed() {
-        if (Build.VERSION.SDK_INT < 33) handleBack() else super.onBackPressed()
+        handleBack()
     }
 }
