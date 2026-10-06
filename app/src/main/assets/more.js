@@ -77,14 +77,19 @@ const GAMES=[
 ];
 
 /* ---------- shared UI ---------- */
+const fwMoreTr=(s)=>{
+ const fn=window.FunWorldI18n&&FunWorldI18n.translateText;
+ return fn?fn(String(s)):String(s);
+};
+
 function lvls(g){
  const s=st(g),L=g.el.querySelector('.levelbar');L.innerHTML='';
  for(let l=1;l<=ageMax(g);l++){const b=document.createElement('button'),d=s.d.includes(l);
   b.className='level-btn'+(l===g.lv?' active':'')+(d?' done':'');
   if(l>s.u){b.classList.add('locked');b.textContent='🔒 '+l;b.disabled=true;}
-  else{b.textContent=(d?'✓ ':'')+'المستوى '+l;b.onclick=()=>{sPop();g.lv=l;g.start();};}
+  else{b.textContent=(d?'✓ ':'')+fwMoreTr('المستوى')+' '+l;b.onclick=()=>{sPop();g.lv=l;g.start();};}
   L.appendChild(b);}
- g.el.querySelector('.level-info').textContent='المستوى '+g.lv+' • '+g.desc[g.lv-1];
+ g.el.querySelector('.level-info').textContent=fwMoreTr('المستوى')+' '+g.lv+' • '+fwMoreTr(g.desc[g.lv-1]);
 }
 function done(g,m){
  const s=st(g);if(!s.d.includes(g.lv))s.d.push(g.lv);
@@ -92,7 +97,7 @@ function done(g,m){
  if(FunWorld&&FunWorld.ui&&FunWorld.ui.showVictoryModal){
   FunWorld.ui.showVictoryModal(g.id,g.lv,undefined,g.lv<ageMax(g)?'فتحت المستوى التالي!':'أنهيت كل المستويات!');
  }else{
-  showWin('أحسنت يا بطل!',g.lv<ageMax(g)?'فتحت المستوى التالي!':'أنهيت كل المستويات!',rnd(CHARS),m===0?3:m<3?2:1);
+  showWin(fwMoreTr('أحسنت يا بطل!'),fwMoreTr(g.lv<ageMax(g)?'فتحت المستوى التالي!':'أنهيت كل المستويات!'),rnd(CHARS),m===0?3:m<3?2:1);
  }
 }
 function quiz(g){
@@ -100,7 +105,7 @@ function quiz(g){
  let R=5,i=0,m=0,busy=false,tok=0;
  function dots(){dt.innerHTML='';for(let k=0;k<R;k++){const d=document.createElement('span');d.className='dot'+(k<i?' done':k===i?' cur':'');dt.appendChild(d);}}
  function nx(){
-  const r=gens[g.id](g.lv);const visual=x=>{const s=String(x);return ['count','letters','odd','pattern','colors'].includes(g.id)&&/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(s)?FunWorld.art.picture(s,s):s;};q.innerHTML=(g.id==='count'||g.id==='letters'||g.id==='odd'||g.id==='pattern')?String(r.q).replace(/([^\\s]+)/g,m=>/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(m)?FunWorld.art.picture(m,m):m):r.q;o.innerHTML='';dots();
+  const r=gens[g.id](g.lv);r.q=fwMoreTr(r.q);r.a=fwMoreTr(r.a);r.d=(r.d||[]).map(fwMoreTr);const visual=x=>{const s=String(x);return ['count','letters','odd','pattern','colors'].includes(g.id)&&/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(s)?FunWorld.art.picture(s,s):s;};q.innerHTML=(g.id==='count'||g.id==='letters'||g.id==='odd'||g.id==='pattern')?String(r.q).replace(/([^\\s]+)/g,m=>/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(m)?FunWorld.art.picture(m,m):m):r.q;o.innerHTML='';dots();
   const seen=new Set([r.a]),ds=r.d.filter(x=>!seen.has(x)&&seen.add(x));
   shuffle([{h:r.a,ok:1},...ds.map(h=>({h}))]).forEach(x=>{const b=document.createElement('button');b.className='qopt';b.innerHTML=visual(x.h);b.onclick=()=>pk(x,b);o.appendChild(b);});
  }
@@ -111,7 +116,7 @@ function quiz(g){
    setTimeout(()=>{if(t!==tok)return;busy=false;if(i>=R)done(g,m);else nx();},900);}
   else{b.classList.add('wrong');m++;if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);sBad();setTimeout(()=>b.classList.remove('wrong'),500);}
  }
- g.start=()=>{g.lv=clampLv(g);tok++;R=g.lv<4?5:7;i=0;m=0;busy=false;lvls(g);nx();say('المستوى '+g.lv+' — هيا نلعب!');};
+ g.start=()=>{g.lv=clampLv(g);tok++;R=g.lv<4?5:7;i=0;m=0;busy=false;lvls(g);nx();say(fwMoreTr('المستوى')+' '+g.lv+' — '+fwMoreTr('هيا نلعب!'));};
  g.stop=()=>{tok++;};
 }
 function order(g){
@@ -127,7 +132,7 @@ function order(g){
     if(v===sorted[nxt]){b.classList.add('ok');nxt++;sGood();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);if(nxt===c)setTimeout(()=>{if(t===tok)done(g,m);},400);}
     else{m++;if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);sBad();b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),450);}};
    bx.appendChild(b);});
-  say('رتّب الأرقام!');};
+  say(fwMoreTr('رتّب الأرقام!'));};
 }
 function memory(g){
  const C=['#57C84D','#E8483F','#FFD34D','#58C9E8'],F=[392,330,262,523],grid=g.el.querySelector('.smgrid');
@@ -136,13 +141,13 @@ function memory(g){
  const flash=k=>{pads[k].classList.add('lit');beep(F[k],F[k],.25,'sine',.25);setTimeout(()=>pads[k].classList.remove('lit'),300);};
  function play(){busy=true;const t=tok,gap=Math.max(380,720-g.lv*55);
   seq.forEach((k,j)=>setTimeout(()=>{if(t===tok)flash(k);},500+j*gap));
-  setTimeout(()=>{if(t===tok){busy=false;pos=0;say('دورك!');}},500+seq.length*gap);}
- function add(){seq.push(ri(0,3));say('الجولة '+seq.length+' من '+(g.lv+2)+' — شاهد!');play();}
+  setTimeout(()=>{if(t===tok){busy=false;pos=0;say(fwMoreTr('دورك!'));}},500+seq.length*gap);}
+ function add(){seq.push(ri(0,3));say(fwMoreTr('الجولة')+' '+seq.length+' '+fwMoreTr('من')+' '+(g.lv+2)+' — '+fwMoreTr('شاهد!'));play();}
  function tap(k){
   if(busy)return;flash(k);const t=tok;
   if(k===seq[pos]){pos++;if(pos===seq.length){busy=true;sGood();
    if(seq.length>=g.lv+2){if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);setTimeout(()=>{if(t===tok)done(g,0);},500);}else setTimeout(()=>{if(t===tok)add();},800);}}
-  else{busy=true;sBad();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);say('حاول مرة أخرى!');setTimeout(()=>{if(t===tok)play();},900);}
+  else{busy=true;sBad();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);say(fwMoreTr('حاول مرة أخرى!'));setTimeout(()=>{if(t===tok)play();},900);}
  }
  g.stop=()=>{tok++;};
  g.start=()=>{g.lv=clampLv(g);tok++;seq=[];pos=0;lvls(g);add();};
@@ -159,7 +164,7 @@ function bubbles(g){
    if(e===tgt){n++;sPop();const r=b.getBoundingClientRect();burst(r.left+31,r.top+31,14,.6);b.remove();paint();if(n>=goal()){if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);const t=tok;g.stop();pendingDone=true;setTimeout(()=>{if(t===tok-1&&pendingDone){pendingDone=false;done(g,0);}},300);}}
    else{sBad();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);b.remove();}};
   b.addEventListener('animationend',()=>b.remove());ar.appendChild(b);}
- g.start=()=>{g.lv=clampLv(g);g.stop();const t=tok;lvls(g);n=0;tgt=rnd(T);paint();say('فقّع '+tgt+' فقط!');iv=setInterval(spawn,Math.max(500,1000-g.lv*90));};
+ g.start=()=>{g.lv=clampLv(g);g.stop();const t=tok;lvls(g);n=0;tgt=rnd(T);paint();say(fwMoreTr('فقّع')+' '+fwMoreTr(tgt)+' '+fwMoreTr('فقط!'));iv=setInterval(spawn,Math.max(500,1000-g.lv*90));};
 }
 
 /* ---------- build screens + menu ---------- */
@@ -167,7 +172,7 @@ const main=document.querySelector('main'),menu=document.querySelector('.menu');
 GAMES.forEach((g,k)=>{
  const s=document.createElement('section');s.className='screen';s.id=g.id;
  const body=g.k==='memory'?'<div class="smgrid"></div>':g.k==='bubbles'?'<div class="qbox"></div><div class="arena"></div>':g.k==='order'?'<div class="qbox"></div><div class="qopts"></div>':'<div class="qbox"></div><div class="qopts"></div><div class="dots"></div>';
- s.innerHTML='<div class="levelbar"></div><div class="level-info"></div><div class="instr">'+g.instr+'</div>'+body;
+ s.innerHTML='<div class="levelbar"></div><div class="level-info"></div><div class="instr">'+fwMoreTr(g.instr)+'</div>'+body;
  main.appendChild(s);g.el=s;g.lv=1;
  ({quiz,order,memory,bubbles})[g.k](g);
  const originalStart=g.start;
@@ -176,14 +181,14 @@ GAMES.forEach((g,k)=>{
   originalStart();
  };
  const b=document.createElement('button');b.className='mcard mc'+(k%3+1);b.dataset.cat=g.cat||'brain';b.style.background=g.col;
- b.innerHTML='<span class="micon">'+(window.FunWorld&&FunWorld.art&&typeof FunWorld.art.activityPicture==='function' ? FunWorld.art.activityPicture(g.id,g.title) : (typeof childActivityIcon==='function' ? childActivityIcon(g) : g.icon))+'</span><span class="mtxt"><b>'+g.title+'</b><small>'+g.sub+'</small></span>';
+ b.innerHTML='<span class="micon">'+(window.FunWorld&&FunWorld.art&&typeof FunWorld.art.activityPicture==='function' ? FunWorld.art.activityPicture(g.id,fwMoreTr(g.title)) : (typeof childActivityIcon==='function' ? childActivityIcon(g) : g.icon))+'</span><span class="mtxt"><b>'+fwMoreTr(g.title)+'</b><small>'+fwMoreTr(g.sub)+'</small></span>';
  b.onclick=()=>{sPop();go(g.id);};menu.appendChild(b);
 });
 const og=go;
 go=function(id){
  og(id);const g=GAMES.find(x=>x.id===id);
  GAMES.forEach(x=>{if(x!==g&&x.stop)x.stop();});
- if(g){hudTitle.textContent=g.title;g.lv=clampLv(g);g.lv=st(g).u;g.lv=clampLv(g);g.start();}
+ if(g){hudTitle.textContent=fwMoreTr(g.title);g.lv=clampLv(g);g.lv=st(g).u;g.lv=clampLv(g);g.start();}
 };
 window.addEventListener('funworld:agechange',()=>{
  GAMES.forEach(g=>{const s=st(g);if(g.lv>ageMax(g))g.lv=ageMax(g);});
