@@ -13,13 +13,15 @@
     #backgammon .bg-board{display:grid;grid-template-columns:1fr 34px 1fr;gap:4px;background:#9a633d;border:7px solid #4a2b1b;border-radius:18px;padding:7px;box-shadow:0 8px 0 #3a2115;touch-action:manipulation}
     #backgammon .bg-side{display:grid;grid-template-rows:1fr 1fr;gap:4px;background:#c9905d;padding:3px}
     #backgammon .bg-half{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:#c9905d;padding:3px}
-    #backgammon .bg-point{position:relative;height:min(27vw,190px);min-height:130px;display:flex;align-items:center;justify-content:flex-start;flex-direction:column;cursor:pointer;overflow:hidden;border-radius:5px}
+    #backgammon .bg-point{position:relative;touch-action:manipulation;height:min(27vw,190px);min-height:130px;display:flex;align-items:center;justify-content:flex-start;flex-direction:column;cursor:pointer;overflow:hidden;border-radius:5px}
     #backgammon .bg-point:nth-child(odd){background:linear-gradient(180deg,#d8a06b 0 72%,transparent 72%)}
     #backgammon .bg-point:nth-child(even){background:linear-gradient(180deg,#713f2b 0 72%,transparent 72%)}
     #backgammon .bg-bottom .bg-point{justify-content:flex-end}
     #backgammon .bg-bottom .bg-point:nth-child(odd){background:linear-gradient(0deg,#d8a06b 0 72%,transparent 72%)}
     #backgammon .bg-bottom .bg-point:nth-child(even){background:linear-gradient(0deg,#713f2b 0 72%,transparent 72%)}
     #backgammon .bg-point.selected{outline:4px solid #FFD34D;outline-offset:-4px}
+    #backgammon .bg-point.destination{outline:4px solid #55E39A;outline-offset:-4px;box-shadow:inset 0 0 0 3px #55E39A}
+    #backgammon .bg-point.destination::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;font-weight:900;pointer-events:none}
     #backgammon .bg-checkers{display:flex;flex-direction:column;align-items:center;max-height:96%;overflow:hidden}
     #backgammon .bg-bottom .bg-checkers{flex-direction:column-reverse}
     #backgammon .bg-checker{width:min(8vw,42px);height:min(8vw,42px);max-width:42px;max-height:42px;border-radius:50%;border:3px solid #333;box-shadow:0 2px 2px #222;font-size:0}
@@ -123,7 +125,9 @@
   }
   function pointHTML(i,bottom){
     const arr=state.points[i], selected=state.selected===i;
-    let h='<div class="bg-point '+(bottom?'bg-bottom':'')+' '+(selected?'selected':'')+'" data-point="'+i+'">';
+    const destinations=state.selected===null?[]:legalDestinations(state.selected);
+    const isDestination=destinations.some(x=>x.to===i);
+    let h='<div class="bg-point '+(bottom?'bg-bottom':'')+' '+(selected?'selected ':'')+(isDestination?'destination':'')+'" data-point="'+i+'">';
     h+='<span class="bg-count">'+(arr.length?arr.length:'')+'</span><div class="bg-checkers">';
     arr.forEach(c=>h+='<span class="bg-checker '+(c==='w'?'bg-white':'bg-black')+'"></span>');
     return h+'</div></div>';
@@ -168,9 +172,15 @@
     html+='<div class="bg-half bg-bottom">'+[0,1,2,3,4,5].map(i=>pointHTML(i,true)).join('')+'</div></div></div>';
     html+='<div class="bg-off"><span>'+bgText('⚪ خارج: ','⚪ Off: ')+state.off.w+'/15</span><span>'+bgText('⚫ خارج: ','⚫ Off: ')+state.off.b+'/15</span></div></div>';
     el.querySelector('.qopts').innerHTML=html;
-    el.querySelectorAll('[data-point]').forEach(node=>node.onclick=()=>tapPoint(Number(node.dataset.point)));
-    el.querySelector('[data-act="roll"]')?.addEventListener('click',roll);
-    el.querySelector('[data-act="new"]')?.addEventListener('click',()=>{reset();render()});
+    el.querySelectorAll('[data-point]').forEach(node=>{
+      node.addEventListener('pointerup',e=>{
+        e.preventDefault();
+        e.stopPropagation();
+        tapPoint(Number(node.dataset.point));
+      },{passive:false});
+    });
+    el.querySelector('[data-act="roll"]')?.addEventListener('pointerup',e=>{e.preventDefault();roll()},{passive:false});
+    el.querySelector('[data-act="new"]')?.addEventListener('pointerup',e=>{e.preventDefault();reset();render()},{passive:false});
   }
   function tapPoint(i){
     const color=state.turn;
