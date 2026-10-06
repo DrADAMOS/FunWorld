@@ -1286,7 +1286,8 @@
             const bar = this.el.querySelector('.levelbar');
             const info = this.el.querySelector('.level-info');
             bar.innerHTML = '';
-            const maxAgeLevel = window.FunWorldAge ? window.FunWorldAge.maxLevels(this.id, 8) : 8;
+            const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(this.id, 8) : {min:1,max:8};
+            const maxAgeLevel = bounds.max;
             for (let l = bounds.min; l <= maxAgeLevel; l++) {
                 const btn = document.createElement('button');
                 const isDone = this.pData.d.includes(l);
@@ -1867,7 +1868,6 @@
             b.className = 'mcard mc' + (idx % 3 + 1);
             b.dataset.gameId = g.id;
             b.dataset.cat = g.cat;
-            b.dataset.gameId = g.id;
             b.style.background = g.col;
             b.innerHTML = '<span class="micon">' + (window.FunWorld && FunWorld.art && typeof FunWorld.art.activityPicture === 'function' ? FunWorld.art.activityPicture(g.id, g.title) : g.icon) + '</span><span class="mtxt"><b>' + g.title + '</b><small>' + g.sub + '</small></span>';
             b.onclick = () => {
