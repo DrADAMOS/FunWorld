@@ -29,7 +29,10 @@
     #backgammon .bg-count{font-size:12px;font-weight:900;background:#fff8;border-radius:8px;padding:1px 5px;z-index:2}
     #backgammon .bg-bar{background:#4d2e20;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border-radius:10px}
     #backgammon .bg-bar .bg-checker{width:25px;height:25px}
-    #backgammon .bg-off{display:flex;justify-content:space-around;font-weight:900;margin-top:7px}
+    #backgammon .bg-off{display:flex;justify-content:space-around;font-weight:900;margin-top:7px;gap:8px;flex-wrap:wrap}
+    #backgammon .bg-off-btn{border:3px solid #33305A;border-radius:12px;background:#fff8d8;padding:7px 10px;font:800 13px inherit;cursor:pointer;box-shadow:0 3px 0 #33305A}
+    #backgammon .bg-off-btn.destination{outline:4px solid #55E39A;outline-offset:1px}
+    #backgammon .bg-off-btn:disabled{opacity:.55;cursor:default}
     @media(max-width:520px){#backgammon .bg-board{grid-template-columns:1fr 25px 1fr;padding:4px;border-width:5px}.bg-point{min-height:54px!important;height:min(15vw,78px)!important}.bg-checker{width:min(6vw,30px)!important;height:min(6vw,30px)!important;border-width:2px!important}}
   `;
   function installStyle(){
@@ -240,7 +243,16 @@
     html+='</div><div class="bg-side">';
     html+='<div class="bg-half">'+[23,22,21,20,19,18].map(i=>pointHTML(i,false)).join('')+'</div>';
     html+='<div class="bg-half bg-bottom">'+[0,1,2,3,4,5].map(i=>pointHTML(i,true)).join('')+'</div></div></div>';
-    html+='<div class="bg-off"><span>'+bgText('⚪ خارج: ','⚪ Off: ')+state.off.w+'/15</span><span>'+bgText('⚫ خارج: ','⚫ Off: ')+state.off.b+'/15</span></div></div>';
+    const selectedColor=state.turn;
+    const selectedMoves=state.selected===null?[]:legalDestinations(state.selected);
+    const canBearOff=selectedMoves.some(x=>x.to===null);
+    const offLabel=bgText('إخراج','Bear off');
+    html+='<div class="bg-off">';
+    html+='<span>'+bgText('⚪ خارج: ','⚪ Off: ')+state.off.w+'/15</span><span>'+bgText('⚫ خارج: ','⚫ Off: ')+state.off.b+'/15</span>';
+    if(state.selected!==null&&canBearOff){
+      html+='<button class="bg-off-btn destination" data-off="'+selectedColor+'">'+offLabel+' 🎯</button>';
+    }
+    html+='</div></div>';
     el.querySelector('.qopts').innerHTML=html;
     el.querySelectorAll('[data-point]').forEach(node=>{
       node.addEventListener('pointerup',e=>{
@@ -251,6 +263,14 @@
     });
     el.querySelector('[data-act="roll"]')?.addEventListener('pointerup',e=>{e.preventDefault();roll()},{passive:false});
     el.querySelector('[data-act="new"]')?.addEventListener('pointerup',e=>{e.preventDefault();reset();render()},{passive:false});
+    el.querySelector('[data-off]')?.addEventListener('pointerup',e=>{
+      e.preventDefault();
+      e.stopPropagation();
+      const color=state.turn;
+      if(state.selected===null||state.bar[color]>0)return;
+      const opt=legalDestinations(state.selected).find(x=>x.to===null);
+      if(opt)move(state.selected,null,opt.d);
+    },{passive:false});
   }
   function tapPoint(i){
     const color=state.turn;
