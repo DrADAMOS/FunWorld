@@ -234,7 +234,7 @@
                         justify-content: center;
                         gap: 8px;
                         margin-bottom: 20px;
-                        direction: ltr;
+                        direction: rtl;
                     }
                     .wc-slot {
                         width: 48px;

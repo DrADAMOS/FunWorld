@@ -218,8 +218,20 @@ window.FunWorld = (function () {
         hud.dataset.stars = String(value);
     }
 
+    function setGuideGameplayHidden(hidden) {
+        const guide = document.getElementById('guide');
+        if (!guide) return;
+
+        guide.classList.toggle('guide-hidden', !!hidden);
+        guide.style.display = hidden ? 'none' : '';
+        guide.setAttribute('aria-hidden', hidden ? 'true' : 'false');
+    }
+
+
+
     function startAttempt(activityId, level) {
         if (!activityId) return;
+        setGuideGameplayHidden(true);
         currentAttempt = {
             activityId,
             level: Math.max(1, Number(level) || 1),
@@ -247,6 +259,7 @@ window.FunWorld = (function () {
     }
 
     function discardAttempt() {
+        setGuideGameplayHidden(false);
         if (currentAttempt) {
             const screen = document.getElementById(currentAttempt.activityId);
             const hud = screen && screen.querySelector('.fw-attempt-stars');
@@ -396,6 +409,8 @@ window.FunWorld = (function () {
         }
 
         showVictoryModal(activityId, level, stars = 3, message = 'عمل أسطوري يا بطل!') {
+            setGuideGameplayHidden(false);
+
             const resolvedLevel = currentAttempt && currentAttempt.activityId === activityId
                 ? currentAttempt.level : level;
             const earnedStars = currentAttempt &&

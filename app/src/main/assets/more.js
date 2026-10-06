@@ -17,7 +17,71 @@ ST.textContent=`.qbox{display:table;margin:0 auto 16px;background:#fff;border:5p
 .smpad{aspect-ratio:1;border:5px solid #33305A;border-radius:24px;box-shadow:0 6px 0 #33305A;opacity:.55;cursor:pointer}
 .smpad.lit{opacity:1;transform:scale(1.06);filter:brightness(1.2)}
 .arena{position:relative;height:340px;max-width:420px;margin:0 auto;background:rgba(255,255,255,.55);border:5px solid #33305A;border-radius:22px;overflow:hidden;direction:ltr}
-.bub{position:absolute;bottom:-70px;width:62px;height:62px;border-radius:50%;border:3.5px solid #33305A;background:rgba(255,255,255,.8);display:grid;place-items:center;font-size:32px;cursor:pointer;animation:rise linear forwards}
+.bub{
+ position:absolute;
+ bottom:-76px;
+ width:68px;
+ height:68px;
+ border-radius:50%;
+ border:4px solid rgba(51,48,90,.9);
+ display:grid;
+ place-items:center;
+ cursor:pointer;
+ animation:rise linear forwards;
+ box-shadow:
+  inset 7px 7px 0 rgba(255,255,255,.45),
+  inset -5px -7px 0 rgba(0,0,0,.08),
+  0 5px 0 rgba(51,48,90,.35);
+ transform:translateZ(0);
+ touch-action:manipulation;
+ user-select:none;
+ -webkit-user-select:none;
+}
+
+.bub-symbol{
+ display:block;
+ font-size:38px;
+ line-height:1;
+ filter:drop-shadow(0 2px 0 rgba(51,48,90,.22));
+ pointer-events:none;
+}
+
+.bub::after{
+ content:'';
+ position:absolute;
+ width:13px;
+ height:8px;
+ border-radius:50%;
+ background:rgba(255,255,255,.72);
+ top:10px;
+ left:13px;
+ transform:rotate(-25deg);
+ pointer-events:none;
+}
+
+.bub.wrong{
+ animation:bubbleWrong .22s ease-out forwards;
+}
+
+.bub.pop{
+ animation:bubblePop .18s ease-out forwards;
+}
+
+@keyframes bubblePop{
+ 0%{transform:scale(1);opacity:1}
+ 60%{transform:scale(1.3);opacity:.9}
+ 100%{transform:scale(.15);opacity:0}
+}
+
+@keyframes bubbleWrong{
+ 0%{transform:scale(1)}
+ 50%{transform:scale(.88) rotate(-5deg)}
+ 100%{transform:scale(.75);opacity:0}
+}
+
+@keyframes rise{
+ to{transform:translateY(-440px)}
+}
 @keyframes rise{to{transform:translateY(-440px)}}`;
 document.head.appendChild(ST);
 
@@ -182,7 +246,16 @@ function bubbles(g){
   const e=Math.random()<.5?tgt:rnd(T.filter(x=>x!==tgt));
 
   b.className='bub';
-  b.innerHTML=FunWorld.art.picture(e,e);
+  const bubbleColors={
+ '🍎':'#FF7B7B',
+ '⭐':'#FFD34D',
+ '🐟':'#65C7E8',
+ '🎈':'#C49BEF',
+ '🐥':'#FFD95A',
+ '🌸':'#F59BC8'
+};
+b.innerHTML='<span class="bub-symbol">'+e+'</span>';
+b.style.background=bubbleColors[e]||'#8EDFF0';
   b.style.left=ri(2,80)+'%';
   b.style.animationDuration=Math.max(2.2,4.2-g.lv*.3)+'s';
 

@@ -31,7 +31,13 @@
             this.stop();
             this.currentLevel = level;
             const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
-            this.gridSize = ageCfg ? ageCfg.logicGrid : 5 + level * 2;
+            const requestedGrid = ageCfg ? ageCfg.logicGrid : 5 + level * 2;
+            // Maze generation moves in 2-cell steps, so the grid must stay odd.
+            // This guarantees the goal belongs to the generated maze graph.
+            this.gridSize = Math.max(
+                3,
+                requestedGrid % 2 === 0 ? requestedGrid + 1 : requestedGrid
+            );
             this.playerPos = { r: 0, c: 0 };
             this.goalPos = { r: this.gridSize - 1, c: this.gridSize - 1 };
             this.generateMaze();
