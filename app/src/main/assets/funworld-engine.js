@@ -142,7 +142,9 @@ window.FunWorld = (function () {
                 this.state.stars += (starsEarned - prevStars);
                 actData.stars[level - 1] = starsEarned;
             }
-            if (level >= actData.unlockedLevel && level < 8) {
+            const ageMax = window.FunWorldAge ? window.FunWorldAge.maxLevels(activityId, 8) : 8;
+            actData.unlockedLevel = Math.max(1, Math.min(Number(actData.unlockedLevel) || 1, ageMax));
+            if (level >= actData.unlockedLevel && level < ageMax) {
                 actData.unlockedLevel = level + 1;
             }
             // Rewards are tied to a new personal best for this level.
@@ -467,6 +469,29 @@ window.FunWorld = (function () {
     }
 
     const ui = new FWUI();
+
+    // Rebind the active activity when the age profile changes. This keeps an
+    // already-open game inside the newly selected profile instead of leaving
+    // stale level limits or difficulty state on screen.
+    window.addEventListener('funworld:agechange', () => {
+        const act = ui.currentActivity;
+        if (!act) return;
+        const sec = document.getElementById(act.id);
+        if (!sec) return;
+        const data = progression.getActivityData(act.id);
+        const declaredMax = act.maxLevels || 5;
+        const ageMax = window.FunWorldAge ? window.FunWorldAge.maxLevels(act.id, declaredMax) : declaredMax;
+        const level = Math.max(1, Math.min(Number(data.unlockedLevel) || 1, ageMax));
+        act._fwSelectedLevel = level;
+        const levelbar = sec.querySelector('.levelbar');
+        if (levelbar) ui.renderLevelBar(act.id, levelbar);
+        try { if (act.stop) act.stop(); } catch (e) {}
+        const qopts = sec.querySelector('.qopts');
+        if (act.startLevel && qopts) {
+            ui.startAttempt(act.id, level);
+            act.startLevel(level, qopts);
+        }
+    });
 
     function localizeActivityMeta(act) {
         const i18n = window.FunWorldI18n;
