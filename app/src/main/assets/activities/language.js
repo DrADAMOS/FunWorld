@@ -74,50 +74,71 @@
             container.innerHTML = `
                 <style>
                     .fw-picture{display:inline-flex;width:96px;height:76px;align-items:center;justify-content:center;vertical-align:middle}.fw-picture svg{width:100%;height:100%;display:block}\n                    .alf-card {
-                        background: #ffffff;
-                        border: 4px solid #33305A;
-                        border-radius: 22px;
-                        padding: 16px;
-                        text-align: center;
-                        font-size: 56px;
-                        margin-bottom: 18px;
-                        box-shadow: 0 6px 0 #33305A;
+                        display:block;
+                        width:100%;
+                        max-width:460px;
+                        box-sizing:border-box;
+                        clear:both;
+                        position:relative;
+                        z-index:1;
+                        background:#ffffff;
+                        border:4px solid #33305A;
+                        border-radius:22px;
+                        padding:16px;
+                        text-align:center;
+                        font-size:56px;
+                        margin:0 auto 18px;
+                        box-shadow:0 6px 0 #33305A;
                     }
                     .alf-opts {
-                        display: grid;
-                        grid-template-columns: 1fr 1fr;
-                        gap: 10px;
-                        max-width: 360px;
-                        margin: 0 auto;
+                        display:grid !important;
+                        width:100%;
+                        max-width:460px;
+                        box-sizing:border-box;
+                        clear:both;
+                        margin:0 auto;
+                        grid-template-columns:repeat(2,minmax(0,1fr));
+                        gap:12px;
+                        direction:rtl;
                     }
-                    .alf-btn .fw-picture{width:72px;height:58px}\n                    .alf-btn {
-                        background: #ffffff;
-                        border: 3.5px solid #33305A;
-                        border-radius: 18px;
-                        padding: 12px;
-                        font-size: 26px;
-                        font-weight: 800;
-                        color: #33305A;
-                        cursor: pointer;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        gap: 8px;
-                        box-shadow: 0 4px 0 #33305A;
-                        min-height: 52px;
+                    .alf-btn .fw-picture-svg {
+                        width:100px;
+                        height:100px;
+                        max-width:100%;
+                        flex:0 0 100px;
+                        margin:0;
+                    }
+                    .alf-btn {
+                        width:100%;
+                        min-height:126px;
+                        box-sizing:border-box;
+                        background:#ffffff;
+                        border:3.5px solid #33305A;
+                        border-radius:20px;
+                        padding:8px;
+                        font-size:26px;
+                        font-weight:800;
+                        color:#33305A;
+                        cursor:pointer;
+                        display:flex;
+                        align-items:center;
+                        justify-content:center;
+                        gap:8px;
+                        box-shadow:0 4px 0 #33305A;
+                        overflow:hidden;
                     }
                     .alf-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #33305A; }
                 </style>
                 <div class="alf-card">
                     <div>${this.currentLevel <= 2 ? item[0] : FunWorld.art.picture(item[2], item[1])}</div>
                     <div style="font-size:16px;color:#33305A;font-weight:700;margin-top:4px;">
-                        ${this.currentLevel <= 2 ? 'اختر الصورة المناسبة للحرف' : 'اختر الحرف المناسب للصورة'}
+                        ${this.currentLevel <= 2 ? 'اختر الصورة التي يبدأ اسمها بهذا الحرف' : 'اختر الحرف المناسب للصورة'}
                     </div>
                 </div>
                 <div class="alf-opts">
                     ${options.map(o => `
-                        <button class="alf-btn" data-letter="${o[0]}">
-                            ${this.currentLevel <= 2 ? FunWorld.art.picture(o[2], '') : o[0]}
+                        <button class="alf-btn" data-letter="${o[0]}" aria-label="${o[1]}">
+                            ${this.currentLevel <= 2 ? FunWorld.art.picture(o[2], o[1]) : o[0]}
                         </button>
                     `).join('')}
                 </div>
