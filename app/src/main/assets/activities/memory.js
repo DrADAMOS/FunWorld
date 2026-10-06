@@ -67,13 +67,15 @@
                     .mem-grid {
                         display: grid;
                         grid-template-columns: repeat(${cols}, 1fr);
-                        gap: 10px;
-                        max-width: 360px;
+                        gap: 7px;
+                        width: min(94vw, 390px);
+                        max-width: 390px;
                         margin: 0 auto 18px;
                         direction: ltr;
                     }
                     .mem-card {
-                        aspect-ratio: 3/4;
+                        aspect-ratio: 1;
+                        min-width:0;
                         perspective: 600px;
                         cursor: pointer;
                     }
@@ -96,16 +98,19 @@
                         display: grid;
                         place-items: center;
                         font-size: 30px;
-                        border: 3.5px solid #33305A;
-                        box-shadow: 0 4px 0 #33305A;
+                        border: 3px solid #33305A;
+                        box-shadow: 0 3px 0 #33305A;
+                        overflow:hidden;
                     }
                     .mem-card-front {
                         background: #45C4B0;
                     }
                     .mem-card-back {
-                        background: #ffffff;
-                        transform: rotateY(180deg);
+                        background:#ffffff;
+                        transform:rotateY(180deg);
                     }
+                    .mem-card-back .fw-picture-svg{width:82%;height:82%;margin:auto}
+                    .mem-card-back .fw-picture-svg > rect:first-child{display:none}
                 </style>
                 <div class="mem-grid" id="mem-grid">
                     ${this.cards.map(c => `
