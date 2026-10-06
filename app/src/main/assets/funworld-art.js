@@ -64,7 +64,15 @@
     '🍓':'fallback:strawberry','strawberry':'fallback:strawberry','🍉':'fallback:watermelon','watermelon':'fallback:watermelon',
     '🥕':'fallback:carrot','carrot':'fallback:carrot','🥖':'fallback:bread','bread':'fallback:bread',
     '🥝':'fallback:kiwi','kiwi':'fallback:kiwi','🚀':'fallback:rocket','rocket':'fallback:rocket',
-    '🚌':'fallback:bus','bus':'fallback:bus'
+    '🚌':'fallback:bus','bus':'fallback:bus',
+    '🧪':'fallback:flask','flask':'fallback:flask','🎨':'fallback:palette','palette':'fallback:palette',
+    '🧑':'fallback:person','person':'fallback:person','🦗':'fallback:cricket','cricket':'fallback:cricket','🐺':'fallback:wolf','wolf':'fallback:wolf',
+    '🛒':'fallback:cart','cart':'fallback:cart','📏':'fallback:ruler','ruler':'fallback:ruler','🧭':'fallback:compass','compass':'fallback:compass',
+    '🥁':'fallback:drum','drum':'fallback:drum','🎺':'fallback:trumpet','trumpet':'fallback:trumpet','🎸':'fallback:guitar','guitar':'fallback:guitar',
+    '🎻':'fallback:violin','violin':'fallback:violin','🎹':'fallback:piano','piano':'fallback:piano','❓':'fallback:question','question':'fallback:question',
+    '🔺':'fallback:triangle','triangle':'fallback:triangle','🔵':'fallback:circle','circle':'fallback:circle','🟢':'fallback:green_circle','green_circle':'fallback:green_circle',
+    '🏠':'objects/house','house':'objects/house','🤖':'fallback:robot','robot':'fallback:robot','✈️':'fallback:plane','plane':'fallback:plane',
+    '🐳':'fallback:whale','whale':'fallback:whale','🌵':'fallback:cactus','cactus':'fallback:cactus','📘':'fallback:book_blue','book_blue':'fallback:book_blue','📕':'fallback:book_red','book_red':'fallback:book_red'
   };
 
   const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -76,7 +84,7 @@
     sunflower:'#FFD34D',grass:'#7ED957',leaf:'#63B35A',wheat:'#E5B94C',corn:'#F2C94C',
     apple:'#E8483F',grapes:'#7B4BB7',banana:'#FFD34D',orange:'#FF9F43',pear:'#A9C66B',cherry:'#E8483F',strawberry:'#E8483F',watermelon:'#7ED957',
     carrot:'#F28C28',pizza:'#FF9F43',bread:'#D7A66A',kiwi:'#7AAE3B',ball:'#45C4B0',
-    rocket:'#9B7BFF',bus:'#FFD34D',train:'#E8483F',ambulance:'#FFFFFF',taxi:'#FFD34D',
+    rocket:'#9B7BFF',bus:'#FFD34D',flask:'#58C9E8',palette:'#FF8FB1',person:'#D7A66A',cricket:'#7ED957',wolf:'#777777',cart:'#9B7BFF',ruler:'#58C9E8',compass:'#45C4B0',drum:'#D7A66A',trumpet:'#FFD34D',guitar:'#D7A66A',violin:'#8A5A3B',piano:'#33305A',question:'#9B7BFF',triangle:'#E8483F',circle:'#58C9E8',green_circle:'#62B85A',robot:'#9B7BFF',plane:'#58C9E8',cactus:'#62B85A',book_blue:'#58C9E8',book_red:'#E8483F',train:'#E8483F',ambulance:'#FFFFFF',taxi:'#FFD34D',
     ship:'#58C9E8',traffic:'#E8483F',cart:'#9B7BFF',compass:'#45C4B0',ruler:'#58C9E8',
     microscope:'#9B7BFF',magnifier:'#33305A',book2:'#58C9E8',computer:'#58C9E8',
     hospital:'#FFFFFF',school:'#FFD34D',castle:'#9B7BFF',factory:'#9B7BFF'};
@@ -106,8 +114,31 @@
       if(k==='horse'||k==='camel'||k==='giraffe'||k==='elephant') body='<ellipse cx="50" cy="60" rx="29" ry="24" fill="'+c+'" stroke="#33305A" stroke-width="4"/><circle cx="50" cy="39" r="19" fill="'+c+'" stroke="#33305A" stroke-width="4"/><circle cx="43" cy="36" r="4" fill="#33305A"/><circle cx="57" cy="36" r="4" fill="#33305A"/><path d="M42 48Q50 54 58 48" fill="none" stroke="#33305A" stroke-width="3"/>';
       if(k==='penguin') body='<ellipse cx="50" cy="58" rx="29" ry="34" fill="#33305A" stroke="#33305A" stroke-width="4"/><ellipse cx="50" cy="64" rx="20" ry="25" fill="#FFF"/><circle cx="41" cy="43" r="4" fill="#FFF"/><circle cx="59" cy="43" r="4" fill="#FFF"/><path d="M45 51 L55 51 L50 57Z" fill="#FF9F43"/>';
       if(k==='fish'||k==='whale') body='<ellipse cx="48" cy="52" rx="30" ry="20" fill="'+c+'" stroke="#33305A" stroke-width="4"/><path d="M75 52 L94 38 L94 66Z" fill="'+c+'" stroke="#33305A" stroke-width="4"/><circle cx="37" cy="47" r="4" fill="#33305A"/>';
+    }
+    if(k==='flask') body='<path d="M42 15h16v25l18 31q3 7-6 7H30q-9 0-6-7l18-31z" fill="#FFF" stroke="#33305A" stroke-width="4"/><path d="M35 58h30l7 13q2 4-4 4H32q-6 0-4-4z" fill="#58C9E8"/><path d="M42 15h16" stroke="#33305A" stroke-width="6" stroke-linecap="round"/>';
+    if(k==='palette') body='<path d="M50 18C30 18 18 31 18 48c0 17 12 30 29 30h9c5 0 8-3 8-7 0-4-3-7-7-7h-3c-7 0-10-4-10-9 0-7 8-8 14-8 11 0 16-6 16-13 0-10-11-16-24-16z" fill="#FF8FB1" stroke="#33305A" stroke-width="4"/><circle cx="36" cy="42" r="4" fill="#E8483F"/><circle cx="47" cy="32" r="4" fill="#FFD34D"/><circle cx="60" cy="34" r="4" fill="#58C9E8"/>';
+    if(k==='person') body='<circle cx="50" cy="28" r="13" fill="#D7A66A" stroke="#33305A" stroke-width="4"/><path d="M30 82Q31 52 50 52t20 30" fill="#58C9E8" stroke="#33305A" stroke-width="4"/><path d="M38 58L24 72M62 58l14 14" stroke="#33305A" stroke-width="5" stroke-linecap="round"/>';
+    if(k==='cricket') body='<ellipse cx="52" cy="58" rx="16" ry="28" fill="#7ED957" stroke="#33305A" stroke-width="4"/><circle cx="52" cy="30" r="10" fill="#7ED957" stroke="#33305A" stroke-width="4"/><path d="M40 45L20 32M40 56L16 50M40 67L18 76M64 45l20-13M64 56l24-6M64 67l22 9" stroke="#33305A" stroke-width="3" stroke-linecap="round"/>';
+    if(k==='wolf') body='<path d="M25 42L22 17 40 29Q50 23 60 29L78 17 75 42Q79 69 50 78Q21 69 25 42Z" fill="#777" stroke="#33305A" stroke-width="4"/><path d="M31 57Q50 72 69 57" fill="#EEE" stroke="#33305A" stroke-width="3"/><circle cx="40" cy="44" r="4" fill="#33305A"/><circle cx="60" cy="44" r="4" fill="#33305A"/><path d="M47 53l3 3 3-3" fill="#33305A"/>';
+    if(k==='cart') body='<path d="M18 22h12l7 36h39l8-25H32" fill="none" stroke="#33305A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M39 58h39" stroke="#9B7BFF" stroke-width="10"/><circle cx="43" cy="76" r="6" fill="#33305A"/><circle cx="72" cy="76" r="6" fill="#33305A"/>';
+    if(k==='ruler') body='<rect x="20" y="30" width="60" height="40" rx="5" fill="#58C9E8" stroke="#33305A" stroke-width="4"/>'+Array.from({length:6},(_,i)=>'<path d="M'+(29+i*9)+' 30v'+(i%2?12:18)+'" stroke="#33305A" stroke-width="3"/>').join('');
+    if(k==='compass') body='<circle cx="50" cy="50" r="32" fill="#FFF" stroke="#33305A" stroke-width="5"/><path d="M50 24l8 26-8 26-8-26z" fill="#E8483F" stroke="#33305A" stroke-width="3"/><path d="M24 50h52M50 24v52" stroke="#33305A" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#FFD34D" stroke="#33305A" stroke-width="2"/>';
+    if(k==='drum') body='<ellipse cx="50" cy="45" rx="30" ry="12" fill="#FFD34D" stroke="#33305A" stroke-width="4"/><path d="M20 45v25q30 18 60 0V45" fill="#D7A66A" stroke="#33305A" stroke-width="4"/><path d="M25 18l15 18M75 18L60 36" stroke="#33305A" stroke-width="4" stroke-linecap="round"/>';
+    if(k==='trumpet') body='<path d="M18 48h42l18-12v28L60 52H18z" fill="#FFD34D" stroke="#33305A" stroke-width="4"/><circle cx="24" cy="48" r="8" fill="#FFF" stroke="#33305A" stroke-width="4"/>';
+    if(k==='guitar') body='<path d="M42 24h16v28c13 2 17 15 8 23-9 8-20 1-16-9-4 10-17 12-23 4-6-8 1-18 11-18V24z" fill="#D7A66A" stroke="#33305A" stroke-width="4"/><path d="M50 25v39" stroke="#33305A" stroke-width="2"/>';
+    if(k==='violin') body='<path d="M45 15h10v22q12 8 0 16v22H45V53q-12-8 0-16z" fill="#8A5A3B" stroke="#33305A" stroke-width="4"/><path d="M50 15V8" stroke="#33305A" stroke-width="4"/>';
+    if(k==='piano') body='<rect x="18" y="28" width="64" height="44" rx="5" fill="#33305A" stroke="#33305A" stroke-width="4"/><path d="M25 36h50v28H25z" fill="#FFF"/>'+Array.from({length:6},(_,i)=>'<path d="M'+(32+i*7)+' 36v28" stroke="#33305A" stroke-width="2"/>').join('');
+    if(k==='question') body='<circle cx="50" cy="50" r="32" fill="#9B7BFF" stroke="#33305A" stroke-width="4"/><text x="50" y="67" text-anchor="middle" font-size="48" font-weight="900" fill="#FFF">?</text>';
+    if(k==='triangle') body='<path d="M50 15L84 78H16Z" fill="#E8483F" stroke="#33305A" stroke-width="4"/>';
+    if(k==='circle') body='<circle cx="50" cy="50" r="30" fill="#58C9E8" stroke="#33305A" stroke-width="4"/>';
+    if(k==='green_circle') body='<circle cx="50" cy="50" r="30" fill="#62B85A" stroke="#33305A" stroke-width="4"/>';
+    if(k==='robot') body='<rect x="25" y="30" width="50" height="42" rx="10" fill="#9B7BFF" stroke="#33305A" stroke-width="4"/><circle cx="40" cy="50" r="5" fill="#FFF"/><circle cx="60" cy="50" r="5" fill="#FFF"/><path d="M42 61h16M50 30V20" stroke="#33305A" stroke-width="4" stroke-linecap="round"/>';
+    if(k==='plane') body='<path d="M15 48h28L52 18h10L58 48h25l4 6-29 4v20H50V59l-31-5z" fill="#58C9E8" stroke="#33305A" stroke-width="4" stroke-linejoin="round"/>';
+    if(k==='cactus') body='<path d="M43 78V35q0-12 9-12t9 12v10h8v-8q0-7 7-7t7 7v17q0 9-9 9H61v15zM43 51H31v-8q0-7-7-7t-7 7v15q0 9 9 9h17z" fill="#62B85A" stroke="#33305A" stroke-width="4"/>';
+    if(k==='book_blue') body='<path d="M18 24q16-6 32 4v48q-16-10-32-4zM82 24q-16-6-32 4v48q16-10 32-4z" fill="#58C9E8" stroke="#33305A" stroke-width="4"/>';
+    if(k==='book_red') body='<path d="M18 24q16-6 32 4v48q-16-10-32-4zM82 24q-16-6-32 4v48q16-10 32-4z" fill="#E8483F" stroke="#33305A" stroke-width="4"/>';
     } else {
-      body='<circle cx="50" cy="50" r="32" fill="'+c+'" stroke="#33305A" stroke-width="4"/><path d="M30 55 Q50 72 70 55" fill="none" stroke="#33305A" stroke-width="4" stroke-linecap="round"/><circle cx="39" cy="44" r="4" fill="#33305A"/><circle cx="61" cy="44" r="4" fill="#33305A"/>';
+      body='<circle cx="50" cy="50" r="32" fill="'+c+'" stroke="#33305A" stroke-width="4"/>'<path d="M30 55 Q50 72 70 55" fill="none" stroke="#33305A" stroke-width="4" stroke-linecap="round"/><circle cx="39" cy="44" r="4" fill="#33305A"/><circle cx="61" cy="44" r="4" fill="#33305A"/>';
       if(k==='rocket') body='<path d="M50 12 Q72 28 65 65 L50 82 35 65 Q28 28 50 12Z" fill="'+c+'" stroke="#33305A" stroke-width="4"/><circle cx="50" cy="38" r="8" fill="#FFF"/><path d="M43 72 L50 92 57 72" fill="#FF9F43" stroke="#33305A" stroke-width="3"/>';
       if(k==='bus') body='<rect x="17" y="28" width="66" height="42" rx="8" fill="'+c+'" stroke="#33305A" stroke-width="4"/><rect x="25" y="36" width="18" height="13" fill="#FFF"/><rect x="47" y="36" width="28" height="13" fill="#FFF"/><circle cx="32" cy="73" r="7" fill="#33305A"/><circle cx="68" cy="73" r="7" fill="#33305A"/>';
     }
