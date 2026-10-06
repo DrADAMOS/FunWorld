@@ -147,11 +147,18 @@
                 this.updateClockHands();
             };
 
-            if (mBtn) mBtn.onclick = () => {
-                this.currentMinute = (this.currentMinute + 15) % 60;
-                FunWorld.sounds.tap();
-                this.updateClockHands();
-            };
+            if (mBtn) {
+                const gran = this.ageDifficulty && this.ageDifficulty.timeGranularity;
+                const minuteStep = gran === 'minute' ? 1 : gran === '5-minutes' ? 5 : 15;
+                const label = minuteStep === 1 ? '+1 دقيقة' : minuteStep === 5 ? '+5 دقائق' : '+15 دقيقة';
+                mBtn.textContent = (window.FunWorldI18n && FunWorldI18n.translateText)
+                    ? FunWorldI18n.translateText(label) : label;
+                mBtn.onclick = () => {
+                    this.currentMinute = (this.currentMinute + minuteStep) % 60;
+                    FunWorld.sounds.tap();
+                    this.updateClockHands();
+                };
+            }
 
             if (cBtn) cBtn.onclick = () => {
                 if (this.currentHour === this.targetHour && this.currentMinute === this.targetMinute) {
