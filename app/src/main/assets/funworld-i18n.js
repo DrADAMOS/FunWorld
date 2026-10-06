@@ -43,38 +43,32 @@ Object.assign(M,{
  'بو':'Bo','سالي':'Sally','نيمو':'Nemo','نينجا':'Ninja','إلسا':'Elsa','ديسي':'Daisy','مشمش':'Mishmish','لولو':'Lulu','فوفو':'Fufu','تمّور':'Tammour','رجوع':'Back','البازل':'Puzzle','المطابقة':'Matching','تعادل! لعبة جيدة!':'Draw! Good game!','أحسنت!':'Well done!','رائع!':'Great!','ممتاز!':'Excellent!','يا لك من ذكي!':'You are so smart!','أين ال':'Where is the ','من الأكبر إلى الأصغر':'From largest to smallest','من الأصغر إلى الأكبر':'From smallest to largest','السودوكو':'Sudoku','ألغاز الأرقام والتفكير':'Number and logic puzzles','امْلأْ الشبكةَ بحيث لا تتكرر الأرقامُ في الصفوف والأعمدة والمربعات':'Fill the grid so numbers do not repeat in rows, columns, or boxes','4×4 سهل (4 أرقام)':'4×4 Easy (4 numbers)','4×4 متوسط':'4×4 Medium','4×4 صعب':'4×4 Hard','6×6 سهل (6 أرقام)':'6×6 Easy (6 numbers)','6×6 صعب':'6×6 Hard','9×9 أبطال (سهل)':'9×9 Champion (Easy)','9×9 أبطال (متوسط)':'9×9 Champion (Medium)','9×9 أبطال (تحدٍّ)':'9×9 Champion (Challenge)','🔄 جديد':'🔄 New','💡 تلميح (':'💡 Hint (','برافو! حَلَلْتَ السودوكو بنجاح!':'Bravo! You solved Sudoku successfully!','الشطرنج':'Chess','لعبة الملوك والتفكير الإستراتيجي':'A game of kings and strategic thinking','حرّك قطعك واحمِ ملكك واسقط ملك الخصم!':'Move your pieces, protect your king, and checkmate the opponent!','تعلم القطع (البيادق والفرسان)':'Learn the pieces (pawns and knights)','تعلم القطع (القلعة والوزير)':'Learn the pieces (rook and queen)','شطرنج مصغر 5×5 (سهل)':'Mini Chess 5×5 (Easy)','شطرنج مصغر 5×5 (تحدٍّ)':'Mini Chess 5×5 (Challenge)','كش مات في خطوة (مبتدئ)':'Mate in one (Beginner)','كش مات في خطوة (متقدم)':'Mate in one (Advanced)','شطرنج كامل 8×8 (مستوى 1)':'Full Chess 8×8 (Level 1)','شطرنج كامل 8×8 (مستوى 2)':'Full Chess 8×8 (Level 2)','🔄 إعادة':'🔄 Reset','تعادل (المواجهة الميتة)':'Draw (dead position)','برافو! انتصرت في الشطرنج!':'Bravo! You won the chess game!','+1 ساعة':'+1 hour','+1 دقيقة':'+1 minute','+5 دقائق':'+5 minutes','+15 دقيقة':'+15 minutes','تأكيد الوقت ⏱️':'Confirm time ⏱️','موعد انطلاق القطار':'Train departure time','موعد انطلاق القطار 🚂':'Train departure time 🚂', 'الشطرنج • المستوى':'Chess • Level','السودوكو • المستوى':'Sudoku • Level','تعادل':'Draw','تعادل!':'Draw!','تعادل! لعبة جيدة.':'Draw! Good game.','استمرت اللعبة دون أسر أو ترقية لوقت طويل — تعادل.':'The game continued too long without a capture or promotion — draw.','وجدت':'Found','نعم! أنا':'Yes! I am','! برافو!':'! Bravo!','أين اللون':'Where is the color','كش مات! فاز':'Checkmate! Winner:','كش ملك! دور':'Check! Turn:','دور':'Turn','دور الأبيض':'White turn','دور الأسود':'Black turn','— امْلأ المربعات بالأرقام!':'— Fill the squares with numbers!','• كش مات في خطوة — لغز':'• Mate in one — puzzle','كش مات في خطوة — لغز':'Mate in one — puzzle','برافو! حَلَلْتَ اللغز':'Bravo! You solved puzzle','مرحباً بك مجدداً! واصل حل السودوكو!':'Welcome back! Keep solving Sudoku!','ملاحظات: مفعل':'Notes: On','ملاحظات':'Notes','تراجع':'Undo','جديد':'New','بو يفكر... 💭':'Bo is thinking... 💭','اختر ترقية البيدق':'Choose pawn promotion','كش مات!':'Checkmate!','كش ملك!':'Check!','انتصرت في الشطرنج!':'You won the chess game!','انتصرت في الشطرنج ببراعة!':'You won the chess game brilliantly!','حاول مرة أخرى يا بطل!':'Try again, champion!','حلَلْتَ ألغاز السودوكو بالكامل!':'You solved all the Sudoku puzzles!','حللت لغز الكلمة!':'You solved the word puzzle!','وجدت كل الأزواج!':'You found all the pairs!','ركّبت الصورة كاملة!':'You completed the picture!','واو! الصورة اكتملت!':'Wow! The picture is complete!','عرفت كل الشخصيات!':'You identified all the characters!','أهلاً! اختر لعبة وهيا نلعب':'Hello! Choose a game and let’s play!','هيا نلعب مرة أخرى!':'Let’s play again!','أنت رائع جداً!':'You are amazing!','أنا أحب الخيزران!':'I love bamboo!','ستفوز دائماً بمساعدتي!':'You will always win with my help!','أنا فخور بك يا بطل!':'I am proud of you, champion!','تغلب عليك الخصم هذه المرة. حاول مرة أخرى!':'The opponent beat you this time. Try again!','انتهت الجولة':'Round over','تغلب حارس النجوم الفضائي عليك هذه المرة. حاول مرة أخرى!':'The space star guardian beat you this time. Try again!','تعادل ممتاز! جرّب مرة أخرى.':'Excellent draw! Try again.','اتبع الممرات الخالية للوصول إلى النجمة ⭐':'Follow the open paths to reach the star ⭐','القارة القطبية الجنوبية':'Antarctica','مدرسة':'School','حاسوب':'Computer','مكتبة':'Library','مستشفى':'Hospital','مغامرة':'Adventure','رياضيات':'Math','برمجة':'Programming','معلومات':'Information','مستقبل':'Future','ابتكار':'Innovation','تكنولوجيا':'Technology','مسؤولية':'Responsibility','احتمالات':'Probability','معادلات':'Equations','خوارزمية':'Algorithm','لوحة الألوان':'Color palette','عربة التسوق':'Shopping cart','بيتزا':'Pizza','المسطرة':'Ruler','البداية':'Start','الهدف':'Target','البوصلة':'Compass','ما حالتها؟':'What state is it in?','أي معلومة مرتبطة بـ':'Which fact is linked to','ما الحرف الأول من':'What is the first letter of','أين يعيش':'Where does','ما الصوت الشائع المرتبط بـ':'What common sound is associated with','ما الوحدة المناسبة لـ':'What is the correct unit for','فتح الصمام':'Open valve','يوجد':'There are','معك':'You have','قطعة وتضيف':'pieces and add','قطع. كم يصبح مجموعك؟':'pieces. What is the total?','الحمولة تحتاج إلى':'The load needs','دعامات. كم قطعة تختار؟':'supports. How many pieces do you choose?','وحدات وقود في الخزان، وتحتاج المركبة إلى':'fuel units in the tank, and the vehicle needs','وحدات إضافية للهبوط. كم وحدة تحتاج في المجموع؟':'additional units to land. How many units are needed in total?','التقط هذا الحرف':'Catch this letter','ابحث عن اللون':'Find the color','في أي قارة تقع':'Which continent is','أي دولة عاصمتها':'Which country has','ما عاصمة':'What is the capital of','إلى النجمة':'to the star','القطعة نفسها':'the same piece','المصدر':'Source','المستهلك':'Consumer','المطلوب':'requested'
 });
 const WORD_KEYS=Object.keys(M).sort((a,b)=>b.length-a.length);
-function replaceSafeArabicTokens(s){
- let out=String(s||'');
- for(const k of WORD_KEYS){
+const R={};
+for(const k of WORD_KEYS){if(M[k]&&!Object.prototype.hasOwnProperty.call(R,M[k]))R[M[k]]=k}
+const REVERSE_KEYS=Object.keys(R).sort((a,b)=>b.length-a.length);
+
+function escapeRegex(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function replaceWholeToken(s,map,keys){
+ let out=String(s??'');
+ for(const k of keys){
   if(!k)continue;
-  let from=0,idx;
-  while((idx=out.indexOf(k,from))!==-1){
-   const prev=idx>0?out[idx-1]:'';
-   const next=idx+k.length<out.length?out[idx+k.length]:'';
-   const arabic=ch=>!!ch&&/[\\u0600-\\u06FF]/.test(ch);
-   if(!arabic(prev)&&!arabic(next)){
-    out=out.slice(0,idx)+M[k]+out.slice(idx+k.length);
-    from=idx+String(M[k]).length;
-   }else from=idx+k.length;
-  }
+  const re=new RegExp('(^|[^\\u0600-\\u06FF\\p{L}\\p{N}])('+escapeRegex(k)+')(?=$|[^\\u0600-\\u06FF\\p{L}\\p{N}])','gu');
+  out=out.replace(re,(m,prefix)=>prefix+map[k]);
  }
  return out;
 }
-const R={};for(const k of WORD_KEYS){if(M[k]&&!Object.prototype.hasOwnProperty.call(R,M[k]))R[M[k]]=k}
-const REVERSE_KEYS=Object.keys(R).sort((a,b)=>b.length-a.length);
+function replaceSafeArabicTokens(s){return replaceWholeToken(s,M,WORD_KEYS)}
+function replaceSafeEnglishTokens(s){return replaceWholeToken(s,R,REVERSE_KEYS)}
+
 let l='ar';
 try{const v=localStorage.getItem(K);l=S.includes(v)?v:((navigator.language||'').toLowerCase().startsWith('en')?'en':'ar')}catch(e){}
 function t(k){return D[l][k]||D.ar[k]||k}
 function translateString(s){
- if(!s)return s;
- if(l==='ar'){
-   if(Object.prototype.hasOwnProperty.call(R,s))return R[s];
-   let out=s;
-   for(const k of REVERSE_KEYS)if(out.includes(k))out=out.split(k).join(R[k]);
-   return out;
- }
- if(Object.prototype.hasOwnProperty.call(M,s))return M[s];
- let out=s
+ if(s==null||s==='')return s;
+ const input=String(s);
+ if(l==='ar'){if(Object.prototype.hasOwnProperty.call(R,input))return R[input];return replaceSafeEnglishTokens(input)}
+ if(Object.prototype.hasOwnProperty.call(M,input))return M[input];
+ let out=input
    .replace(/ما عاصمة (.+)؟/g,'What is the capital of $1?')
    .replace(/(.+) تقع في أي قارة؟/g,'Which continent is $1 in?')
    .replace(/أي دولة عاصمتها (.+)؟/g,'Which country has $1 as its capital?')
@@ -83,27 +77,18 @@ function translateString(s){
    .replace(/أين يعيش (.+) غالباً؟/g,'Where does $1 usually live?')
    .replace(/ما الصوت الشائع المرتبط بـ (.+)؟/g,'What common sound is associated with $1?')
    .replace(/ما الوحدة المناسبة لـ «(.+)»؟/g,'What is the correct unit for “$1”?')
-   .replace(/ما عاصمة (.+)؟/g,'What is the capital of $1?')
-   .replace(/أي دولة عاصمتها (.+)؟/g,'Which country has $1 as its capital?')
-   .replace(/في أي قارة تقع (.+)؟/g,'Which continent is $1 in?')
-   .replace(/أي معلومة مرتبطة بـ (.+)؟/g,'Which fact is linked to $1?')
-   .replace(/ما الحرف الأول من «(.+)»؟/g,'What is the first letter of “$1”?')
-   .replace(/أين يعيش (.+) غالباً؟/g,'Where does $1 usually live?')
-   .replace(/ما الصوت الشائع المرتبط بـ (.+)؟/g,'What common sound is associated with $1?')
    .replace(/فتح الصمام (\d+)/g,'Open valve $1')
    .replace(/اختر الحرف المطلوب/g,'Choose the requested letter')
    .replace(/اختر عدد القطع الصحيح/g,'Choose the correct number of pieces')
    .replace(/أكمل المجموع (\d+)/g,'Complete the total $1')
    .replace(/ما الوقت الذي تشير إليه الساعة؟/g,'What time does the clock show?');
- out=replaceSafeArabicTokens(out);
- return out
+ return replaceSafeArabicTokens(out);
 }
 function apply(){
- document.documentElement.lang=l;
- document.documentElement.dir=l==='ar'?'rtl':'ltr';
+ document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
  document.querySelectorAll('[data-i18n-aria]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.i18nAria)));
- const count=document.querySelector('[data-fw-activity-count]');if(count){const n=(count.textContent.match(/\\d+/)||['68'])[0];count.textContent=l==='en'?`${n} activities`:`${n} نشاطًا`}
+ const count=document.querySelector('[data-fw-activity-count]');if(count){const n=(count.textContent.match(/\d+/)||['68'])[0];count.textContent=l==='en'?n+' activities':n+' نشاطًا'}
  const b=document.getElementById('langBtn');if(b)b.textContent=l==='ar'?'EN':'ع';
  if(l==='en')translatePage();
 }
@@ -111,12 +96,10 @@ function translatePage(){
  const root=document.body;if(!root)return;
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- for(const n of nodes){const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(p.tagName))continue;const v=n.nodeValue;const x=translateString(v);if(x!==v)n.nodeValue=x}
- root.querySelectorAll('[aria-label],[title],[placeholder]').forEach(e=>{
-   for(const a of ['aria-label','title','placeholder'])if(e.hasAttribute(a)){const v=e.getAttribute(a),x=translateString(v);if(x!==v)e.setAttribute(a,x)}
- });
+ for(const n of nodes){const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(p.tagName))continue;const v=n.nodeValue,x=translateString(v);if(x!==v)n.nodeValue=x}
+ root.querySelectorAll('[aria-label],[title],[placeholder]').forEach(e=>{for(const a of ['aria-label','title','placeholder'])if(e.hasAttribute(a)){const v=e.getAttribute(a),x=translateString(v);if(x!==v)e.setAttribute(a,x)}});
 }
-function activityMeta(id){
+function activityMeta(id){(id){
  const m={fw_math_factory:['Number Factory','Solve the problem'],fw_letter_catcher:['Letter Catcher','Catch the requested letter'],fw_shape_builder:['Shape Builder','Match the requested shape'],fw_spot_difference:['Eagle Eye','Find the difference'],fw_color_detective:['Color Detective','Match the color'],fw_world_explorer_2:['World Explorer 2','Match country facts'],fw_water_cycle:['Water Drop Journey','Order the water cycle'],fw_royal_checkers:['Royal Checkers','Move and capture pieces'],fw_math_bakery:['Math Bakery','Solve the bakery challenge'],fw_number_train:['Number Train','Complete the sequence'],fw_equation_builder:['Equation Builder','Build the equation'],fw_logic_locks:['Logic Locks','Solve the logic puzzle'],fw_word_detective:['Word Detective','Find the word'],fw_sentence_builder:['Sentence Builder','Build a sentence'],fw_sound_letter:['Sound & Letter Hunt','Match sound and letter'],fw_energy_lab:['Energy Lab','Discover energy sources'],fw_eco_builder:['Eco Builder','Choose the eco-friendly solution'],fw_science_sorter:['Science Sorter','Sort the items'],fw_map_explorer:['Map Explorer','Explore the map'],fw_culture_quest:['Culture Quest','Discover cultural facts'],fw_pipe_flow:['Pipe Flow','Connect the route'],fw_shadow_match:['Shadow Match','Match the shadow'],fw_tangram_studio:['Tangram Studio','Build the shape'],fw_pixel_artist:['Pixel Artist','Create the picture'],fw_rhythm_memory:['Rhythm Memory','Remember the rhythm'],fw_traffic_controller:['Traffic Controller','Follow the signal order'],fw_bridge_builder:['Bridge Builder','Build a safe bridge'],fw_magnet_lab:['Magnet Lab','Explore magnetism'],fw_waterworks:['Waterworks','Choose the correct valve'],fw_space_landing:['Space Landing','Calculate the landing fuel'],fw_roman_numbers:['Roman Numbers','Convert the number'],fw_connect_four:['Connect Four Mini','Get four in a row'],fw_color_mixer:['Color Mixer','Mix the colors'],fw_animal_habitat:['Animal Habitat','Find the habitat'],fw_food_chain:['Food Chain','Order the food chain'],fw_solar_system:['Solar System','Order the planets'],fw_clock_workshop:['Clock Workshop','Read the clock'],fw_money_match:['Money Match','Calculate the total'],fw_fraction_pizza:['Fraction Pizza','Find the fraction'],fw_measure_lab:['Measure Lab','Choose the unit'],fw_direction_navigator:['Direction Navigator','Find the direction'],fw_find_intruder:['Find the Intruder','Find the odd one'],fw_animal_facts:['Animal Sounds & Facts','Match the animal sound'],fw_pattern_orchestra:['Pattern Orchestra','Complete the pattern']};
  if(l==='en'&&m[id])return{title:m[id][0],description:m[id][1]};return null
 }
