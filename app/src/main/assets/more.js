@@ -90,9 +90,9 @@ function done(g,m){
  const s=st(g);if(!s.d.includes(g.lv))s.d.push(g.lv);
  if(g.lv<ageMax(g))s.u=Math.max(s.u,g.lv+1);sv();lvls(g);
  if(FunWorld&&FunWorld.ui&&FunWorld.ui.showVictoryModal){
-  FunWorld.ui.showVictoryModal(g.id,g.lv,undefined,g.lv<LV?'فتحت المستوى التالي!':'أنهيت كل المستويات!');
+  FunWorld.ui.showVictoryModal(g.id,g.lv,undefined,g.lv<ageMax(g)?'فتحت المستوى التالي!':'أنهيت كل المستويات!');
  }else{
-  showWin('أحسنت يا بطل!',g.lv<LV?'فتحت المستوى التالي!':'أنهيت كل المستويات!',rnd(CHARS),m===0?3:m<3?2:1);
+  showWin('أحسنت يا بطل!',g.lv<ageMax(g)?'فتحت المستوى التالي!':'أنهيت كل المستويات!',rnd(CHARS),m===0?3:m<3?2:1);
  }
 }
 function quiz(g){
