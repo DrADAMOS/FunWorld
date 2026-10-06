@@ -124,29 +124,45 @@
    * receives a curated first-learning set; Teen removes the explicitly
    * child-level activities and keeps the deeper strategy/science/language set.
    */
+  // Explicit content catalog. The age selector filters the HOME GAME CARDS
+  // by these real registry IDs. Difficulty alone is NOT an age filter.
   const PRESCHOOL_IDS=new Set([
-    'puzzle','match','guess',
-    'letter-catcher','alphabet-safari','shape-builder','color-detective','spot-difference',
+    // Visual / first-learning
+    'fw_letter_catcher','alphabet-safari','fw_shape_builder','fw_color_detective',
+    'fw_spot_difference','fw_shadow_match','fw_pixel_artist','fw_tangram_studio',
     'maze-explorer','pattern-detective','memory-expedition',
-    'ten-quest','num-builder',
-    'word-crafter',
-    'world-explorer','fw_world_explorer_2',
-    'fw_letter_catcher','fw_shape_builder','fw_spot_difference','fw_color_detective',
-    'fw_shadow_match','fw_animal_habitat','fw_find_intruder','fw_animal_facts',
-    'fw_color_mixer','fw_pattern_orchestra','fw_water_cycle','fw_waterworks',
+    // Early numbers
+    'fw_math_factory','fw_number_train','ten-quest','num-builder',
+    // Early science / world
+    'fw_animal_habitat','fw_animal_facts','fw_color_mixer','fw_water_cycle',
+    'fw_waterworks','world-explorer','fw_world_explorer_2',
+    // Simple logic / matching
+    'puzzle','match','guess','fw_find_intruder','fw_pattern_orchestra',
     'count','letters','colors','odd','pattern','order','memory','bubbles'
   ]);
 
   const TEEN_HIDDEN_IDS=new Set([
-    'puzzle','match','guess',
-    'letter-catcher','alphabet-safari','shape-builder','color-detective','spot-difference',
-    'word-crafter','ten-quest','num-builder','memory-expedition',
-    'clock-master','world-explorer',
+    // Preschool / early-childhood games
+    'puzzle','match','guess','fw_letter_catcher','alphabet-safari',
+    'fw_shape_builder','fw_color_detective','fw_spot_difference',
+    'fw_shadow_match','fw_pixel_artist','fw_tangram_studio',
+    'maze-explorer','pattern-detective','memory-expedition',
+    'ten-quest','num-builder','fw_math_factory','fw_number_train',
+    'fw_animal_habitat','fw_animal_facts','fw_color_mixer',
+    'fw_water_cycle','fw_waterworks','world-explorer','fw_world_explorer_2',
+    'count','letters','colors','odd','pattern','order','memory','bubbles',
+    // Child-oriented geography drills
     'asia','africa','europe','north-america','south-america','oceania','antarctica',
-    'count','letters','colors','bubbles'
+    // Basic time / language
+    'clock-master','word-crafter'
   ]);
 
-  const ACTIVITY_RULES={
+  const SCHOOL_HIDDEN_IDS=new Set([
+    // Keep the full educational catalog for school age; only explicitly
+    // advanced adult-style modes can be added here later.
+  ]);
+
+  const ACTIVITY_RULES={  const ACTIVITY_RULES={
     sudoku:{preschool:{minLevel:1,maxLevel:3},school:{minLevel:1,maxLevel:5},teen:{minLevel:4,maxLevel:8}},
     chess:{preschool:{available:false},school:{minLevel:1,maxLevel:4},teen:{minLevel:1,maxLevel:8}},
     backgammon:{preschool:{available:false},school:{minLevel:1,maxLevel:5},teen:{minLevel:1,maxLevel:8}},
@@ -163,6 +179,7 @@
 
     if(p.id==='preschool') return PRESCHOOL_IDS.has(id)?{minLevel:1,maxLevel:p.maxLevels}:{available:false};
     if(p.id==='teen') return TEEN_HIDDEN_IDS.has(id)?{available:false}:{minLevel:1,maxLevel:p.maxLevels};
+    if(p.id==='school') return SCHOOL_HIDDEN_IDS.has(id)?{available:false}:{minLevel:1,maxLevel:p.maxLevels};
     return {minLevel:1,maxLevel:p.maxLevels};
   }
   function isActivityAvailable(activity){
