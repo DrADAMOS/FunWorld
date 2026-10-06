@@ -11,6 +11,7 @@
     #backgammon .bg-status{font-weight:900;text-align:center;min-height:28px}
     #backgammon .bg-dice{font-size:30px;min-width:110px;text-align:center}
     #backgammon .bg-board{display:grid;grid-template-columns:1fr 34px 1fr;gap:4px;background:#9a633d;border:7px solid #4a2b1b;border-radius:18px;padding:7px;box-shadow:0 8px 0 #3a2115;touch-action:manipulation}
+    #backgammon .bg-side{display:grid;grid-template-rows:1fr 1fr;gap:4px;background:#c9905d;padding:3px}
     #backgammon .bg-half{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:#c9905d;padding:3px}
     #backgammon .bg-point{position:relative;height:min(27vw,190px);min-height:130px;display:flex;align-items:center;justify-content:flex-start;flex-direction:column;cursor:pointer;overflow:hidden;border-radius:5px}
     #backgammon .bg-point:nth-child(odd){background:linear-gradient(180deg,#d8a06b 0 72%,transparent 72%)}
@@ -27,7 +28,7 @@
     #backgammon .bg-bar{background:#4d2e20;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border-radius:10px}
     #backgammon .bg-bar .bg-checker{width:25px;height:25px}
     #backgammon .bg-off{display:flex;justify-content:space-around;font-weight:900;margin-top:7px}
-    @media(max-width:520px){#backgammon .bg-board{grid-template-columns:1fr 25px 1fr;padding:4px;border-width:5px}.bg-point{min-height:108px!important}.bg-checker{border-width:2px!important}}
+    @media(max-width:520px){#backgammon .bg-board{grid-template-columns:1fr 25px 1fr;padding:4px;border-width:5px}.bg-point{min-height:54px!important;height:min(15vw,78px)!important}.bg-checker{width:min(6vw,30px)!important;height:min(6vw,30px)!important;border-width:2px!important}}
   `;
   function installStyle(){
     if(document.getElementById('fw-backgammon-style'))return;
@@ -122,7 +123,7 @@
   }
   function pointHTML(i,bottom){
     const arr=state.points[i], selected=state.selected===i;
-    let h='<div class="bg-point '+(selected?'selected':'')+'" data-point="'+i+'">';
+    let h='<div class="bg-point '+(bottom?'bg-bottom':'')+' '+(selected?'selected':'')+'" data-point="'+i+'">';
     h+='<span class="bg-count">'+(arr.length?arr.length:'')+'</span><div class="bg-checkers">';
     arr.forEach(c=>h+='<span class="bg-checker '+(c==='w'?'bg-white':'bg-black')+'"></span>');
     return h+'</div></div>';
@@ -156,11 +157,15 @@
     html+='<button class="bg-btn" data-act="new">'+bgText('🔄 لعبة جديدة','🔄 New Game')+'</button><button class="bg-btn" data-act="roll" '+(canRoll?'':'disabled')+'>'+bgText('🎲 رمي النرد','🎲 Roll Dice')+'</button>';
     html+='<span class="bg-dice">🎲 '+diceText+'</span></div>';
     html+='<div class="bg-status">'+status+'</div>';
-    html+='<div class="bg-board"><div class="bg-half">'+[12,13,14,15,16,17].map(i=>pointHTML(i,false)).join('')+'</div>';
+    html+='<div class="bg-board"><div class="bg-side">';
+    html+='<div class="bg-half">'+[12,13,14,15,16,17].map(i=>pointHTML(i,false)).join('')+'</div>';
+    html+='<div class="bg-half bg-bottom">'+[11,10,9,8,7,6].map(i=>pointHTML(i,true)).join('')+'</div></div>';
     html+='<div class="bg-bar"><span>BAR</span>';
     for(let n=0;n<state.bar.w;n++)html+='<span class="bg-checker bg-white"></span>';
     for(let n=0;n<state.bar.b;n++)html+='<span class="bg-checker bg-black"></span>';
-    html+='</div><div class="bg-half">'+[11,10,9,8,7,6].map(i=>pointHTML(i,true)).join('')+'</div></div>';
+    html+='</div><div class="bg-side">';
+    html+='<div class="bg-half">'+[23,22,21,20,19,18].map(i=>pointHTML(i,false)).join('')+'</div>';
+    html+='<div class="bg-half bg-bottom">'+[0,1,2,3,4,5].map(i=>pointHTML(i,true)).join('')+'</div></div></div>';
     html+='<div class="bg-off"><span>'+bgText('⚪ خارج: ','⚪ Off: ')+state.off.w+'/15</span><span>'+bgText('⚫ خارج: ','⚫ Off: ')+state.off.b+'/15</span></div></div>';
     el.querySelector('.qopts').innerHTML=html;
     el.querySelectorAll('[data-point]').forEach(node=>node.onclick=()=>tapPoint(Number(node.dataset.point)));
