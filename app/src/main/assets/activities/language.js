@@ -38,6 +38,7 @@
             this.stop();
             this.sessionToken += 1;
             this.currentLevel = level;
+            this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             this.score = 0;
             this.requiredScore = 3 + level;
             this.nextQuestion(container);
@@ -183,6 +184,7 @@
             this.stop();
             this.sessionToken += 1;
             this.currentLevel = level;
+            this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             this.userLetters = [];
             this.currentWord = this.vocabulary[(level - 1) % this.vocabulary.length];
             this.renderLayout(container);
