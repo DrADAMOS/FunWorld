@@ -1220,6 +1220,8 @@
         // Human is always White; the built-in chess engine controls Black
         // on playable chess levels. Mate-in-1 levels remain puzzle-only.
         isVsAi() {
+            // Level 3/4/7/8 are human-vs-AI; levels 1/2 remain
+            // true two-player (human-vs-human) chess.
             return this.lv === 3 || this.lv === 4 || this.lv === 7 || this.lv === 8;
         },
 
