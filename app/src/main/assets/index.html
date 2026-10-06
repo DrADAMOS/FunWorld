@@ -236,6 +236,22 @@
     <section id="home" class="screen active">
         <h1 class="logo" data-i18n="homeTitle">عالمُ المرح!</h1>
         <p class="tagline" data-i18n="tagline">ألعاب تعليمية ممتعة… العب وتعلّم!</p>
+        <div class="cat-tabs" id="catTabs">
+            <button class="cat-tab active" data-cat="all" data-i18n="all">الكل</button>
+            <button class="cat-tab" data-cat="puzzles" data-i18n="puzzles">🧩 ألغاز</button>
+            <button class="cat-tab" data-cat="brain" data-i18n="brain">🧠 ذكاء</button>
+            <button class="cat-tab" data-cat="logic" data-i18n="logic">🧩 منطق</button>
+            <button class="cat-tab" data-cat="board" data-i18n="board">♟ لوحية</button>
+            <button class="cat-tab" data-cat="math" data-i18n="math">🧮 حساب</button>
+            <button class="cat-tab" data-cat="language" data-i18n="language">🔤 لغات</button>
+            <button class="cat-tab" data-cat="geography" data-i18n="geography">🌍 جغرافيا</button>
+            <button class="cat-tab" data-cat="time" data-i18n="time">⏰ وقت</button>
+            <button class="cat-tab" data-cat="action" data-i18n="action">⚡ حركة</button>
+            <button class="cat-tab" data-cat="science" data-i18n="science">🔬 علوم</button>
+            <button class="cat-tab" data-cat="strategy" data-i18n="strategy">♟️ استراتيجية</button>
+            <button class="cat-tab" data-cat="creative" data-i18n="creative">🎨 إبداع</button>
+            <button class="cat-tab" data-cat="memory" data-i18n="memory">🧠 ذاكرة</button>
+        </div>
         <div id="activityCatalogCount" class="activity-catalog-count" aria-live="polite" data-fw-activity-count>68 نشاطًا</div>
         <div class="menu">
             <button class="mcard mc1" data-go="puzzle" data-cat="puzzles">
@@ -645,6 +661,52 @@
     }
     document.querySelectorAll('.mcard').forEach(b=>b.addEventListener('click',()=>{sPop();go(b.dataset.go);}));
     backBtn.addEventListener('click',()=>{sPop();go('home');});
+
+    /* ============ فلاتر الألعاب ============ */
+    // Engine activities are registered asynchronously after index.html loads.
+    // Use event delegation + a small observer so newly-created game cards are
+    // filtered too. The selected category is kept as UI state.
+    let activeGameCategory = 'all';
+    const catTabs = $('catTabs');
+    const gameMenu = document.querySelector('.menu');
+
+    function applyGameCategoryFilter(category) {
+        activeGameCategory = category || 'all';
+        if (catTabs) {
+            catTabs.querySelectorAll('.cat-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.cat === activeGameCategory);
+                tab.setAttribute('aria-selected', tab.dataset.cat === activeGameCategory ? 'true' : 'false');
+            });
+        }
+        if (!gameMenu) return;
+        gameMenu.querySelectorAll('.mcard').forEach(card => {
+            const cardCategory = card.dataset.cat || 'brain';
+            const visible = activeGameCategory === 'all' || cardCategory === activeGameCategory;
+            card.hidden = !visible;
+            card.setAttribute('aria-hidden', visible ? 'false' : 'true');
+        });
+    }
+
+    if (catTabs) {
+        catTabs.addEventListener('click', e => {
+            const tab = e.target.closest('.cat-tab');
+            if (!tab || !catTabs.contains(tab)) return;
+            sPop();
+            applyGameCategoryFilter(tab.dataset.cat);
+        });
+        catTabs.querySelectorAll('.cat-tab').forEach(tab => {
+            tab.setAttribute('aria-selected', tab.classList.contains('active') ? 'true' : 'false');
+        });
+    }
+
+    if (gameMenu) {
+        const gameMenuObserver = new MutationObserver(() => applyGameCategoryFilter(activeGameCategory));
+        gameMenuObserver.observe(gameMenu, { childList: true });
+    }
+
+    // Start with ALL games visible. Categories only filter after the user
+    // explicitly selects a category.
+    applyGameCategoryFilter('all');
 
     /* ============ زر الصوت ============ */
     const IC_ON='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#33305A"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#33305A" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
