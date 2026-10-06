@@ -57,7 +57,7 @@
   function load(){
     try{
       const raw=localStorage.getItem(KEY);
-      if(raw){const p=profileForAge(JSON.parse(raw).age);return {age:p.min,profile:p};}
+      if(raw){const age=ageFor(JSON.parse(raw).age),p=profileForAge(age);return {age,profile:p};}
     }catch(e){}
     return null;
   }
