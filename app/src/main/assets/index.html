@@ -628,7 +628,7 @@
         const b=document.createElement('button');b.className='level-btn';
         if(level===window[game+'Level'])b.classList.add('active');
         if(completed[game].has(level))b.classList.add('done');
-        if(level>unlocked[game]){b.classList.add('locked');b.textContent='🔒 '+level;b.disabled=true;}
+        if(level>Math.max(unlocked[game],bounds.min)){b.classList.add('locked');b.textContent='🔒 '+level;b.disabled=true;}
         else{b.textContent=(completed[game].has(level)?'✓ ':'')+fwLegacyTr('المستوى')+' '+level;b.onclick=()=>selectLevel(game,level);}
         target.appendChild(b);
       });
