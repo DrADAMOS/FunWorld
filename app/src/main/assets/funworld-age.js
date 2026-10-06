@@ -112,9 +112,39 @@
       visualItems:Math.max(2,Math.round(p.visual.maxItems*(.35+.65*t)))
     };
   }
-  function maxLevels(activity,declared){
+  // Age-specific content windows. A game can share its engine across ages,
+  // but the visible levels/content must match the selected age.
+  // minLevel is important for older players: they should not be shown
+  // child-level variants such as Sudoku 4x4 when a harder content tier exists.
+  const ACTIVITY_RULES={
+    sudoku:{preschool:{minLevel:1,maxLevel:3},school:{minLevel:1,maxLevel:5},teen:{minLevel:4,maxLevel:8}},
+    chess:{preschool:{available:false},school:{minLevel:1,maxLevel:4},teen:{minLevel:1,maxLevel:8}},
+    puzzle:{preschool:{minLevel:1,maxLevel:3},school:{minLevel:1,maxLevel:5},teen:{minLevel:3,maxLevel:5}},
+    match:{preschool:{minLevel:1,maxLevel:3},school:{minLevel:1,maxLevel:5},teen:{minLevel:3,maxLevel:5}},
+    guess:{preschool:{minLevel:1,maxLevel:3},school:{minLevel:1,maxLevel:5},teen:{minLevel:3,maxLevel:5}}
+  };
+  function activityRule(activity){
+    const id=typeof activity==='string'?activity:(activity&&activity.id);
     const p=getProfile();
-    return Math.min(Number(declared)||p.maxLevels,p.maxLevels);
+    return (ACTIVITY_RULES[id]&&ACTIVITY_RULES[id][p.id])||null;
+  }
+  function isActivityAvailable(activity){
+    const rule=activityRule(activity);
+    return !rule || rule.available !== false;
+  }
+  function levelBounds(activity,declared){
+    const p=getProfile();
+    const declaredMax=Math.max(1,Number(declared)||p.maxLevels);
+    const rule=activityRule(activity);
+    const min=Math.max(1,Math.min(Number(rule&&rule.minLevel)||1,declaredMax));
+    const max=Math.max(min,Math.min(declaredMax,p.maxLevels,Number(rule&&rule.maxLevel)||declaredMax));
+    return {min,max};
+  }
+  function maxLevels(activity,declared){
+    return levelBounds(activity,declared).max;
+  }
+  function minLevel(activity,declared){
+    return levelBounds(activity,declared).min;
   }
   function installUi(){
     if(document.getElementById('fw-age-selector'))return;
@@ -159,6 +189,6 @@
     installUi();
     window.addEventListener('funworld-language-change',refreshLanguage);
   }
-  window.FunWorldAge={profiles:PROFILES,getAge,getProfile,setAge,difficulty,maxLevels,profileForAge,effectiveLevel,bindActivity,boot};
+  window.FunWorldAge={profiles:PROFILES,activityRules:ACTIVITY_RULES,getAge,getProfile,setAge,difficulty,maxLevels,minLevel,levelBounds,isActivityAvailable,profileForAge,effectiveLevel,bindActivity,boot};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
