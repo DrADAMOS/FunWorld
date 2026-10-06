@@ -28,7 +28,9 @@
             this.stop();
             this.sessionToken += 1;
             this.currentLevel = level;
-            this.totalPairs = level + 2; // 3, 4, 5, 6, 7 pairs
+            const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            const profilePairs = ageCfg && ageCfg.memoryPairs ? ageCfg.memoryPairs : level + 2;
+            this.totalPairs = Math.max(2, profilePairs);
             this.matchedPairs = 0;
             this.flippedCards = [];
             this.generateCards();
