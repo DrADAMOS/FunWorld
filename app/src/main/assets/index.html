@@ -623,7 +623,8 @@
     function markLevelDone(game,level){completed[game].add(level);if(level<5)unlocked[game]=Math.max(unlocked[game],level+1);saveProgress();renderLevels(game);}
     function levelButtons(game,target){
       target.innerHTML='';
-      LEVELS.forEach(level=>{
+      const bounds=window.FunWorldAge?window.FunWorldAge.levelBounds(game,5):{min:1,max:5};
+      LEVELS.filter(level=>level>=bounds.min&&level<=bounds.max).forEach(level=>{
         const b=document.createElement('button');b.className='level-btn';
         if(level===window[game+'Level'])b.classList.add('active');
         if(completed[game].has(level))b.classList.add('done');
@@ -636,12 +637,15 @@
       const map={puzzle:$('pzLevels'),match:$('mtLevels'),guess:$('gsLevels')};
       const info={puzzle:$('pzInfo'),match:$('mtInfo'),guess:$('gsInfo')};
       levelButtons(game,map[game]);
-      const l=window[game+'Level']||1;
+      const bounds=window.FunWorldAge?window.FunWorldAge.levelBounds(game,5):{min:1,max:5};
+      const l=Math.max(bounds.min,Math.min(window[game+'Level']||bounds.min,bounds.max));
+      window[game+'Level']=l;
       const desc=game==='puzzle'?['3×3','3×3 سريع','4×4','4×4 أصعب','5×5 تحدٍ كبير'][l-1]:game==='match'?[4,5,6,8,10][l-1]+' أزواج':[6,6,9,9,12][l-1]+' أسئلة';
       info[game].textContent=fwLegacyTr('المستوى')+' '+l+' • '+fwLegacyTr(desc);
     }
     function selectLevel(game,level){
-      if(level>unlocked[game])return;
+      const bounds=window.FunWorldAge?window.FunWorldAge.levelBounds(game,5):{min:1,max:5};
+      if(level<bounds.min||level>bounds.max||level>unlocked[game])return;
       window[game+'Level']=level;renderLevels(game);startLegacyAttempt(game,level);
       if(game==='puzzle'){pzNew();say(fwLegacyTr('المستوى')+' '+level+' — '+fwLegacyTr('هيا نرتب الصورة!'));}
       if(game==='match'){mtNew();say(fwLegacyTr('المستوى')+' '+level+' — '+fwLegacyTr('ابحث عن الأزواج!'));}
@@ -654,9 +658,9 @@
      backBtn.classList.toggle('hidden',id==='home');
      hudTitle.classList.toggle('hidden',id==='home');
      hudTitle.textContent=fwLegacyTr(({puzzle:'البازل',match:'المطابقة',guess:'مَن أنا؟'}[id]||''));
-     if(id==='puzzle'){window.puzzleLevel=unlocked.puzzle;renderLevels('puzzle');startLegacyAttempt('puzzle',window.puzzleLevel);pzNew();say(fwLegacyTr('اختر المستوى ثم رتّب الصورة!'));}
-     if(id==='match'){window.matchLevel=unlocked.match;renderLevels('match');startLegacyAttempt('match',window.matchLevel);mtNew();say(fwLegacyTr('اختر المستوى ثم ابحث عن الأزواج!'));}
-     if(id==='guess'){window.guessLevel=unlocked.guess;renderLevels('guess');startLegacyAttempt('guess',window.guessLevel);gsNew();say(fwLegacyTr('اختر المستوى ثم اعرف الشخصية!'));}
+     if(id==='puzzle'){const b=window.FunWorldAge?window.FunWorldAge.levelBounds('puzzle',5):{min:1,max:5};window.puzzleLevel=Math.max(b.min,Math.min(unlocked.puzzle,b.max));renderLevels('puzzle');startLegacyAttempt('puzzle',window.puzzleLevel);pzNew();say(fwLegacyTr('اختر المستوى ثم رتّب الصورة!'));}
+     if(id==='match'){const b=window.FunWorldAge?window.FunWorldAge.levelBounds('match',5):{min:1,max:5};window.matchLevel=Math.max(b.min,Math.min(unlocked.match,b.max));renderLevels('match');startLegacyAttempt('match',window.matchLevel);mtNew();say(fwLegacyTr('اختر المستوى ثم ابحث عن الأزواج!'));}
+     if(id==='guess'){const b=window.FunWorldAge?window.FunWorldAge.levelBounds('guess',5):{min:1,max:5};window.guessLevel=Math.max(b.min,Math.min(unlocked.guess,b.max));renderLevels('guess');startLegacyAttempt('guess',window.guessLevel);gsNew();say(fwLegacyTr('اختر المستوى ثم اعرف الشخصية!'));}
      if(id==='home')say('أهلاً! اختر لعبة وهيا نلعب');
     }
     document.querySelectorAll('.mcard').forEach(b=>b.addEventListener('click',()=>{sPop();go(b.dataset.go);}));
@@ -727,6 +731,13 @@
     // Start with ALL games visible. Categories only filter after the user
     // explicitly selects a category.
     applyGameCategoryFilter('all');
+
+    window.addEventListener('funworld:agechange',()=>{
+      if(cur==='puzzle'){const b=window.FunWorldAge.levelBounds('puzzle',5);window.puzzleLevel=Math.max(b.min,Math.min(unlocked.puzzle,b.max));renderLevels('puzzle');pzNew();}
+      if(cur==='match'){const b=window.FunWorldAge.levelBounds('match',5);window.matchLevel=Math.max(b.min,Math.min(unlocked.match,b.max));renderLevels('match');mtNew();}
+      if(cur==='guess'){const b=window.FunWorldAge.levelBounds('guess',5);window.guessLevel=Math.max(b.min,Math.min(unlocked.guess,b.max));renderLevels('guess');gsNew();}
+      applyGameCategoryFilter(activeGameCategory);
+    });
 
     /* ============ زر الصوت ============ */
     const IC_ON='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#33305A"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#33305A" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
