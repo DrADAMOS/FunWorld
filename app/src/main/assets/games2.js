@@ -449,6 +449,16 @@
             const ctrlBar = document.createElement('div');
             ctrlBar.className = 'g2-controls';
 
+            const modeBtn = document.createElement('button');
+            modeBtn.className = 'g2-btn';
+            modeBtn.innerHTML = this.gameMode === 'ai' ? '🤖 ضد بو' : '👥 لاعبان';
+            modeBtn.onclick = () => {
+                if (this.isAiBusy) return;
+                this.gameMode = this.gameMode === 'ai' ? 'human' : 'ai';
+                this.initNewGame();
+            };
+            ctrlBar.appendChild(modeBtn);
+
             const pencilBtn = document.createElement('button');
             pencilBtn.className = 'g2-btn' + (this.pencilMode ? ' active' : '');
             pencilBtn.innerHTML = '✏️ ' + (this.pencilMode ? 'ملاحظات: مفعل' : 'ملاحظات');
@@ -823,7 +833,7 @@
                     const tc = c + dc;
                     if (isOnBoard(tr, tc)) {
                         const target = board[tr][tc];
-                        if (!target || (target[0] === enemy && target[1] !== 'K')) {
+                        if (attacksOnly ? (!target || target[0] === enemy) : (!target || (target[0] === enemy && target[1] !== 'K'))) {
                             moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
                         }
                     }
@@ -841,7 +851,7 @@
                         if (!target) {
                             moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
                         } else {
-                            if (target[0] === enemy && target[1] !== 'K') {
+                            if (target[0] === enemy && (attacksOnly || target[1] !== 'K')) {
                                 moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
                             }
                             break;
@@ -857,7 +867,7 @@
                     const tc = c + dc;
                     if (isOnBoard(tr, tc)) {
                         const target = board[tr][tc];
-                        if (!target || (target[0] === enemy && target[1] !== 'K')) {
+                        if (attacksOnly ? (!target || target[0] === enemy) : (!target || (target[0] === enemy && target[1] !== 'K'))) {
                             moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
                         }
                     }
@@ -995,67 +1005,78 @@
         setTimeout(() => {
             if (sessionId !== gameSessionId) return;
 
-            const color = state.turn;
-            const legalMoves = engine.getLegalMoves(board, color, state);
+            const aiColor = state.turn;
+            const legalMoves = engine.getLegalMoves(board, aiColor, state);
             if (legalMoves.length === 0) {
                 callback(null);
                 return;
             }
 
-            function minimax(b, st, d, alpha, beta, isMax) {
-                if (d === 0) return evaluateChessBoard(b, engine);
-                const turnColor = st.turn;
-                const moves = engine.getLegalMoves(b, turnColor, st);
-                if (moves.length === 0) {
-                    if (engine.isInCheck(b, turnColor)) return isMax ? -15000 : 15000;
-                    return 0; // Stalemate
-                }
-
-                if (isMax) {
-                    let maxEval = -99999;
-                    for (const m of moves) {
-                        const { nextB, nextState } = engine.applyMove(b, m, 'Q', st);
-                        const evalVal = minimax(nextB, nextState, d - 1, alpha, beta, false);
-                        maxEval = Math.max(maxEval, evalVal);
-                        alpha = Math.max(alpha, evalVal);
-                        if (beta <= alpha) break;
+            const pieceVal = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+            function evaluate(b) {
+                let score = 0;
+                for (let r = 0; r < engine.R_COUNT; r++) {
+                    for (let c = 0; c < engine.C_COUNT; c++) {
+                        const p = b[r][c];
+                        if (p) score += (p[0] === aiColor ? 1 : -1) * (pieceVal[p[1]] || 0);
                     }
-                    return maxEval;
-                } else {
-                    let minEval = 99999;
-                    for (const m of moves) {
-                        const { nextB, nextState } = engine.applyMove(b, m, 'Q', st);
-                        const evalVal = minimax(nextB, nextState, d - 1, alpha, beta, true);
-                        minEval = Math.min(minEval, evalVal);
-                        beta = Math.min(beta, evalVal);
-                        if (beta <= alpha) break;
-                    }
-                    return minEval;
                 }
+                return score;
             }
 
-            let bestM = null;
-            let bestValue = color === 'w' ? -99999 : 99999;
+            function terminalScore(turnColor, d) {
+                const inCheck = engine.isInCheck(board, turnColor);
+                if (!inCheck) return 0;
+                // If the side to move is checkmated, the AI wins when the
+                // checkmated side is the opponent; prefer faster mates.
+                return turnColor === aiColor ? (-100000 - d) : (100000 + d);
+            }
+
+            function minimax(b, st, d, alpha, beta) {
+                const moves = engine.getLegalMoves(b, st.turn, st);
+                if (moves.length === 0) {
+                    if (engine.isInCheck(b, st.turn)) {
+                        return st.turn === aiColor ? -100000 - d : 100000 + d;
+                    }
+                    return 0; // stalemate
+                }
+                if (d === 0) return evaluate(b);
+
+                const maximizing = st.turn === aiColor;
+                if (maximizing) {
+                    let best = -Infinity;
+                    for (const m of moves) {
+                        const { nextB, nextState } = engine.applyMove(b, m, 'Q', st);
+                        best = Math.max(best, minimax(nextB, nextState, d - 1, alpha, beta));
+                        alpha = Math.max(alpha, best);
+                        if (beta <= alpha) break;
+                    }
+                    return best;
+                }
+
+                let best = Infinity;
+                for (const m of moves) {
+                    const { nextB, nextState } = engine.applyMove(b, m, 'Q', st);
+                    best = Math.min(best, minimax(nextB, nextState, d - 1, alpha, beta));
+                    beta = Math.min(beta, best);
+                    if (beta <= alpha) break;
+                }
+                return best;
+            }
+
+            let bestM = legalMoves[0];
+            let bestValue = -Infinity;
 
             for (const m of legalMoves) {
                 const { nextB, nextState } = engine.applyMove(board, m, 'Q', state);
-                const val = minimax(nextB, nextState, depth - 1, -99999, 99999, color !== 'w');
-                if (color === 'w') {
-                    if (val > bestValue) {
-                        bestValue = val;
-                        bestM = m;
-                    }
-                } else {
-                    if (val < bestValue) {
-                        bestValue = val;
-                        bestM = m;
-                    }
+                const val = minimax(nextB, nextState, Math.max(0, depth - 1), -Infinity, Infinity);
+                if (val > bestValue) {
+                    bestValue = val;
+                    bestM = m;
                 }
             }
 
-            if (sessionId === gameSessionId) {
-                callback(bestM || legalMoves[0]);
-            }
+            if (sessionId === gameSessionId) callback(bestM);
         }, 30);
     }
 
@@ -1351,7 +1372,7 @@
         onSquareClick(r, c) {
             if (this.isAiBusy) return;
 
-            if ((this.lv === 3 || this.lv === 4 || this.lv === 7 || this.lv === 8) && this.turn !== 'w') return;
+            if (this.gameMode === 'ai' && this.turn === this.aiColor) return;
 
             const piece = this.board[r][c];
 
@@ -1451,7 +1472,7 @@
                 }
             }
 
-            if ((this.lv === 3 || this.lv === 4 || this.lv === 7 || this.lv === 8) && this.turn === 'b') {
+            if (this.gameMode === 'ai' && this.turn === this.aiColor) {
                 this.triggerAiMove();
             }
         },
@@ -1461,7 +1482,7 @@
             const statusBanner = this.el.querySelector('#chsStatus');
             if (statusBanner) statusBanner.textContent = 'بو يفكر... 💭';
 
-            const depth = (this.lv === 3 || this.lv === 4) ? 1 : (this.lv === 7 ? 2 : 3);
+            const depth = this.lv <= 2 ? 2 : this.lv <= 4 ? 3 : 4;
             const currentSession = gameSessionId;
 
             getBestMoveAI(this.board, this.engine, { turn: this.turn, castling: this.castling, enPassant: this.enPassant }, depth, currentSession, (aiMove) => {
@@ -1477,7 +1498,7 @@
             if (this.history.length === 0 || this.isAiBusy) return;
             if (typeof sPop === 'function') sPop();
 
-            const isVsAi = (this.lv === 3 || this.lv === 4 || this.lv === 7 || this.lv === 8);
+            const isVsAi = this.gameMode === 'ai';
             const steps = (isVsAi && this.history.length >= 2) ? 2 : 1;
 
             for (let i = 0; i < steps; i++) {
