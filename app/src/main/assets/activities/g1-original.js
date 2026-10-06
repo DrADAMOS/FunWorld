@@ -16,10 +16,12 @@ startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();let max=l<3?10:l<5?20:l
 provideHint(){hint(this.c,'.g1b[data-v="'+this.answer+'"]')},stop(){clearTimeout(this.timeoutId);this.timeoutId=null;this.sessionToken=(this.sessionToken||0)+1}
 });
 
-/* 2 Letter Catcher */
-const letters=(window.FunWorldI18n&&window.FunWorldI18n.language==='en'?'ABCDEFGHIJKLMNOPQRSTUVWXYZ':'أبتثجحخدذرزسشصضطظعغفقكلمنهوي').split('');
-const letter=Object.assign(B('fw_letter_catcher','صيّاد الحروف','language','🔤','اصطد الحرف المطلوب','#FFD34D'),{
-startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();this.target=P(letters);let n=l<3?4:l<5?6:l<7?8:10,o=S([this.target,...S(letters.filter(x=>x!==this.target)).slice(0,n-1)]);c.innerHTML='<div class="g1"><div class="g1c"><div class="g1p">التقط هذا الحرف</div><div class="g1big">'+this.target+'</div></div><div class="g1r">'+o.map(x=>'<button class="g1b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{let b=e.target.closest('.g1b');if(!b)return;b.dataset.v===this.target?(good(b),win(this,'أمسكت الحرف الصحيح!')):bad(b)}} ,
+/* 2 Letter Catcher — missing-letter puzzle */
+const letterClues=(window.FunWorldI18n&&window.FunWorldI18n.language==='en'
+ ? [['A','pple','🍎'],['B','us','🚌'],['C','at','🐱'],['D','og','🐶'],['F','ish','🐟'],['H','orse','🐴'],['L','ion','🦁'],['M','oon','🌙'],['S','un','☀️'],['T','ree','🌳']]
+ : [['أ','رنب','🐰'],['ب','اص','🚌'],['ت','فاحة','🍎'],['ث','علب','🦊'],['ج','مل','🐪'],['ح','صان','🐴'],['خ','روف','🐑'],['د','ب','🐻'],['س','مكة','🐟'],['ش','مس','☀️'],['ع','نب','🍇'],['ف','يل','🐘'],['ق','مر','🌙'],['ك','تاب','📖'],['م','فتاح','🔑'],['ن','ملة','🐜'],['ش','جرة','🌳']]);
+const letter=Object.assign(B('fw_letter_catcher','صيّاد الحروف','language','🔤','اكتشف الحرف الناقص في بداية الكلمة','#FFD34D'),{
+startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();const item=letterClues[(l-1)%letterClues.length];this.target=item[0];const tail=item[1];const options=S([this.target,...S(letterClues.map(x=>x[0]).filter(x=>x!==this.target)).slice(0,l<3?3:l<5?4:5)]);const mask='ـ'+tail;c.innerHTML='<div class="g1"><div class="g1c"><div class="g1p">ما الحرف الناقص في بداية الكلمة؟</div><div class="g1big">'+FunWorld.art.picture(item[2],item[0])+'<div style="font-size:34px;letter-spacing:3px;margin-top:4px">⬅ '+mask+'</div></div></div><div class="g1r">'+options.map(x=>'<button class="g1b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{const b=e.target.closest('.g1b');if(!b)return;b.dataset.v===this.target?(good(b),win(this,'أكملت الكلمة بالحرف الصحيح!')):bad(b)}} ,
 provideHint(){hint(this.c,'.g1b[data-v="'+this.target+'"]')},stop(){clearTimeout(this.timeoutId)}
 });
 
