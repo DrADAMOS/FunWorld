@@ -40,6 +40,7 @@ Object.assign(M,{
  '3 أرقام':'3 numbers','4 أرقام':'4 numbers','5 أرقام':'5 numbers','6 أرقام':'6 numbers','7 أرقام تنازلياً':'7 numbers descending','8 أرقام تنازلياً':'8 numbers descending',
  '3 ألوان':'3 colors','4 ألوان':'4 colors','5 ألوان':'5 colors','6 ألوان':'6 colors','7 ألوان':'7 colors','8 ألوان':'8 colors',
  '7 فقاعات':'7 bubbles','9 فقاعات':'9 bubbles','11 فقاعة':'11 bubbles','13 فقاعة':'13 bubbles','15 فقاعة':'15 bubbles','17 فقاعة':'17 bubbles'
+ 'الشطرنج • المستوى':'Chess • Level','السودوكو • المستوى':'Sudoku • Level','تعادل':'Draw','تعادل!':'Draw!','تعادل! لعبة جيدة.':'Draw! Good game.','استمرت اللعبة دون أسر أو ترقية لوقت طويل — تعادل.':'The game continued too long without a capture or promotion — draw.','وجدت':'Found','نعم! أنا':'Yes! I am','! برافو!':'! Bravo!','أين اللون':'Where is the color','كش مات! فاز':'Checkmate! Winner:','كش ملك! دور':'Check! Turn:','دور':'Turn','دور الأبيض':'White turn','دور الأسود':'Black turn','— امْلأ المربعات بالأرقام!':'— Fill the squares with numbers!','• كش مات في خطوة — لغز':'• Mate in one — puzzle','كش مات في خطوة — لغز':'Mate in one — puzzle','برافو! حَلَلْتَ اللغز':'Bravo! You solved puzzle','مرحباً بك مجدداً! واصل حل السودوكو!':'Welcome back! Keep solving Sudoku!','ملاحظات: مفعل':'Notes: On','ملاحظات':'Notes','تراجع':'Undo','جديد':'New','بو يفكر... 💭':'Bo is thinking... 💭','اختر ترقية البيدق':'Choose pawn promotion','كش مات!':'Checkmate!','كش ملك!':'Check!','انتصرت في الشطرنج!':'You won the chess game!','انتصرت في الشطرنج ببراعة!':'You won the chess game brilliantly!','حاول مرة أخرى يا بطل!':'Try again, champion!','حلَلْتَ ألغاز السودوكو بالكامل!':'You solved all the Sudoku puzzles!','حللت لغز الكلمة!':'You solved the word puzzle!','وجدت كل الأزواج!':'You found all the pairs!','ركّبت الصورة كاملة!':'You completed the picture!','واو! الصورة اكتملت!':'Wow! The picture is complete!','عرفت كل الشخصيات!':'You identified all the characters!','أهلاً! اختر لعبة وهيا نلعب':'Hello! Choose a game and let’s play!','هيا نلعب مرة أخرى!':'Let’s play again!','أنت رائع جداً!':'You are amazing!','أنا أحب الخيزران!':'I love bamboo!','ستفوز دائماً بمساعدتي!':'You will always win with my help!','أنا فخور بك يا بطل!':'I am proud of you, champion!','تغلب عليك الخصم هذه المرة. حاول مرة أخرى!':'The opponent beat you this time. Try again!','انتهت الجولة':'Round over','تغلب حارس النجوم الفضائي عليك هذه المرة. حاول مرة أخرى!':'The space star guardian beat you this time. Try again!','تعادل ممتاز! جرّب مرة أخرى.':'Excellent draw! Try again.','اتبع الممرات الخالية للوصول إلى النجمة ⭐':'Follow the open paths to reach the star ⭐','القارة القطبية الجنوبية':'Antarctica','مدرسة':'School','حاسوب':'Computer','مكتبة':'Library','مستشفى':'Hospital','مغامرة':'Adventure','رياضيات':'Math','برمجة':'Programming','معلومات':'Information','مستقبل':'Future','ابتكار':'Innovation','تكنولوجيا':'Technology','مسؤولية':'Responsibility','احتمالات':'Probability','معادلات':'Equations','خوارزمية':'Algorithm','لوحة الألوان':'Color palette','عربة التسوق':'Shopping cart','بيتزا':'Pizza','المسطرة':'Ruler','البداية':'Start','الهدف':'Target','البوصلة':'Compass','ما حالتها؟':'What state is it in?','أي معلومة مرتبطة بـ':'Which fact is linked to','ما الحرف الأول من':'What is the first letter of','أين يعيش':'Where does','ما الصوت الشائع المرتبط بـ':'What common sound is associated with','ما الوحدة المناسبة لـ':'What is the correct unit for','فتح الصمام':'Open valve','يوجد':'There are','معك':'You have','قطعة وتضيف':'pieces and add','قطع. كم يصبح مجموعك؟':'pieces. What is the total?','الحمولة تحتاج إلى':'The load needs','دعامات. كم قطعة تختار؟':'supports. How many pieces do you choose?','وحدات وقود في الخزان، وتحتاج المركبة إلى':'fuel units in the tank, and the vehicle needs','وحدات إضافية للهبوط. كم وحدة تحتاج في المجموع؟':'additional units to land. How many units are needed in total?','التقط هذا الحرف':'Catch this letter','ابحث عن اللون':'Find the color','في أي قارة تقع':'Which continent is','أي دولة عاصمتها':'Which country has','ما عاصمة':'What is the capital of','إلى النجمة':'to the star','القطعة نفسها':'the same piece','المصدر':'Source','المستهلك':'Consumer','المطلوب':'requested'
 });
 const WORD_KEYS=Object.keys(M).sort((a,b)=>b.length-a.length);
 const R={};for(const k of WORD_KEYS){if(M[k]&&!Object.prototype.hasOwnProperty.call(R,M[k]))R[M[k]]=k}
@@ -65,9 +66,18 @@ function translateString(s){
    .replace(/أين يعيش (.+) غالباً؟/g,'Where does $1 usually live?')
    .replace(/ما الصوت الشائع المرتبط بـ (.+)؟/g,'What common sound is associated with $1?')
    .replace(/ما الوحدة المناسبة لـ «(.+)»؟/g,'What is the correct unit for “$1”?')
+   .replace(/ما عاصمة (.+)؟/g,'What is the capital of $1?')
+   .replace(/أي دولة عاصمتها (.+)؟/g,'Which country has $1 as its capital?')
+   .replace(/في أي قارة تقع (.+)؟/g,'Which continent is $1 in?')
+   .replace(/أي معلومة مرتبطة بـ (.+)؟/g,'Which fact is linked to $1?')
+   .replace(/ما الحرف الأول من «(.+)»؟/g,'What is the first letter of “$1”?')
+   .replace(/أين يعيش (.+) غالباً؟/g,'Where does $1 usually live?')
+   .replace(/ما الصوت الشائع المرتبط بـ (.+)؟/g,'What common sound is associated with $1?')
    .replace(/فتح الصمام (\d+)/g,'Open valve $1')
    .replace(/اختر الحرف المطلوب/g,'Choose the requested letter')
-   .replace(/اختر عدد القطع الصحيح/g,'Choose the correct number of pieces');
+   .replace(/اختر عدد القطع الصحيح/g,'Choose the correct number of pieces')
+   .replace(/أكمل المجموع (\d+)/g,'Complete the total $1')
+   .replace(/ما الوقت الذي تشير إليه الساعة؟/g,'What time does the clock show?');
  for(const k of WORD_KEYS)if(out.includes(k))out=out.split(k).join(M[k]);
  return out
 }
@@ -94,7 +104,7 @@ function activityMeta(id){
  if(l==='en'&&m[id])return{title:m[id][0],description:m[id][1]};return null
 }
 function setLanguage(v){if(!S.includes(v)||v===l)return;l=v;try{localStorage.setItem(K,l)}catch(e){}apply();window.dispatchEvent(new CustomEvent('funworld-language-change',{detail:{lang:l}}));if(document.readyState!=='loading')location.reload()}
-function observe(){if(!window.MutationObserver||!document.body)return;let timer=0;const mo=new MutationObserver(()=>{if(l!=='en')return;clearTimeout(timer);timer=setTimeout(translatePage,0)});mo.observe(document.body,{childList:true,subtree:true});window.FunWorldI18nObserver=mo}
+function observe(){if(!window.MutationObserver||!document.body)return;let timer=0;const mo=new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(translatePage,0)});mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder']});window.FunWorldI18nObserver=mo}
 window.FunWorldI18n={get language(){return l},supported:S,t,setLanguage,apply,activityMeta,translateString,translateText:translateString,translatePage};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{apply();observe()});else{apply();observe()}
 })();
