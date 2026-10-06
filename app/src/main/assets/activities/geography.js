@@ -34,6 +34,7 @@
             this.stop();
             this.sessionToken += 1;
             this.currentLevel = level;
+            this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             this.score = 0;
             this.requiredScore = 3 + level;
             this.nextTarget(container);
