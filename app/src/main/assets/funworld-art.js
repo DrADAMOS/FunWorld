@@ -137,9 +137,9 @@
     if(k==='cactus') body='<path d="M43 78V35q0-12 9-12t9 12v10h8v-8q0-7 7-7t7 7v17q0 9-9 9H61v15zM43 51H31v-8q0-7-7-7t-7 7v15q0 9 9 9h17z" fill="#62B85A" stroke="#33305A" stroke-width="4"/>';
     if(k==='book_blue') body='<path d="M18 24q16-6 32 4v48q-16-10-32-4zM82 24q-16-6-32 4v48q16-10 32-4z" fill="#58C9E8" stroke="#33305A" stroke-width="4"/>';
     if(k==='book_red') body='<path d="M18 24q16-6 32 4v48q-16-10-32-4zM82 24q-16-6-32 4v48q16-10 32-4z" fill="#E8483F" stroke="#33305A" stroke-width="4"/>';
-    } else {
-      body='<circle cx="50" cy="50" r="32" fill="'+c+'" stroke="#33305A" stroke-width="4"/>'<path d="M30 55 Q50 72 70 55" fill="none" stroke="#33305A" stroke-width="4" stroke-linecap="round"/><circle cx="39" cy="44" r="4" fill="#33305A"/><circle cx="61" cy="44" r="4" fill="#33305A"/>';
-      if(k==='rocket') body='<path d="M50 12 Q72 28 65 65 L50 82 35 65 Q28 28 50 12Z" fill="'+c+'" stroke="#33305A" stroke-width="4"/><circle cx="50" cy="38" r="8" fill="#FFF"/><path d="M43 72 L50 92 57 72" fill="#FF9F43" stroke="#33305A" stroke-width="3"/>';
+    } 
+    if(!body) body='<circle cx="50" cy="50" r="32" fill="'+c+'" stroke="#33305A" stroke-width="4"/><path d="M30 55 Q50 72 70 55" fill="none" stroke="#33305A" stroke-width="4" stroke-linecap="round"/><circle cx="39" cy="44" r="4" fill="#33305A"/><circle cx="61" cy="44" r="4" fill="#33305A"/>';
+    if(k==='rocket') body='<path d="M50 12 Q72 28 65 65 L50 82 35 65 Q28 28 50 12Z" fill="'+c+'" stroke="#33305A" stroke-width="4"/><circle cx="50" cy="38" r="8" fill="#FFF"/><path d="M43 72 L50 92 57 72" fill="#FF9F43" stroke="#33305A" stroke-width="3"/>';
       if(k==='bus') body='<rect x="17" y="28" width="66" height="42" rx="8" fill="'+c+'" stroke="#33305A" stroke-width="4"/><rect x="25" y="36" width="18" height="13" fill="#FFF"/><rect x="47" y="36" width="28" height="13" fill="#FFF"/><circle cx="32" cy="73" r="7" fill="#33305A"/><circle cx="68" cy="73" r="7" fill="#33305A"/>';
     }
     return '<svg class="fw-picture-svg fw-picture-fallback" viewBox="0 0 100 100" role="img" aria-label="'+esc(label||id)+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
