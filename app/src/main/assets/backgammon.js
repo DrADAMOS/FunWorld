@@ -49,7 +49,11 @@
   function roll(){
     if(state.dice.length)return;
     const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
-    state.dice=a===b?[a,a,a,a]:[a,b];state.moves=[];
+    state.dice=a===b?[a,a,a,a]:[a,b];
+    state.moves=[];
+    state.selected=null;
+    normalizeTurn();
+    save();
     render();
   }
   // Board direction matches the standard starting layout below:
@@ -73,24 +77,66 @@
     const out=[];
     for(const d of [...new Set(state.dice)]){
       const to=color==='w'?from+d:from-d;
-      if(to<0||to>23){
-        // Bearing off is allowed only when all checkers are in the home board.
-        // Exact bear-off rule: if the die overshoots the edge, the checker
-        // must be the furthest checker from the edge in that direction.
-        if(allHome(color)){
-          const home=color==='w'?[18,19,20,21,22,23]:[0,1,2,3,4,5];
-          const occupied=home.filter(i=>state.points[i]?.includes(color));
-          if(!occupied.length) continue;
-          // When the die overshoots the edge, only the checker furthest
-          // from the entry side may bear off.
-          const furthest=color==='w'?Math.max(...occupied):Math.min(...occupied);
-          if(from===furthest) out.push({to:null,d});
-        }
+      if(to>=0&&to<=23){
+        if(destinationOpen(color,to))out.push({to,d});
         continue;
       }
-      if(destinationOpen(color,to))out.push({to,d});
+
+      // Bearing off is allowed only when every checker is in the home board.
+      if(!allHome(color))continue;
+
+      // Exact bear-off: the die matches the distance to the edge.
+      const exactDistance=color==='w' ? 24-from : from+1;
+      if(d===exactDistance){
+        out.push({to:null,d});
+        continue;
+      }
+
+      // Overshoot bear-off: only the furthest checker from the edge may
+      // use a die larger than its exact distance, and only when there is
+      // no checker on a higher point (for that player's direction).
+      if(d>exactDistance){
+        const occupied=(color==='w'?[18,19,20,21,22,23]:[0,1,2,3,4,5])
+          .filter(i=>state.points[i]?.includes(color));
+        if(!occupied.length)continue;
+        const furthest=color==='w'?Math.max(...occupied):Math.min(...occupied);
+        if(from===furthest)out.push({to:null,d});
+      }
     }
     return out;
+  }
+
+  function hasAnyLegalMove(){
+    const color=state.turn;
+    if(state.off[color]>=15)return false;
+    if(state.bar[color]>0)return barDestinations().length>0;
+    return state.points.some((p,i)=>p.includes(color)&&legalDestinations(i).length>0);
+  }
+
+  // A rolled position with no legal move must end immediately. When only
+  // one die can be played, the higher die has priority as in standard rules.
+  function normalizeTurn(){
+    const color=state.turn;
+    if(state.off[color]>=15)return;
+    if(!state.dice.length)return;
+
+    // If both dice cannot be used at once, but only one is playable,
+    // discard the lower die when the higher die is available.
+    if(state.dice.length===2 && state.dice[0]!==state.dice[1]){
+      const hi=Math.max(...state.dice),lo=Math.min(...state.dice);
+      const hiPlayable=state.bar[color]>0
+        ? barDestinations().some(x=>x.d===hi)
+        : state.points.some((p,i)=>p.includes(color)&&legalDestinations(i).some(x=>x.d===hi));
+      const loPlayable=state.bar[color]>0
+        ? barDestinations().some(x=>x.d===lo)
+        : state.points.some((p,i)=>p.includes(color)&&legalDestinations(i).some(x=>x.d===lo));
+      if(hiPlayable && !loPlayable)state.dice=[hi];
+      else if(!hiPlayable && !loPlayable){state.dice=[];state.selected=null;state.turn=color==='w'?'b':'w';}
+    }
+
+    if(state.dice.length && !hasAnyLegalMove()){
+      state.dice=[];state.selected=null;state.turn=color==='w'?'b':'w';
+    }
   }
   function barDestinations(){
     const color=state.turn, out=[];
@@ -113,15 +159,34 @@
       const legal=legalDestinations(from).find(x=>x.d===d&&x.to===to);if(!legal)return;
       const arr=state.points[from],idx=arr.lastIndexOf(color);if(idx<0)return;arr.splice(idx,1);
     }
-    if(to===null){state.off[color]++;consumeDie(d);finishTurnIfNeeded();save();render();return}
-    if(state.points[to].length===1&&state.points[to][0]!==color){
-      state.bar[state.points[to][0]]++;state.points[to]=[];
+    if(to===null){
+      state.off[color]++;
+      consumeDie(d);
+      finishTurnIfNeeded();
+      save();
+      render();
+      return;
     }
-    state.points[to].push(color);consumeDie(d);state.selected=null;finishTurnIfNeeded();save();render();
+    if(state.points[to].length===1&&state.points[to][0]!==color){
+      state.bar[state.points[to][0]]++;
+      state.points[to]=[];
+    }
+    state.points[to].push(color);
+    consumeDie(d);
+    state.selected=null;
+    finishTurnIfNeeded();
+    save();
+    render();
   }
   function finishTurnIfNeeded(){
-    if(state.off[state.turn]>=15){state.dice=[];state.moves=[];return}
-    if(!state.dice.length){state.turn=state.turn==='w'?'b':'w';state.moves=[]}
+    if(state.off[state.turn]>=15){state.dice=[];state.moves=[];state.selected=null;return}
+    state.selected=null;
+    normalizeTurn();
+    if(!state.dice.length){
+      state.turn=state.turn==='w'?'b':'w';
+      state.moves=[];
+      // The new player starts with no dice, ready to roll.
+    }
   }
   function pointHTML(i,bottom){
     const arr=state.points[i], selected=state.selected===i;
@@ -152,6 +217,10 @@
     refreshText();
     const diceText=state.dice.length?state.dice.join(' • '):'—';
     const canRoll=!state.dice.length&&state.off[state.turn]<15;
+    const remaining=state.dice.length;
+    const moveHint=remaining
+      ? bgText('القطع المضيئة هي النقلات المتاحة','Highlighted points are legal moves')
+      : '';
     const winnerAr=state.turn==='w'?'الأبيض':'الأسود',winnerEn=state.turn==='w'?'White':'Black';
     const status=state.off[state.turn]>=15
       ?'🏆 '+bgText(winnerAr+' فاز!',winnerEn+' wins!')
@@ -161,6 +230,7 @@
     html+='<button class="bg-btn" data-act="new">'+bgText('🔄 لعبة جديدة','🔄 New Game')+'</button><button class="bg-btn" data-act="roll" '+(canRoll?'':'disabled')+'>'+bgText('🎲 رمي النرد','🎲 Roll Dice')+'</button>';
     html+='<span class="bg-dice">🎲 '+diceText+'</span></div>';
     html+='<div class="bg-status">'+status+'</div>';
+    if(moveHint)html+='<div class="bg-status" style="font-size:12px;opacity:.78">'+moveHint+'</div>';
     html+='<div class="bg-board"><div class="bg-side">';
     html+='<div class="bg-half">'+[12,13,14,15,16,17].map(i=>pointHTML(i,false)).join('')+'</div>';
     html+='<div class="bg-half bg-bottom">'+[11,10,9,8,7,6].map(i=>pointHTML(i,true)).join('')+'</div></div>';
