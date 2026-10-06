@@ -188,13 +188,49 @@
         .flystar{position:fixed;z-index:90;width:36px;height:36px;pointer-events:none;transition:transform .75s cubic-bezier(.45,-0.25,.55,1),opacity .75s}
     
         /* ===== مستويات اللعبة ===== */
-        .levelbar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 12px;max-width:500px}
+        /* ===== GAME NAVIGATION BARS: ANCHORED WHILE GAME CONTENT SCROLLS ===== */
+        :root{--game-hud-offset:calc(78px + var(--sat));--game-levelbar-height:64px;--game-levelinfo-height:44px}
+        .levelbar{
+            position:sticky;
+            top:var(--game-hud-offset);
+            z-index:25;
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:8px;
+            margin:0 auto 0;
+            max-width:500px;
+            min-height:var(--game-levelbar-height);
+            padding:7px 0 9px;
+            background:rgba(125,215,234,.96);
+            backdrop-filter:blur(7px);
+            -webkit-backdrop-filter:blur(7px);
+        }
         .level-btn{min-width:70px;min-height:48px;padding:5px 9px;border:3px solid #33305A;border-radius:14px;background:#fff;color:#33305A;font-weight:800;font-size:14px;box-shadow:0 4px 0 #33305A;cursor:pointer}
         .level-btn.active{background:#FFD34D;transform:translateY(-2px)}
         .level-btn.locked{opacity:.45;cursor:not-allowed;background:#EDE9F7}
         .level-btn.done{background:#9BE28C}
-        .level-info{display:table;margin:0 auto 12px;background:#fff;border:3px solid #33305A;border-radius:999px;padding:3px 14px;font-weight:800;box-shadow:0 3px 0 #33305A}
-        @media(max-width:600px){.levelbar{gap:5px;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;padding-bottom:4px}.level-btn{min-width:70px;min-height:48px;font-size:14px;padding:4px 6px}.level-info{font-size:14px}.mt-grid{gap:7px;max-width:360px}}
+        .level-info{
+            position:sticky;
+            top:calc(var(--game-hud-offset) + var(--game-levelbar-height));
+            z-index:24;
+            display:table;
+            margin:0 auto 12px;
+            background:rgba(255,255,255,.97);
+            border:3px solid #33305A;
+            border-radius:999px;
+            padding:3px 14px;
+            min-height:32px;
+            font-weight:800;
+            box-shadow:0 3px 0 #33305A;
+        }
+        @media(max-width:600px){
+            :root{--game-hud-offset:calc(74px + var(--sat));--game-levelbar-height:64px}
+            .levelbar{gap:5px;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;padding:7px 2px 9px}
+            .level-btn{min-width:70px;min-height:48px;font-size:14px;padding:4px 6px}
+            .level-info{font-size:14px}
+            .mt-grid{gap:7px;max-width:360px}
+        }
         .pz-grid.n4{grid-template-columns:repeat(4,1fr)}
         .pz-grid.n5{grid-template-columns:repeat(5,1fr)}
 </style>
