@@ -59,6 +59,7 @@ function apply(){
  document.documentElement.dir=l==='ar'?'rtl':'ltr';
  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
  document.querySelectorAll('[data-i18n-aria]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.i18nAria)));
+ const count=document.querySelector('[data-fw-activity-count]');if(count){const n=(count.textContent.match(/\\d+/)||['68'])[0];count.textContent=l==='en'?`${n} activities`:`${n} نشاطًا`}
  const b=document.getElementById('langBtn');if(b)b.textContent=l==='ar'?'EN':'ع';
  if(l==='en')translatePage();
 }
