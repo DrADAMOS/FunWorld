@@ -212,6 +212,7 @@
       b.textContent=(key==='preschool'?'🧸 ':key==='school'?'🎒 ':'🧠 ')+(en?p.labelEn:p.labelAr);
     });
     wrap.dir=en?'ltr':'rtl';
+    refreshGameCount();
   }
   function refreshButtons(){
     const p=getProfile();
