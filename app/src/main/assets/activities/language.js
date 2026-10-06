@@ -57,7 +57,7 @@
             const optionCount = this.ageDifficulty ? this.ageDifficulty.choices : 4;
             const options = [item, ...this.letterData.filter(x => x !== item).sort(() => Math.random() - 0.5).slice(0, Math.max(2, optionCount - 1))];
 
-            while (options.length < 4) {
+            while (options.length < optionCount) {
                 const rnd = this.letterData[Math.floor(Math.random() * this.letterData.length)];
                 if (!options.some(o => o[0] === rnd[0])) options.push(rnd);
             }
