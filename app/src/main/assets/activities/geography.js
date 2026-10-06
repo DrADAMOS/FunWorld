@@ -98,12 +98,12 @@
                     اعثر على قارة: <span style="color:#FF6B6B;">${this.targetItem.name}</span>
                 </div>
                 <div class="geo-map" id="geo-map">
-                    ${this.continents.map(c => `
-                        <div class="geo-tile" data-id="${c.id}">
-                            <div class="geo-tile-icon">${c.icon}</div>
-                            <div>${c.name}</div>
-                        </div>
-                    `).join('')}
+                    ${(() => {
+                        const count = this.ageDifficulty ? this.ageDifficulty.choices : 4;
+                        const pool = this.continents.filter(c => c.id !== this.targetItem.id).sort(() => Math.random() - 0.5);
+                        const opts = [this.targetItem, ...pool.slice(0, Math.max(2, count - 1))].sort(() => Math.random() - 0.5);
+                        return opts.map(c => `<div class="geo-tile" data-id="${c.id}"><div class="geo-tile-icon">${c.icon}</div><div>${c.name}</div></div>`).join('');
+                    })()}
                 </div>
             `;
 
