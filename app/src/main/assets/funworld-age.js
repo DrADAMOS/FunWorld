@@ -194,7 +194,8 @@
       '<div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">'+
       '<button data-age="4" data-age-button="preschool" style="padding:8px 13px;border:3px solid #33305A;border-radius:14px;background:#fff;font:inherit;font-weight:800">🧸 3–5 سنوات</button>'+
       '<button data-age="9" data-age-button="school" style="padding:8px 13px;border:3px solid #33305A;border-radius:14px;background:#fff;font:inherit;font-weight:800">🎒 6–13 سنة</button>'+
-      '<button data-age="14" data-age-button="teen" style="padding:8px 13px;border:3px solid #33305A;border-radius:14px;background:#fff;font:inherit;font-weight:800">🧠 14+ سنة</button></div>';
+      '<button data-age="14" data-age-button="teen" style="padding:8px 13px;border:3px solid #33305A;border-radius:14px;background:#fff;font:inherit;font-weight:800">🧠 14+ سنة</button></div>'+
+      '<div data-age-label="count" style="font-weight:800;font-size:14px;opacity:.85"></div>';
     host.parentNode.insertBefore(wrap,host.nextSibling);
     wrap.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{setAge(b.dataset.age);refreshButtons();}));
     refreshButtons();
@@ -219,12 +220,29 @@
     });
     document.documentElement.dataset.fwAge=p.id;
     refreshLanguage();
+    refreshGameCount();
+  }
+  function refreshGameCount(){
+    const wrap=document.getElementById('fw-age-selector');
+    if(!wrap)return;
+    const count=wrap.querySelector('[data-age-label="count"]');
+    if(!count)return;
+    const cards=[...document.querySelectorAll('.menu .mcard[data-game-id]')];
+    const visible=cards.filter(card=>!card.hidden && card.style.display!=='none').length;
+    const en=window.FunWorldI18n&&FunWorldI18n.language==='en';
+    count.textContent=(en?'Available games: ':'الألعاب المناسبة للفئة: ')+visible;
   }
   function boot(){
     if(!state)setAge(6);
     else document.documentElement.dataset.fwAge=state.profile.id;
     installUi();
     window.addEventListener('funworld-language-change',refreshLanguage);
+    const menu=document.querySelector('.menu');
+    if(menu){
+      const observer=new MutationObserver(()=>refreshGameCount());
+      observer.observe(menu,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style']});
+      refreshGameCount();
+    }
   }
   window.FunWorldAge={profiles:PROFILES,activityRules:ACTIVITY_RULES,getAge,getProfile,setAge,difficulty,maxLevels,minLevel,levelBounds,isActivityAvailable,profileForAge,effectiveLevel,bindActivity,boot};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
