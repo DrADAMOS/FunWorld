@@ -18,11 +18,13 @@
         maxLevels: 5,
         currentLevel: 1,
         continents: [
-            { id: 'asia', name: 'آسيا', icon: '🕌', color: '#FFD34D' },
+            { id: 'asia', name: 'آسيا', icon: '🌏', color: '#FFD34D' },
             { id: 'africa', name: 'أفريقيا', icon: '🦁', color: '#FF6B6B' },
             { id: 'europe', name: 'أوروبا', icon: '🏰', color: '#58C9E8' },
-            { id: 'americas', name: 'الأمريكتان', icon: '🗽', color: '#B993E6' },
-            { id: 'oceania', name: 'أوقيانوسيا', icon: '🦘', color: '#7ED957' }
+            { id: 'north-america', name: 'أمريكا الشمالية', icon: '🗽', color: '#B993E6' },
+            { id: 'south-america', name: 'أمريكا الجنوبية', icon: '🌎', color: '#B993E6' },
+            { id: 'oceania', name: 'أوقيانوسيا', icon: '🦘', color: '#7ED957' },
+            { id: 'antarctica', name: 'القارة القطبية الجنوبية', icon: '🧊', color: '#7DD7EA' }
         ],
         targetItem: null,
         score: 0,
