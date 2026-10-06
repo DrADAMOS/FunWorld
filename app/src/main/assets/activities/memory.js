@@ -44,7 +44,7 @@
         },
 
         generateCards: function () {
-            const iconsPool = ['🦁', '🐘', '🚀', '⭐', '🍎', '🍓', '🐸', '🤖', '👑', '🎨'];
+            const iconsPool = ['🦁','🐘','🚀','⭐','🍎','🍓','🐸','🤖','👑','🎨','🐼','🦊','🐯','🐨','🐵','🦄','🐳','🐬','🦋','🌈','🍉','🍒','🥝','🍋','🚗','✈️','⚽','🎈','🌸','🌻'];
             const chosenIcons = iconsPool.sort(() => Math.random() - 0.5).slice(0, this.totalPairs);
 
             const pairedList = [...chosenIcons, ...chosenIcons].sort(() => Math.random() - 0.5);
