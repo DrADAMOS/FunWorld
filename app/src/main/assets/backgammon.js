@@ -110,7 +110,7 @@
       const legal=barDestinations().find(x=>x.d===d&&x.to===to);if(!legal)return;
       state.bar[color]--;
     }else{
-      const legal=legalDestinations().find(x=>x.d===d&&x.to===to);if(!legal)return;
+      const legal=legalDestinations(from).find(x=>x.d===d&&x.to===to);if(!legal)return;
       const arr=state.points[from],idx=arr.lastIndexOf(color);if(idx<0)return;arr.splice(idx,1);
     }
     if(to===null){state.off[color]++;consumeDie(d);finishTurnIfNeeded();save();render();return}
