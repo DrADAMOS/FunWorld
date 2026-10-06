@@ -919,7 +919,7 @@ window.FunWorld = (function () {
         // Keep the installed raster artwork API (including .fallback) public.
         // Without this merge, the engine's legacy art object replaces it and
         // activities that call FunWorld.art.fallback() render an empty game.
-        art: Object.assign({}, art, rasterArtBridge || {}),
+        art: Object.assign({}, art, rasterArtBridge || {}, { picture: rasterArtBridge && rasterArtBridge.picture ? rasterArtBridge.picture : art.picture, fallback: rasterArtBridge && rasterArtBridge.fallback ? rasterArtBridge.fallback : art.fallback, activityPicture: art.activityPicture, css: art.css }),
         init: initEngineIntegration
     };
 })();
