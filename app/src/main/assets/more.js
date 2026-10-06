@@ -22,7 +22,7 @@ document.head.appendChild(ST);
 /* progress */
 const P={};try{Object.assign(P,JSON.parse(localStorage.getItem('funworld_p2')||'{}'));}catch(e){}
 const sv=()=>{try{localStorage.setItem('funworld_p2',JSON.stringify(P));}catch(e){}};
-const st=g=>{const s=P[g.id]||(P[g.id]={u:1,d:[]});s.u=Math.max(1,Math.min(Number(s.u)||1,ageMax(g)));return s;};
+const st=g=>{const s=P[g.id]||(P[g.id]={u:1,d:[]});s.u=Math.max(1,Number(s.u)||1);return s;};
 const near=(n,k,lo)=>{const s=new Set();let t=0;while(s.size<k&&t++<99){const x=n+ri(-3,3);if(x!==n&&x>=lo)s.add(x);}return[...s].map(String);};
 const pickN=(arr,n,ex)=>shuffle(arr.filter(x=>x!==ex)).slice(0,n);
 
@@ -186,7 +186,7 @@ go=function(id){
  if(g){hudTitle.textContent=g.title;g.lv=clampLv(g);g.lv=st(g).u;g.lv=clampLv(g);g.start();}
 };
 window.addEventListener('funworld:agechange',()=>{
- GAMES.forEach(g=>{const s=st(g);s.u=Math.min(s.u,ageMax(g));if(g.lv>ageMax(g))g.lv=ageMax(g);});
+ GAMES.forEach(g=>{const s=st(g);if(g.lv>ageMax(g))g.lv=ageMax(g);});
  const g=GAMES.find(x=>x.id===cur);if(g){g.lv=clampLv(g);lvls(g);g.start();}
 });
 $('againBtn').addEventListener('click',()=>{const g=GAMES.find(x=>x.id===cur);if(g)g.start();});
