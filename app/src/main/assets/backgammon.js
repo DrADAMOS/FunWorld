@@ -111,20 +111,41 @@
     arr.forEach(c=>h+='<span class="bg-checker '+(c==='w'?'bg-white':'bg-black')+'"></span>');
     return h+'</div></div>';
   }
+  function bgText(ar,en){
+    return window.FunWorldI18n&&window.FunWorldI18n.language==='en'?en:ar;
+  }
+  function refreshText(){
+    const info=screen?.querySelector('.level-info');
+    const instr=screen?.querySelector('.instr');
+    if(info)info.textContent=bgText('طاولة الزهر','Backgammon');
+    if(instr)instr.textContent=bgText('حرّك القطع حسب النرد، اضرب القطعة المفردة، وأخرج كل قطعك أولاً.','Move your checkers using the dice, hit single checkers, and bear off all your checkers first.');
+    const card=menu?.querySelector('[data-game-id="'+ID+'"]');
+    if(card){
+      const title=card.querySelector('.mtxt b'),desc=card.querySelector('.mtxt small');
+      if(title)title.textContent=bgText('طاولة الزهر','Backgammon');
+      if(desc)desc.textContent=bgText('لعبة استراتيجية للاعبين','Two-player strategy game');
+    }
+  }
   function render(){
     const el=document.getElementById(ID);if(!el)return;
+    refreshText();
     const diceText=state.dice.length?state.dice.join(' • '):'—';
     const canRoll=!state.dice.length&&state.off[state.turn]<15;
+    const winnerAr=state.turn==='w'?'الأبيض':'الأسود',winnerEn=state.turn==='w'?'White':'Black';
+    const status=state.off[state.turn]>=15
+      ?'🏆 '+bgText(winnerAr+' فاز!',winnerEn+' wins!')
+      :bgText('الدور: '+(state.turn==='w'?'⚪ الأبيض':'⚫ الأسود')+(state.dice.length?' — اختر قطعة ثم مكانها':' — ارمِ النرد'),
+              'Turn: '+(state.turn==='w'?'⚪ White':'⚫ Black')+(state.dice.length?' — choose a checker then destination':' — roll the dice'));
     let html='<div class="bg-wrap"><div class="bg-top">';
-    html+='<button class="bg-btn" data-act="new">🔄 لعبة جديدة</button><button class="bg-btn" data-act="roll" '+(canRoll?'':'disabled')+'>🎲 رمي النرد</button>';
+    html+='<button class="bg-btn" data-act="new">'+bgText('🔄 لعبة جديدة','🔄 New Game')+'</button><button class="bg-btn" data-act="roll" '+(canRoll?'':'disabled')+'>'+bgText('🎲 رمي النرد','🎲 Roll Dice')+'</button>';
     html+='<span class="bg-dice">🎲 '+diceText+'</span></div>';
-    html+='<div class="bg-status">'+(state.off[state.turn]>=15?'🏆 '+(state.turn==='w'?'الأبيض':'الأسود')+' فاز!': 'الدور: '+(state.turn==='w'?'⚪ الأبيض':'⚫ الأسود')+(state.dice.length?' — اختر قطعة ثم مكانها':' — ارمِ النرد'))+'</div>';
+    html+='<div class="bg-status">'+status+'</div>';
     html+='<div class="bg-board"><div class="bg-half">'+[12,13,14,15,16,17].map(i=>pointHTML(i,false)).join('')+'</div>';
     html+='<div class="bg-bar"><span>BAR</span>';
     for(let n=0;n<state.bar.w;n++)html+='<span class="bg-checker bg-white"></span>';
     for(let n=0;n<state.bar.b;n++)html+='<span class="bg-checker bg-black"></span>';
     html+='</div><div class="bg-half">'+[11,10,9,8,7,6].map(i=>pointHTML(i,true)).join('')+'</div></div>';
-    html+='<div class="bg-off"><span>⚪ خارج: '+state.off.w+'/15</span><span>⚫ خارج: '+state.off.b+'/15</span></div></div>';
+    html+='<div class="bg-off"><span>'+bgText('⚪ خارج: ','⚪ Off: ')+state.off.w+'/15</span><span>'+bgText('⚫ خارج: ','⚫ Off: ')+state.off.b+'/15</span></div></div>';
     el.querySelector('.qopts').innerHTML=html;
     el.querySelectorAll('[data-point]').forEach(node=>node.onclick=()=>tapPoint(Number(node.dataset.point)));
     el.querySelector('[data-act="roll"]')?.addEventListener('click',roll);
@@ -157,12 +178,12 @@
 
   const screen=document.createElement('section');
   screen.className='screen';screen.id=ID;
-  screen.innerHTML='<div class="levelbar"></div><div class="level-info">طاولة الزهر</div><div class="instr">حرّك القطع حسب النرد، اضرب القطعة المفردة، وأخرج كل قطعك أولاً.</div><div class="qopts"></div>';
+  screen.innerHTML='<div class="levelbar"></div><div class="level-info"></div><div class="instr"></div><div class="qopts"></div>';
   const menu=document.querySelector('.menu'),main=document.querySelector('main');
   if(main&&!document.getElementById(ID))main.appendChild(screen);
   if(menu&&!menu.querySelector('[data-game-id="'+ID+'"]')){
     const b=document.createElement('button');b.className='mcard mc3';b.dataset.gameId=ID;b.dataset.cat='board';b.style.background='#D99A63';
-    b.innerHTML='<span class="micon">🎲</span><span class="mtxt"><b>طاولة الزهر</b><small>لعبة استراتيجية للاعبين</small></span>';
+    b.innerHTML='<span class="micon">🎲</span><span class="mtxt"><b></b><small></small></span>';
     b.onclick=()=>{if(typeof sPop==='function')sPop();if(typeof go==='function')go(ID);start()};menu.appendChild(b);
   }
   function refreshAge(){
@@ -172,6 +193,9 @@
     const active=document.querySelector('.screen.active')?.id;
     if(active===ID&&!visible&&typeof go==='function')go('home');
   }
-  window.addEventListener('funworld:agechange',refreshAge);refreshAge();
+  window.addEventListener('funworld:agechange',refreshAge);
+  window.addEventListener('funworld-language-change',()=>{refreshText();render()});
+  refreshText();
+  refreshAge();
   window.FunWorldBackgammon={start,stop,reset,roll,state};
 })();
