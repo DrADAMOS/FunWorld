@@ -161,6 +161,10 @@
         body.compact-layout #guideBubble { font-size: 13px; padding: 4px 8px; max-width: 130px; }
         #guide.guide-shifted { transform: translateY(12px) scale(0.85); transform-origin: bottom left; }
         #guide.guide-hidden { opacity: 0; pointer-events: none !important; visibility: hidden; }
+        #guide.guide-bubble-hidden #guideBubble { opacity:0; visibility:hidden; pointer-events:none; transform:translateY(8px) scale(.92); }
+        #guide.guide-bubble-hidden #guideBubble::after,
+        #guide.guide-bubble-hidden #guideBubble::before { display:none; }
+        #guide.guide-bubble-hidden #guideBody { margin-top:0; }
 
         /* ===== الفوز ===== */
         #fx{position:fixed;inset:0;z-index:80;pointer-events:none}
@@ -602,6 +606,21 @@
         bubble.classList.add('sayAnim');
         if(typeof checkGuideCollision==='function') requestAnimationFrame(checkGuideCollision);
     }
+    function checkGuideCollision(){
+        const active=document.querySelector('.screen.active');
+        if(!active||active.id==='home'){document.getElementById('guide')?.classList.remove('guide-bubble-hidden');return;}
+        const g=document.getElementById('guide'), b=document.getElementById('guideBubble');
+        if(!g||!b)return;
+        const br=b.getBoundingClientRect();
+        const targets=active.querySelectorAll('.bg-board, .g1board, .g2board, .g3board, .g4board, .qbox, .qopts, .arena');
+        let hit=false;
+        for(const el of targets){
+          const r=el.getBoundingClientRect();
+          if(r.width>0&&r.height>0&&br.left<r.right&&br.right>r.left&&br.top<r.bottom&&br.bottom>r.top){hit=true;break;}
+        }
+        g.classList.toggle('guide-bubble-hidden',hit);
+    }
+
     const GUIDE_LINES=['أنت رائع جداً!','هيا نلعب مرة أخرى!','أنا أحب الخيزران!','ستفوز دائماً بمساعدتي!','أنا فخور بك يا بطل!'];
      $('guideBody').innerHTML=guideSVG();
      $('guideBody').addEventListener('click',()=>{sPop();say(rnd(GUIDE_LINES));});
@@ -662,6 +681,7 @@
      if(id==='match'){const b=window.FunWorldAge?window.FunWorldAge.levelBounds('match',5):{min:1,max:5};window.matchLevel=Math.max(b.min,Math.min(unlocked.match,b.max));renderLevels('match');startLegacyAttempt('match',window.matchLevel);mtNew();say(fwLegacyTr('اختر المستوى ثم ابحث عن الأزواج!'));}
      if(id==='guess'){const b=window.FunWorldAge?window.FunWorldAge.levelBounds('guess',5):{min:1,max:5};window.guessLevel=Math.max(b.min,Math.min(unlocked.guess,b.max));renderLevels('guess');startLegacyAttempt('guess',window.guessLevel);gsNew();say(fwLegacyTr('اختر المستوى ثم اعرف الشخصية!'));}
      if(id==='home')say('أهلاً! اختر لعبة وهيا نلعب');
+     requestAnimationFrame(()=>requestAnimationFrame(checkGuideCollision));
     }
     document.querySelectorAll('.mcard').forEach(b=>b.addEventListener('click',()=>{sPop();go(b.dataset.go);}));
     backBtn.addEventListener('click',()=>{sPop();go('home');});
