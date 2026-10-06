@@ -162,7 +162,7 @@
     // advanced adult-style modes can be added here later.
   ]);
 
-  const ACTIVITY_RULES={  const ACTIVITY_RULES={
+  const ACTIVITY_RULES={
     sudoku:{preschool:{minLevel:1,maxLevel:3},school:{minLevel:1,maxLevel:5},teen:{minLevel:4,maxLevel:8}},
     chess:{preschool:{available:false},school:{minLevel:1,maxLevel:4},teen:{minLevel:1,maxLevel:8}},
     backgammon:{preschool:{available:false},school:{minLevel:1,maxLevel:5},teen:{minLevel:1,maxLevel:8}},
