@@ -33,7 +33,13 @@
             this.currentLevel = level;
             this.score = 0;
             this.selectedGems = [];
-            this.targetSum = level <= 2 ? 10 : level <= 4 ? 20 : 50;
+            const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            const profile = window.FunWorldAge ? window.FunWorldAge.getProfile() : null;
+            const baseTarget = level <= 2 ? 10 : level <= 4 ? 20 : 50;
+            const ageCap = ageCfg ? ageCfg.mathMax : baseTarget;
+            const scale = profile && profile.id === 'teen' ? (level <= 3 ? 100 : level <= 5 ? 1000 : 5000) :
+                          profile && profile.id === 'school' ? (level <= 2 ? 20 : level <= 3 ? 50 : level <= 4 ? 100 : 250) : 10;
+            this.targetSum = Math.max(5, Math.min(ageCap, scale));
             this.requiredMatches = 4 + level;
 
             this.renderLayout(container);
@@ -255,6 +261,8 @@
             this.stop();
             this.currentLevel = level;
             this.userOrder = [];
+            const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.ageMax = ageCfg ? ageCfg.mathMax : level * 12 + 5;
             this.generateNumbers();
             this.renderLayout(container);
         },
@@ -270,7 +278,7 @@
             const count = 3 + this.currentLevel;
             const set = new Set();
             const min = 1;
-            const max = this.currentLevel * 12 + 5;
+            const max = Math.max(this.currentLevel * 12 + 5, Math.min(this.ageMax || (this.currentLevel * 12 + 5), this.currentLevel <= 3 ? 30 : this.currentLevel <= 5 ? 200 : 1000));
 
             while (set.size < count) {
                 const val = Math.floor(Math.random() * (max - min + 1)) + min;
