@@ -43,7 +43,28 @@
     '🚲':'vehicles/bicycle','bicycle':'vehicles/bicycle',
     '🏖️':'places/beach','beach':'places/beach',
     '🏔️':'places/mountains','mountains':'places/mountains',
-    '🌊':'places/river','river':'places/river'
+    '🌊':'places/river','river':'places/river',
+    // non-raster tokens use the deterministic SVG fallback below
+    '🦊':'fallback:fox','fox':'fallback:fox','🐻':'fallback:bear','bear':'fallback:bear',
+    '🐶':'fallback:dog','dog':'fallback:dog','🐱':'fallback:cat','cat':'fallback:cat',
+    '🐧':'fallback:penguin','penguin':'fallback:penguin','🐋':'fallback:whale','whale':'fallback:whale',
+    '🐸':'fallback:frog','frog':'fallback:frog','🐭':'fallback:mouse','mouse':'fallback:mouse',
+    '🐯':'fallback:tiger','tiger':'fallback:tiger','🐵':'fallback:monkey','monkey':'fallback:monkey',
+    '🐨':'fallback:koala','koala':'fallback:koala','🐼':'fallback:panda','panda':'fallback:panda',
+    '🦄':'fallback:unicorn','unicorn':'fallback:unicorn','🦉':'fallback:owl','owl':'fallback:owl',
+    '🐟':'fallback:fish','fish':'fallback:fish','🐬':'fallback:fish','🦭':'fallback:fish',
+    '🌙':'fallback:moon','moon':'fallback:moon','☀️':'fallback:sun','sun':'fallback:sun',
+    '⭐':'fallback:star','star':'fallback:star','☁️':'fallback:cloud','cloud':'fallback:cloud',
+    '🌧️':'fallback:rain','rain':'fallback:rain','🌸':'fallback:flower','flower':'fallback:flower',
+    '🌹':'fallback:rose','rose':'fallback:rose','🌷':'fallback:tulip','tulip':'fallback:tulip',
+    '🌻':'fallback:sunflower','sunflower':'fallback:sunflower','🌿':'fallback:leaf','leaf':'fallback:leaf',
+    '🌱':'fallback:grass','grass':'fallback:grass','🌾':'fallback:wheat','wheat':'fallback:wheat',
+    '🌽':'fallback:corn','corn':'fallback:corn','🍕':'fallback:pizza','pizza':'fallback:pizza',
+    '🍐':'fallback:pear','pear':'fallback:pear','🍒':'fallback:cherry','cherry':'fallback:cherry',
+    '🍓':'fallback:strawberry','strawberry':'fallback:strawberry','🍉':'fallback:watermelon','watermelon':'fallback:watermelon',
+    '🥕':'fallback:carrot','carrot':'fallback:carrot','🥖':'fallback:bread','bread':'fallback:bread',
+    '🥝':'fallback:kiwi','kiwi':'fallback:kiwi','🚀':'fallback:rocket','rocket':'fallback:rocket',
+    '🚌':'fallback:bus','bus':'fallback:bus'
   };
 
   const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -86,11 +107,12 @@
     const token=String(id??'');
     const path=map[token]||map[token.trim()];
     const cls='fw-picture';
-    if(path){
+    if(path && !path.startsWith('fallback:')){
       const alt=esc(label||token);
       return '<img class="'+cls+'" loading="lazy" decoding="async" alt="'+alt+'" src="'+ROOT+path+'.webp" onerror="this.replaceWith(FunWorld.art.fallback('+JSON.stringify(token)+','+JSON.stringify(label||token)+'))">';
     }
-    return fallback(token,label);
+    const fallbackId=path&&path.startsWith('fallback:')?path.slice(9):token;
+    return fallback(fallbackId,label);
   }
 
   const api={picture,fallback,resolve:(id)=>map[String(id??'')]||null,catalog:Object.values(map)};
