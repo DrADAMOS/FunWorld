@@ -99,7 +99,8 @@ class MainActivity : Activity() {
     // From Home, do nothing instead of exiting the app.
     private fun handleBack() {
         web.evaluateJavascript(
-            "(function(){if(typeof cur!=='undefined' && cur!=='home'){go('home');return 1}return 1})()"
+            "(function(){if(typeof cur!=='undefined' && cur!=='home'){go('home');return 1}return 1})()",
+            null
         )
     }
 
