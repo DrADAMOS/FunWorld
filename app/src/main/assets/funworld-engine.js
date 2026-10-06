@@ -498,7 +498,15 @@ window.FunWorld = (function () {
     function localizeActivityMeta(act) {
         const i18n = window.FunWorldI18n;
         const meta = i18n && i18n.activityMeta ? i18n.activityMeta(act.id) : null;
-        return meta || { title: act.title, description: act.description };
+        let out = meta || { title: act.title, description: act.description };
+        const contentI18n = window.FunWorldContentI18n;
+        if (contentI18n && typeof contentI18n.translate === 'function') {
+            out = {
+                title: contentI18n.translate(out.title || ''),
+                description: contentI18n.translate(out.description || '')
+            };
+        }
+        return out;
     }
 
     /* ==========================================================================
