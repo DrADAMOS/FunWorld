@@ -207,13 +207,13 @@
             backdrop-filter:blur(7px);
             -webkit-backdrop-filter:blur(7px);
         }
-        .level-btn{min-width:70px;min-height:48px;padding:5px 9px;border:3px solid #33305A;border-radius:14px;background:#fff;color:#33305A;font-weight:800;font-size:14px;box-shadow:0 4px 0 #33305A;cursor:pointer}
+        .level-btn{min-width:88px;min-height:52px;height:52px;flex:0 0 88px;white-space:nowrap;line-height:1.1;padding:4px 6px;border:3px solid #33305A;border-radius:14px;background:#fff;color:#33305A;font-weight:800;font-size:14px;box-shadow:0 4px 0 #33305A;cursor:pointer}
         .level-btn.active{background:#FFD34D;transform:translateY(-2px)}
         .level-btn.locked{opacity:.45;cursor:not-allowed;background:#EDE9F7}
         .level-btn.done{background:#9BE28C}
         .level-info{
-            position:sticky;
-            top:calc(var(--game-hud-offset) + var(--game-levelbar-height));
+            position:relative;
+            top:auto;
             z-index:24;
             display:table;
             margin:0 auto 12px;
@@ -228,7 +228,7 @@
         @media(max-width:600px){
             :root{--game-hud-offset:calc(168px + var(--sat));--game-levelbar-height:64px}
             .levelbar{gap:5px;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;padding:7px 2px 9px}
-            .level-btn{min-width:70px;min-height:48px;font-size:14px;padding:4px 6px}
+            .level-btn{min-width:88px;min-height:52px;height:52px;flex-basis:88px;font-size:13px;padding:4px 5px}
             .level-info{font-size:14px}
             .mt-grid{gap:7px;max-width:360px}
         }
