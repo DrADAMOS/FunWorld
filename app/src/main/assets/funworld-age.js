@@ -72,11 +72,30 @@
   }
   function getProfile(){return state?state.profile:PROFILES.school;}
   function getAge(){return state?state.age:6;}
+  function effectiveLevel(activity,level){
+    const p=getProfile(), raw=Math.max(1,Number(level)||1);
+    if(p.id==='preschool') return Math.max(1,Math.round(1+(raw-1)*0.5));
+    return raw;
+  }
+  function bindActivity(activity){
+    if(!activity || activity.__fwAgeBound) return activity;
+    activity.__fwAgeBound=true;
+    const initial=Math.max(1,Number(activity.currentLevel)||1);
+    activity._fwSelectedLevel=initial;
+    try{
+      Object.defineProperty(activity,'currentLevel',{
+        configurable:true, enumerable:true,
+        get(){return effectiveLevel(this,this._fwSelectedLevel);},
+        set(v){this._fwSelectedLevel=Math.max(1,Number(v)||1);}
+      });
+    }catch(e){}
+    return activity;
+  }
   function difficulty(activity,level){
     const p=getProfile(), l=Math.max(1,Number(level)||1);
     const t=Math.min(1,(l-1)/Math.max(1,p.maxLevels-1));
     return {
-      profile:p.id,level:l,progress:t,
+      profile:p.id,level:l,effectiveLevel:effectiveLevel(activity,l),progress:t,
       maxLevels:p.maxLevels,
       hints:Math.max(0,p.maxHints-Math.floor(t*p.maxHints*.5)),
       timePressure:p.timePressure && l>=3,
@@ -123,6 +142,6 @@
     else document.documentElement.dataset.fwAge=state.profile.id;
     installUi();
   }
-  window.FunWorldAge={profiles:PROFILES,getAge,getProfile,setAge,difficulty,maxLevels,profileForAge,boot};
+  window.FunWorldAge={profiles:PROFILES,getAge,getProfile,setAge,difficulty,maxLevels,profileForAge,effectiveLevel,bindActivity,boot};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
