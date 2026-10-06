@@ -32,6 +32,7 @@
             this.currentLevel = level;
             this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             this.gridSize = this.ageDifficulty ? (this.ageDifficulty.board <= 3 ? 3 : 4) : (level <= 3 ? 3 : 4);
+            this.aiDepth = this.ageDifficulty ? this.ageDifficulty.strategyDepth : (level <= 2 ? 1 : level <= 4 ? 2 : 3);
             this.board = Array(this.gridSize * this.gridSize).fill('');
             this.isPlayerTurn = true;
             this.renderLayout(container);
@@ -105,11 +106,44 @@
             const emptyIndices = this.board.map((val, i) => val === '' ? i : null).filter(val => val !== null);
             if (emptyIndices.length === 0) return;
 
-            const chosen = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+            const depth = Math.max(1, Math.min(6, Number(this.aiDepth) || 1));
+            const evaluate = (board, maximizing, d) => {
+                const winner = this.findWinnerOnBoard(board);
+                if (winner === this.aiSymbol) return 10000 + d;
+                if (winner === this.playerSymbol) return -10000 - d;
+                if (board.every(cell => cell !== '') || d <= 0) return 0;
+                const empties = board.map((v,i)=>v===''?i:null).filter(i=>i!==null);
+                if (maximizing) {
+                    let best=-Infinity;
+                    for (const i of empties) { board[i]=this.aiSymbol; best=Math.max(best,evaluate(board,false,d-1)); board[i]=''; }
+                    return best;
+                }
+                let best=Infinity;
+                for (const i of empties) { board[i]=this.playerSymbol; best=Math.min(best,evaluate(board,true,d-1)); board[i]=''; }
+                return best;
+            };
+            let bestScore=-Infinity, bestMoves=[];
+            for (const idx of emptyIndices) {
+                this.board[idx]=this.aiSymbol;
+                const score=evaluate(this.board,false,depth-1);
+                this.board[idx]='';
+                if (score>bestScore) { bestScore=score; bestMoves=[idx]; }
+                else if (score===bestScore) bestMoves.push(idx);
+            }
+            const chosen=bestMoves[Math.floor(Math.random()*bestMoves.length)];
             this.makeMove(chosen, this.aiSymbol);
             if (!this.checkWinner()) {
                 this.isPlayerTurn = true;
             }
+        },
+
+        findWinnerOnBoard: function (board) {
+            const size = this.gridSize;
+            const lines=[];
+            for(let i=0;i<size;i++){const row=[],col=[];for(let j=0;j<size;j++){row.push(i*size+j);col.push(j*size+i);}lines.push(row,col);}
+            const d1=[],d2=[];for(let i=0;i<size;i++){d1.push(i*size+i);d2.push(i*size+(size-1-i));}lines.push(d1,d2);
+            for(const line of lines){const first=board[line[0]];if(first!==''&&line.every(i=>board[i]===first))return first;}
+            return null;
         },
 
         checkWinner: function () {
