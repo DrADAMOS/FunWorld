@@ -174,7 +174,16 @@
         vocabulary: [
             { word: 'قمر', icon: '🌙' }, { word: 'شمس', icon: '☀️' },
             { word: 'كتاب', icon: '📖' }, { word: 'تفاحة', icon: '🍎' },
-            { word: 'سمكة', icon: '🐟' }, { word: 'سيارة', icon: '🚗' }
+            { word: 'سمكة', icon: '🐟' }, { word: 'سيارة', icon: '🚗' },
+            { word: 'مدرسة', icon: '🏫' }, { word: 'حاسوب', icon: '💻' },
+            { word: 'مكتبة', icon: '📚' }, { word: 'مستشفى', icon: '🏥' },
+            { word: 'مغامرة', icon: '🧭' }, { word: 'رياضيات', icon: '➗' },
+            { word: 'جغرافيا', icon: '🌍' }, { word: 'برمجة', icon: '💻' },
+            { word: 'معلومات', icon: 'ℹ️' }, { word: 'مستقبل', icon: '🚀' },
+            { word: 'ابتكار', icon: '💡' }, { word: 'تكنولوجيا', icon: '⚙️' },
+            { word: 'استراتيجية', icon: '♟️' }, { word: 'مسؤولية', icon: '🎯' },
+            { word: 'احتمالات', icon: '🎲' }, { word: 'معادلات', icon: '🧮' },
+            { word: 'خوارزمية', icon: '🧠' }
         ],
         currentWord: null,
         userLetters: [],
@@ -187,7 +196,11 @@
             this.currentLevel = level;
             this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             this.userLetters = [];
-            this.currentWord = this.vocabulary[(level - 1) % this.vocabulary.length];
+            const maxLen = this.ageDifficulty ? this.ageDifficulty.language.wordLength : 10;
+            const minLen = level <= 2 ? 3 : level <= 4 ? 4 : 5;
+            const eligible = this.vocabulary.filter(v => v.word.length >= minLen && v.word.length <= maxLen);
+            const pool = eligible.length ? eligible : this.vocabulary.filter(v => v.word.length <= maxLen);
+            this.currentWord = pool[(level - 1) % pool.length] || this.vocabulary[0];
             this.renderLayout(container);
         },
 
