@@ -143,7 +143,9 @@ window.FunWorld = (function () {
                 actData.stars[level - 1] = starsEarned;
             }
             const ageMax = window.FunWorldAge ? window.FunWorldAge.maxLevels(activityId, 8) : 8;
-            actData.unlockedLevel = Math.max(1, Math.min(Number(actData.unlockedLevel) || 1, ageMax));
+            // Keep progression as a permanent high-water mark. Age adaptation
+            // limits what is playable/rendered, but must never erase progress.
+            actData.unlockedLevel = Math.max(1, Number(actData.unlockedLevel) || 1);
             if (level >= actData.unlockedLevel && level < ageMax) {
                 actData.unlockedLevel = level + 1;
             }
