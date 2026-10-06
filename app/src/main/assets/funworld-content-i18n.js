@@ -59,13 +59,20 @@ const M={
 'انتهت اللعبة':'Game over','حاول مرة أخرى':'Try again','لم تعد لديك حركة قانونية. يمكنك المحاولة مرة أخرى.':'You have no legal moves left. Try again.','3×3 سريع':'3×3 Quick','4×4 أصعب':'4×4 Harder','5×5 تحدٍ كبير':'5×5 Big Challenge',' أزواج':' pairs',' أسئلة':' questions',' — هيا نرتب الصورة!':' — Let’s arrange the picture!',' — ابحث عن الأزواج!':' — Find the pairs!',' — من الشخصية؟':' — Who is the character?','4×4 سهل (4 أرقام)':'4×4 Easy (4 numbers)','4×4 متوسط':'4×4 Medium','4×4 صعب':'4×4 Hard','6×6 سهل (6 أرقام)':'6×6 Easy (6 numbers)','6×6 صعب':'6×6 Hard','9×9 أبطال (سهل)':'9×9 Champions (Easy)','9×9 أبطال (متوسط)':'9×9 Champions (Medium)','9×9 أبطال (تحدٍّ)':'9×9 Champions (Challenge)','السودوكو • المستوى ':'Sudoku • Level ',' — امْلأ المربعات بالأرقام!':' — Fill the squares with numbers!','↩️ تراجع':'↩️ Undo','🔄 جديد':'🔄 New','💡 تلميح (':'💡 Hint (','شطرنج مصغر 5×5 (سهل)':'Mini Chess 5×5 (Easy)','شطرنج مصغر 5×5 (تحدٍّ)':'Mini Chess 5×5 (Challenge)','شطرنج كامل 8×8 (مستوى 1)':'Full Chess 8×8 (Level 1)','شطرنج كامل 8×8 (مستوى 2)':'Full Chess 8×8 (Level 2)','الشطرنج • المستوى ':'Chess • Level ',' • كش مات في خطوة — لغز ':' • Mate in one — Puzzle ','🔄 إعادة':'🔄 Restart','بو يفكر... 💭':'Bo is thinking... 💭','<h3>اختر ترقية البيدق</h3>':'<h3>Choose pawn promotion</h3>'
 };
 const keys=Object.keys(M).sort((a,b)=>b.length-a.length);
+const R={};for(const k of keys){if(M[k]&&!Object.prototype.hasOwnProperty.call(R,M[k]))R[M[k]]=k}
+const reverseKeys=Object.keys(R).sort((a,b)=>b.length-a.length);
 const single={أ:'A',ب:'B',ت:'T',ث:'Th',ج:'J',ح:'H',خ:'Kh',د:'D',ذ:'Dh',ر:'R',ز:'Z',س:'S',ش:'Sh',ص:'S',ض:'D',ط:'T',ظ:'Z',ع:'A',غ:'Gh',ف:'F',ق:'Q',ك:'K',ل:'L',م:'M',ن:'N',ه:'H',و:'W',ي:'Y'};
 function tr(s){
  if(!s)return s;
- if(window.FunWorldI18n&&FunWorldI18n.language!=='en')return s;
+ const lang=window.FunWorldI18n&&FunWorldI18n.language||'ar';
+ if(lang==='ar'){
+   if(Object.prototype.hasOwnProperty.call(R,s))return R[s];
+   let x=s;
+   for(const k of reverseKeys)x=x.split(k).join(R[k]);
+   return x;
+ }
  let x=s;
  for(const k of keys)x=x.split(k).join(M[k]);
- 
  return x.replaceAll('؟','?').replaceAll('،',',').replaceAll('«','“').replaceAll('»','”');
 }
 function walk(root){
