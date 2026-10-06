@@ -82,11 +82,13 @@
     activity.__fwAgeBound=true;
     const initial=Math.max(1,Number(activity.currentLevel)||1);
     activity._fwSelectedLevel=initial;
+    // Keep currentLevel as the activity's real/raw progression level.
+    // Age adaptation must be requested explicitly through effectiveLevel()
+    // or difficulty(); never silently rewrite the level seen by activity code.
     try{
-      Object.defineProperty(activity,'currentLevel',{
-        configurable:true, enumerable:true,
-        get(){return effectiveLevel(this,this._fwSelectedLevel);},
-        set(v){this._fwSelectedLevel=Math.max(1,Number(v)||1);}
+      Object.defineProperty(activity,'effectiveCurrentLevel',{
+        configurable:true, enumerable:false,
+        get(){return effectiveLevel(this,this.currentLevel || this._fwSelectedLevel || 1);}
       });
     }catch(e){}
     return activity;
