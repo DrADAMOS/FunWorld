@@ -549,7 +549,6 @@ window.FunWorld = (function () {
                 s.id = act.id;
                 s.innerHTML = `
                     <div class="levelbar"></div>
-                    <div class="level-info">المستوى 1</div>
                     <div class="instr">${act.educationalObjective || act.description}</div>
                     <div class="qopts"></div>
                 `;
