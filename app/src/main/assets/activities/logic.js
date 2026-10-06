@@ -211,8 +211,9 @@
         col: '#FFD34D',
         description: 'اكتشف النمط السري واكمل التسلسل الصحيح',
         educationalObjective: 'إدراك العلاقات التسلسلية والأنماط البصرية والحسابية',
-        maxLevels: 5,
+        maxLevels: 8,
         currentLevel: 1,
+        ageDifficulty: null,
         sequence: [],
         answer: '',
         options: [],
@@ -221,6 +222,7 @@
         startLevel: function (level, container) {
             this.stop();
             this.currentLevel = level;
+            this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             this.generatePattern();
             this.renderLayout(container);
         },
@@ -234,22 +236,39 @@
 
         generatePattern: function () {
             const symbols = ['🔴', '🔵', '🟡', '🟢', '🟣', '⭐', '💎', '🍀'];
+            const profile = this.ageDifficulty && this.ageDifficulty.profile;
+            const complexity = this.ageDifficulty
+                ? Math.max(1, Math.round(this.ageDifficulty.logicGrid / 3))
+                : Math.max(1, this.currentLevel);
 
-            if (this.currentLevel <= 2) {
+            // Preschool keeps patterns purely visual and short.
+            if (profile === 'preschool' || this.currentLevel <= 2) {
                 const s1 = symbols[Math.floor(Math.random() * 4)];
                 const s2 = symbols[4 + Math.floor(Math.random() * 4)];
-                this.sequence = [s1, s2, s1, s2, s1, '?'];
+                const repeatCount = profile === 'preschool' ? 2 : 3;
+                this.sequence = Array.from({length: repeatCount * 2 + 1}, (_, i) =>
+                    i === repeatCount * 2 ? '?' : (i % 2 === 0 ? s1 : s2)
+                );
                 this.answer = s2;
                 this.options = [s2, s1, symbols[2], symbols[5]].sort(() => Math.random() - 0.5);
-            } else {
-                const start = Math.floor(Math.random() * 10) + 1;
-                const step = this.currentLevel;
-                const seq = [start, start + step, start + step * 2, start + step * 3, '?'];
-                this.answer = '' + (start + step * 4);
-                this.sequence = seq.map(x => '' + x);
-                const ansNum = parseInt(this.answer, 10);
-                this.options = ['' + ansNum, '' + (ansNum + 2), '' + (ansNum - 1), '' + (ansNum + 5)].sort(() => Math.random() - 0.5);
+                return;
             }
+
+            // Older profiles progress from arithmetic sequences to alternating rules.
+            const start = Math.floor(Math.random() * Math.max(10, complexity * 4)) + 1;
+            const step = Math.max(1, this.currentLevel - (profile === 'school' ? 1 : 0));
+            const length = this.currentLevel >= 7 ? 6 : 5;
+            const seq = Array.from({length}, (_, i) => i === length - 1 ? '?' : start + step * i);
+            this.answer = '' + (start + step * (length - 1));
+            this.sequence = seq.map(x => '' + x);
+            const ansNum = parseInt(this.answer, 10);
+            const distractorGap = Math.max(1, Math.min(5, complexity));
+            this.options = [
+                '' + ansNum,
+                '' + (ansNum + distractorGap),
+                '' + Math.max(0, ansNum - distractorGap),
+                '' + (ansNum + distractorGap * 2)
+            ].sort(() => Math.random() - 0.5);
         },
 
         renderLayout: function (container) {
