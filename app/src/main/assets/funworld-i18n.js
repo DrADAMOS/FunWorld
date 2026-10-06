@@ -61,7 +61,7 @@ function replaceSafeArabicTokens(s){return replaceWholeToken(s,M,WORD_KEYS)}
 function replaceSafeEnglishTokens(s){return replaceWholeToken(s,R,REVERSE_KEYS)}
 
 let l='ar';
-try{const v=localStorage.getItem(K);l=S.includes(v)?v:((navigator.language||'').toLowerCase().startsWith('en')?'en':'ar')}catch(e){}
+try{const v=localStorage.getItem(K);l=S.includes(v)?v:'ar'}catch(e){}
 function t(k){return D[l][k]||D.ar[k]||k}
 function translateString(s){
  if(s==null||s==='')return s;
