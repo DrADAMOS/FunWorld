@@ -73,7 +73,7 @@
 
             container.innerHTML = `
                 <style>
-                    .fw-picture{display:inline-flex;width:96px;height:76px;align-items:center;justify-content:center;vertical-align:middle}.fw-picture svg{width:100%;height:100%;display:block}\n                    .alf-card {
+                    .fw-picture{display:inline-flex;width:160px;height:160px;align-items:center;justify-content:center;vertical-align:middle}.fw-picture svg{width:100%;height:100%;display:block}\n                    .alf-card {
                         display:block;
                         width:100%;
                         max-width:460px;
@@ -102,15 +102,15 @@
                         direction:rtl;
                     }
                     .alf-btn .fw-picture-svg {
-                        width:100px;
-                        height:100px;
+                        width:150px;
+                        height:150px;
                         max-width:100%;
-                        flex:0 0 100px;
+                        flex:0 0 150px;
                         margin:0;
                     }
                     .alf-btn {
                         width:100%;
-                        min-height:126px;
+                        min-height:160px;
                         box-sizing:border-box;
                         background:#ffffff;
                         border:3.5px solid #33305A;
