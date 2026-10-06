@@ -341,6 +341,9 @@ window.FunWorld = (function () {
                 console.error('Invalid activity definition', activityDef);
                 return;
             }
+            if (window.FunWorldAge && typeof window.FunWorldAge.bindActivity === 'function') {
+                window.FunWorldAge.bindActivity(activityDef);
+            }
             this.activities.set(activityDef.id, activityDef);
         }
 
@@ -389,14 +392,16 @@ window.FunWorld = (function () {
         }
 
         showVictoryModal(activityId, level, stars = 3, message = 'عمل أسطوري يا بطل!') {
+            const resolvedLevel = currentAttempt && currentAttempt.activityId === activityId
+                ? currentAttempt.level : level;
             const earnedStars = currentAttempt &&
                 currentAttempt.activityId === activityId &&
-                currentAttempt.level === level
+                currentAttempt.level === resolvedLevel
                 ? currentAttempt.stars
                 : Math.max(0, Math.min(3, Number(stars) || 0));
 
             sounds.win();
-            progression.recordLevelCompletion(activityId, level, earnedStars);
+            progression.recordLevelCompletion(activityId, resolvedLevel, earnedStars);
 
             if (typeof showWin === 'function') {
                 const charObj = (typeof CHARS !== 'undefined' && CHARS.length > 0) ? CHARS[0] : null;
@@ -405,7 +410,7 @@ window.FunWorld = (function () {
             }
 
             if (currentAttempt && currentAttempt.activityId === activityId &&
-                currentAttempt.level === level) {
+                currentAttempt.level === resolvedLevel) {
                 currentAttempt = null;
             }
         }
@@ -431,7 +436,7 @@ window.FunWorld = (function () {
             const actData = progression.getActivityData(gameId);
             const declaredMax = actDef && actDef.maxLevels ? actDef.maxLevels : 5;
             const maxLvl = window.FunWorldAge ? window.FunWorldAge.maxLevels(gameId, declaredMax) : declaredMax;
-            const currentLvl = actDef && actDef.currentLevel ? actDef.currentLevel : 1;
+            const currentLvl = actDef && actDef._fwSelectedLevel ? actDef._fwSelectedLevel : (actDef && actDef.currentLevel ? actDef.currentLevel : 1);
 
             container.innerHTML = '';
             for (let l = 1; l <= maxLvl; l++) {
