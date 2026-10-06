@@ -429,7 +429,8 @@ window.FunWorld = (function () {
         renderLevelBar(gameId, container) {
             const actDef = registry.get(gameId);
             const actData = progression.getActivityData(gameId);
-            const maxLvl = actDef && actDef.maxLevels ? actDef.maxLevels : 5;
+            const declaredMax = actDef && actDef.maxLevels ? actDef.maxLevels : 5;
+            const maxLvl = window.FunWorldAge ? window.FunWorldAge.maxLevels(gameId, declaredMax) : declaredMax;
             const currentLvl = actDef && actDef.currentLevel ? actDef.currentLevel : 1;
 
             container.innerHTML = '';
