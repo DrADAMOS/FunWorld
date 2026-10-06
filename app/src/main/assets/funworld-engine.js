@@ -509,8 +509,10 @@ window.FunWorld = (function () {
                 const iconMarkup = window.FunWorld && window.FunWorld.art &&
                     typeof window.FunWorld.art.activityPicture === 'function'
                     ? window.FunWorld.art.activityPicture(act.id, meta.title)
-                    : window.FunWorld.art.picture(act.icon || '❓', meta.title)
-                    : String(act.icon || '❓');
+                    : (window.FunWorld && window.FunWorld.art &&
+                        typeof window.FunWorld.art.picture === 'function'
+                        ? window.FunWorld.art.picture(act.icon || '❓', meta.title)
+                        : String(act.icon || '❓'));
                 b.innerHTML = `
                     <span class="micon">${iconMarkup}</span>
                     <span class="mtxt"><b>${meta.title}</b><small>${meta.description}</small></span>
