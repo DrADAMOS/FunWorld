@@ -1220,9 +1220,8 @@
         // Human is always White; the built-in chess engine controls Black
         // on playable chess levels. Mate-in-1 levels remain puzzle-only.
         isVsAi() {
-            // Level 3/4/7/8 are human-vs-AI; levels 1/2 remain
-            // true two-player (human-vs-human) chess.
-            return this.lv === 3 || this.lv === 4 || this.lv === 7 || this.lv === 8;
+            // Chess is always Human vs AI. The player controls White and Bo controls Black.
+            return true;
         },
 
         start() {
@@ -1831,6 +1830,7 @@
 
             const b = document.createElement('button');
             b.className = 'mcard mc' + (idx % 3 + 1);
+            b.dataset.gameId = g.id;
             b.dataset.cat = g.cat;
             b.style.background = g.col;
             b.innerHTML = '<span class="micon">' + (window.FunWorld && FunWorld.art && typeof FunWorld.art.activityPicture === 'function' ? FunWorld.art.activityPicture(g.id, g.title) : g.icon) + '</span><span class="mtxt"><b>' + g.title + '</b><small>' + g.sub + '</small></span>';
