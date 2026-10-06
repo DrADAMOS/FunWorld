@@ -281,14 +281,18 @@
             return l <= 3 ? 4 : l <= 5 ? 6 : 9;
         },
         getBoxDims() {
-            return this.lv <= 3 ? { r: 2, c: 2 } : this.lv <= 5 ? { r: 2, c: 3 } : { r: 3, c: 3 };
+            const l = window.FunWorldAge ? window.FunWorldAge.effectiveLevel(this.id, this.lv) : this.lv;
+            return l <= 3 ? { r: 2, c: 2 } : l <= 5 ? { r: 2, c: 3 } : { r: 3, c: 3 };
         },
         getCluesCount() {
+            const l = window.FunWorldAge ? window.FunWorldAge.effectiveLevel(this.id, this.lv) : this.lv;
             const counts = [10, 8, 6, 22, 18, 42, 34, 28];
-            return counts[this.lv - 1];
+            return counts[Math.max(1,Math.min(l,counts.length))-1];
         },
 
         start() {
+            const maxAgeLevel = window.FunWorldAge ? window.FunWorldAge.maxLevels(this.id, 8) : 8;
+            this.lv = Math.max(1, Math.min(Number(this.lv) || 1, maxAgeLevel));
             this.pData = loadProgress(STORAGE_KEY_SUDOKU);
             if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,this.lv);
             if (!this.pData.u) this.pData.u = 1;
@@ -368,7 +372,7 @@
                     btn.textContent = (isDone ? '✓ ' : '') + 'المستوى ' + l;
                     btn.onclick = () => {
                         if (typeof sPop === 'function') sPop();
-                        this.lv = l;
+                        this.lv = Math.max(1, Math.min(l, maxAgeLevel));
                         if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,l);
                         this.renderLevels();
                         this.initNewPuzzle();
@@ -1214,6 +1218,8 @@
         },
 
         start() {
+            const maxAgeLevel = window.FunWorldAge ? window.FunWorldAge.maxLevels(this.id, 8) : 8;
+            this.lv = Math.max(1, Math.min(Number(this.lv) || 1, maxAgeLevel));
             this.pData = loadProgress(STORAGE_KEY_CHESS);
             if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,this.lv);
             if (!this.pData.u) this.pData.u = 1;
@@ -1251,7 +1257,7 @@
                     btn.textContent = (isDone ? '✓ ' : '') + 'المستوى ' + l;
                     btn.onclick = () => {
                         if (typeof sPop === 'function') sPop();
-                        this.lv = l;
+                        this.lv = Math.max(1, Math.min(l, maxAgeLevel));
                         if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,l);
                         this.renderLevels();
                         this.initNewGame();
@@ -1580,7 +1586,7 @@
             if (statusBanner) statusBanner.textContent = 'بو يفكر... 💭';
 
             const aiLevel = window.FunWorldAge ? window.FunWorldAge.effectiveLevel(this.id, this.lv) : this.lv;
-            const depth = (aiLevel === 3 || aiLevel === 4) ? 1 : (aiLevel === 7 ? 2 : 3);
+            const depth = aiLevel <= 4 ? 1 : (aiLevel <= 6 ? 2 : 3);
             const currentSession = gameSessionId;
 
             getBestMoveAI(this.board, this.engine, { turn: this.turn, castling: this.castling, enPassant: this.enPassant }, depth, currentSession, (aiMove) => {
