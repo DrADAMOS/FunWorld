@@ -448,7 +448,7 @@ window.FunWorld = (function () {
             for (let l = minLvl; l <= maxLvl; l++) {
                 const btn = document.createElement('button');
                 const isDone = (actData.stars[l - 1] || 0) > 0;
-                const isLocked = l > actData.unlockedLevel;
+                const isLocked = l > Math.max(Number(actData.unlockedLevel) || 1, minLvl);
 
                 btn.className = 'level-btn' + (l === currentLvl ? ' active' : '') + (isDone ? ' done' : '');
                 if (isLocked) {
