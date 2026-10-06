@@ -93,40 +93,25 @@
     function initCategoryTabs() {
         const catTabs = document.getElementById('catTabs');
         if (!catTabs) return;
-        const cards = () => Array.from(document.querySelectorAll('.menu .mcard'));
-        const countEl = document.getElementById('activityCatalogCount');
-        const apply = (cat) => {
-            const allCards = cards();
-            let visible = 0;
-            allCards.forEach(card => {
-                const cardCat = card.dataset.cat || 'brain';
-                const show = cat === 'all' || cardCat === cat;
-                card.style.display = show ? 'flex' : 'none';
-                if (show) visible++;
-            });
-            if (countEl) {
-                const en = window.FunWorldI18n && FunWorldI18n.language === 'en';
-                countEl.textContent = en ? `${visible} ${visible === 1 ? 'activity' : 'activities'}` : `${visible} نشاطًا`;
-            }
-        };
-        // Remove category tabs that have no activities, preventing dead filters.
-        const allCards = cards();
-        catTabs.querySelectorAll('.cat-tab').forEach(btn => {
-            if (btn.dataset.cat === 'all') return;
-            const exists = allCards.some(card => (card.dataset.cat || 'brain') === btn.dataset.cat);
-            btn.hidden = !exists;
-        });
         catTabs.addEventListener('click', (e) => {
             const btn = e.target.closest('.cat-tab');
-            if (!btn || btn.hidden) return;
+            if (!btn) return;
             if (typeof sPop === 'function') sPop();
-            catTabs.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
             btn.classList.add('active');
-            apply(btn.dataset.cat);
+            const cat = btn.dataset.cat;
+            document.querySelectorAll('.menu .mcard').forEach(card => {
+                const cardCat = card.dataset.cat || 'brain';
+                if (cat === 'all' || cardCat === cat) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
             setTimeout(checkGuideCollision, 50);
         });
-        apply('all');
     }
+
     /* ==========================================================================
        1) SUDOKU ENGINE & UI WITH PERSISTENCE
        ========================================================================== */
@@ -277,31 +262,24 @@
         seconds: 0,
 
         getN() {
-            const l = window.FunWorldAge ? window.FunWorldAge.effectiveLevel(this.id, this.lv) : this.lv;
-            return l <= 3 ? 4 : l <= 5 ? 6 : 9;
+            return this.lv <= 3 ? 4 : this.lv <= 5 ? 6 : 9;
         },
         getBoxDims() {
-            const l = window.FunWorldAge ? window.FunWorldAge.effectiveLevel(this.id, this.lv) : this.lv;
-            return l <= 3 ? { r: 2, c: 2 } : l <= 5 ? { r: 2, c: 3 } : { r: 3, c: 3 };
+            return this.lv <= 3 ? { r: 2, c: 2 } : this.lv <= 5 ? { r: 2, c: 3 } : { r: 3, c: 3 };
         },
         getCluesCount() {
-            const l = window.FunWorldAge ? window.FunWorldAge.effectiveLevel(this.id, this.lv) : this.lv;
             const counts = [10, 8, 6, 22, 18, 42, 34, 28];
-            return counts[Math.max(1,Math.min(l,counts.length))-1];
+            return counts[this.lv - 1];
         },
 
         start() {
-            const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(this.id, 8) : {min:1,max:8};
-            this.lv = Math.max(bounds.min, Math.min(Number(this.lv) || 1, bounds.max));
             this.pData = loadProgress(STORAGE_KEY_SUDOKU);
-            if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,this.lv);
             if (!this.pData.u) this.pData.u = 1;
             if (!this.pData.d) this.pData.d = [];
 
             this.renderLevels();
 
-            const savedAllowed = !window.FunWorldAge || window.FunWorldAge.levelBounds(this.id, 8).min <= this.pData.savedPuzzle?.lv && this.pData.savedPuzzle?.lv <= window.FunWorldAge.levelBounds(this.id, 8).max;
-            if (this.pData.savedPuzzle && savedAllowed && this.pData.savedPuzzle.lv === this.lv && this.pData.savedPuzzle.boardState.includes(0)) {
+            if (this.pData.savedPuzzle && this.pData.savedPuzzle.lv === this.lv && this.pData.savedPuzzle.boardState.includes(0)) {
                 this.resumeSavedPuzzle();
             } else {
                 this.initNewPuzzle();
@@ -360,13 +338,11 @@
             const bar = this.el.querySelector('.levelbar');
             const info = this.el.querySelector('.level-info');
             bar.innerHTML = '';
-            const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(this.id, 8) : {min:1,max:8};
-            const maxAgeLevel = bounds.max;
-            for (let l = bounds.min; l <= maxAgeLevel; l++) {
+            for (let l = 1; l <= 8; l++) {
                 const btn = document.createElement('button');
                 const isDone = this.pData.d.includes(l);
                 btn.className = 'level-btn' + (l === this.lv ? ' active' : '') + (isDone ? ' done' : '');
-                if (l > Math.max(Number(this.pData.u) || 1, bounds.min)) {
+                if (l > this.pData.u) {
                     btn.classList.add('locked');
                     btn.textContent = '🔒 ' + l;
                     btn.disabled = true;
@@ -374,8 +350,7 @@
                     btn.textContent = (isDone ? '✓ ' : '') + 'المستوى ' + l;
                     btn.onclick = () => {
                         if (typeof sPop === 'function') sPop();
-                        this.lv = Math.max(bounds.min, Math.min(l, maxAgeLevel));
-                        if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,l);
+                        this.lv = l;
                         this.renderLevels();
                         this.initNewPuzzle();
                     };
@@ -425,7 +400,6 @@
         renderUI() {
             const container = this.el.querySelector('.qopts');
             container.innerHTML = '';
-            this.renderModePicker(container);
 
             const N = this.getN();
             const box = this.getBoxDims();
@@ -629,7 +603,6 @@
                 this.boardState[idx] = num;
                 this.notesState[idx].clear();
                 if (num !== 0) {
-                    if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(num === this.solutionState[idx]);
                     if (typeof sGood === 'function') sGood();
                 } else {
                     if (typeof sPop === 'function') sPop();
@@ -677,9 +650,7 @@
             if (typeof burst === 'function') burst(box.left + box.width / 2, box.top + box.height / 2, 60, 1.2);
             if (typeof say === 'function') say('برافو! حَلَلْتَ السودوكو بنجاح!');
 
-            if (window.FunWorld && FunWorld.ui && FunWorld.ui.showVictoryModal) {
-                FunWorld.ui.showVictoryModal(this.id, this.lv, 3, 'حلَلْتَ ألغاز السودوكو بالكامل!');
-            } else if (typeof showWin === 'function') {
+            if (typeof showWin === 'function') {
                 const charObj = (typeof CHARS !== 'undefined' && CHARS.length > 0) ? CHARS[0] : null;
                 showWin('أحسنت يا بطل!', 'حلَلْتَ ألغاز السودوكو بالكامل!', charObj, 3);
             }
@@ -762,20 +733,15 @@
             ];
         }
 
-        function cloneBoard(board) {
-            return board.map(row => [...row]);
+        function cloneBoard(b) {
+            return b.map(row => [...row]);
         }
 
-        function cloneState(state) {
+        function cloneState(st) {
             return {
-                turn: state.turn,
-                castling: {
-                    wK: !!state.castling?.wK,
-                    wQ: !!state.castling?.wQ,
-                    bK: !!state.castling?.bK,
-                    bQ: !!state.castling?.bQ
-                },
-                enPassant: state.enPassant ? { r: state.enPassant.r, c: state.enPassant.c } : null
+                turn: st.turn,
+                castling: { wK: st.castling.wK, wQ: st.castling.wQ, bK: st.castling.bK, bQ: st.castling.bQ },
+                enPassant: st.enPassant ? { r: st.enPassant.r, c: st.enPassant.c } : null
             };
         }
 
@@ -783,16 +749,13 @@
             return r >= 0 && r < R_COUNT && c >= 0 && c < C_COUNT;
         }
 
-        // Attack maps are deliberately separate from ordinary move legality.
-        // An attack exists even when the target square contains the enemy king.
-        // This is essential for check, king adjacency, pins, and castling safety.
         function isAttacked(board, r, c, attackerColor) {
             for (let tr = 0; tr < R_COUNT; tr++) {
                 for (let tc = 0; tc < C_COUNT; tc++) {
                     const p = board[tr][tc];
                     if (p && p[0] === attackerColor) {
-                        const attacks = getPseudoMoves(board, tr, tc, true, null);
-                        if (attacks.some(m => m.toR === r && m.toC === c)) return true;
+                        const moves = getPseudoMoves(board, tr, tc, true, null);
+                        if (moves.some(m => m.toR === r && m.toC === c)) return true;
                     }
                 }
             }
@@ -800,10 +763,10 @@
         }
 
         function findKing(board, color) {
-            const kingCode = color + 'K';
+            const kStr = color + 'K';
             for (let r = 0; r < R_COUNT; r++) {
                 for (let c = 0; c < C_COUNT; c++) {
-                    if (board[r][c] === kingCode) return { r, c };
+                    if (board[r][c] === kStr) return { r, c };
                 }
             }
             return null;
@@ -812,14 +775,14 @@
         function isInCheck(board, color) {
             const king = findKing(board, color);
             if (!king) return false;
-            return isAttacked(board, king.r, king.c, color === 'w' ? 'b' : 'w');
+            const enemyColor = color === 'w' ? 'b' : 'w';
+            return isAttacked(board, king.r, king.c, enemyColor);
         }
 
         function getPseudoMoves(board, r, c, attacksOnly, state) {
             const moves = [];
-            const p = board[r]?.[c];
+            const p = board[r][c];
             if (!p) return moves;
-
             const color = p[0];
             const type = p[1];
             const enemy = color === 'w' ? 'b' : 'w';
@@ -828,68 +791,47 @@
                 const dir = color === 'w' ? -1 : 1;
                 const startRank = color === 'w' ? R_COUNT - 2 : 1;
 
-                // Pawn attacks are diagonal regardless of whether a piece occupies
-                // the target square. Never include forward squares in the attack map.
-                for (const dc of [-1, 1]) {
-                    const tr = r + dir;
-                    const tc = c + dc;
-                    if (!isOnBoard(tr, tc)) continue;
-
-                    if (attacksOnly) {
-                        moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
-                    } else {
-                        const target = board[tr][tc];
-                        if (target && target[0] === enemy && target[1] !== 'K') {
-                            moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
-                        } else if (
-                            state?.enPassant &&
-                            state.enPassant.r === tr &&
-                            state.enPassant.c === tc &&
-                            board[r]?.[tc] === enemy + 'P'
-                        ) {
-                            moves.push({ fromR: r, fromC: c, toR: tr, toC: tc, isEnPassant: true });
-                        }
-                    }
-                }
-
                 if (!attacksOnly) {
                     const fr = r + dir;
                     if (isOnBoard(fr, c) && !board[fr][c]) {
                         moves.push({ fromR: r, fromC: c, toR: fr, toC: c });
-
                         if (variant === 'standard' && r === startRank) {
                             const f2r = r + 2 * dir;
                             if (isOnBoard(f2r, c) && !board[f2r][c]) {
-                                moves.push({
-                                    fromR: r, fromC: c, toR: f2r, toC: c,
-                                    isDoublePawn: true
-                                });
+                                moves.push({ fromR: r, fromC: c, toR: f2r, toC: c, isDoublePawn: true });
                             }
                         }
                     }
                 }
+
+                for (const dc of [-1, 1]) {
+                    const cr = r + dir;
+                    const cc = c + dc;
+                    if (isOnBoard(cr, cc)) {
+                        const target = board[cr][cc];
+                        if (target && target[0] === enemy && target[1] !== 'K') {
+                            moves.push({ fromR: r, fromC: c, toR: cr, toC: cc });
+                        } else if (state && state.enPassant && state.enPassant.r === cr && state.enPassant.c === cc) {
+                            moves.push({ fromR: r, fromC: c, toR: cr, toC: cc, isEnPassant: true });
+                        }
+                    }
+                }
             } else if (type === 'N') {
-                const offsets = [
-                    [-2, -1], [-2, 1], [-1, -2], [-1, 2],
-                    [1, -2], [1, 2], [2, -1], [2, 1]
-                ];
+                const offsets = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
                 for (const [dr, dc] of offsets) {
                     const tr = r + dr;
                     const tc = c + dc;
-                    if (!isOnBoard(tr, tc)) continue;
-                    const target = board[tr][tc];
-                    if (attacksOnly || !target || (target[0] === enemy && target[1] !== 'K')) {
-                        moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
+                    if (isOnBoard(tr, tc)) {
+                        const target = board[tr][tc];
+                        if (!target || (target[0] === enemy && target[1] !== 'K')) {
+                            moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
+                        }
                     }
                 }
             } else if (type === 'B' || type === 'R' || type === 'Q') {
                 const dirs = [];
-                if (type === 'B' || type === 'Q') {
-                    dirs.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
-                }
-                if (type === 'R' || type === 'Q') {
-                    dirs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
-                }
+                if (type === 'B' || type === 'Q') dirs.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
+                if (type === 'R' || type === 'Q') dirs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
 
                 for (const [dr, dc] of dirs) {
                     let tr = r + dr;
@@ -899,10 +841,7 @@
                         if (!target) {
                             moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
                         } else {
-                            // In attack mode the first occupied square is attacked,
-                            // including an enemy king. In move mode the king itself
-                            // remains uncapturable.
-                            if (attacksOnly || (target[0] === enemy && target[1] !== 'K')) {
+                            if (target[0] === enemy && target[1] !== 'K') {
                                 moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
                             }
                             break;
@@ -912,52 +851,34 @@
                     }
                 }
             } else if (type === 'K') {
-                const dirs = [
-                    [-1, -1], [-1, 0], [-1, 1],
-                    [0, -1], [0, 1],
-                    [1, -1], [1, 0], [1, 1]
-                ];
+                const dirs = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
                 for (const [dr, dc] of dirs) {
                     const tr = r + dr;
                     const tc = c + dc;
-                    if (!isOnBoard(tr, tc)) continue;
-                    const target = board[tr][tc];
-                    if (attacksOnly || !target || (target[0] === enemy && target[1] !== 'K')) {
-                        moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
+                    if (isOnBoard(tr, tc)) {
+                        const target = board[tr][tc];
+                        if (!target || (target[0] === enemy && target[1] !== 'K')) {
+                            moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
+                        }
                     }
                 }
 
-                if (!attacksOnly && variant === 'standard' && state?.castling) {
-                    const enemyColor = enemy;
-
-                    // King must be on its original rank/file and not currently in check.
-                    const homeRank = color === 'w' ? 7 : 0;
-                    if (r === homeRank && c === 4 && !isAttacked(board, r, c, enemyColor)) {
+                if (!attacksOnly && variant === 'standard' && state && state.castling) {
+                    const enemyColor = color === 'w' ? 'b' : 'w';
+                    if (!isAttacked(board, r, c, enemyColor)) {
                         const canK = color === 'w' ? state.castling.wK : state.castling.bK;
-                        const canQ = color === 'w' ? state.castling.wQ : state.castling.bQ;
-
-                        const rookK = board[homeRank][7] === color + 'R';
-                        if (
-                            canK && rookK &&
-                            !board[homeRank][5] && !board[homeRank][6] &&
-                            !isAttacked(board, homeRank, 5, enemyColor) &&
-                            !isAttacked(board, homeRank, 6, enemyColor)
-                        ) {
-                            moves.push({
-                                fromR: r, fromC: c, toR: homeRank, toC: 6, isCastleK: true
-                            });
+                        const hasRookK = board[r][7] === (color + 'R');
+                        if (canK && hasRookK && !board[r][5] && !board[r][6]) {
+                            if (!isAttacked(board, r, 5, enemyColor) && !isAttacked(board, r, 6, enemyColor)) {
+                                moves.push({ fromR: r, fromC: c, toR: r, toC: 6, isCastleK: true });
+                            }
                         }
-
-                        const rookQ = board[homeRank][0] === color + 'R';
-                        if (
-                            canQ && rookQ &&
-                            !board[homeRank][1] && !board[homeRank][2] && !board[homeRank][3] &&
-                            !isAttacked(board, homeRank, 3, enemyColor) &&
-                            !isAttacked(board, homeRank, 2, enemyColor)
-                        ) {
-                            moves.push({
-                                fromR: r, fromC: c, toR: homeRank, toC: 2, isCastleQ: true
-                            });
+                        const canQ = color === 'w' ? state.castling.wQ : state.castling.bQ;
+                        const hasRookQ = board[r][0] === (color + 'R');
+                        if (canQ && hasRookQ && !board[r][1] && !board[r][2] && !board[r][3]) {
+                            if (!isAttacked(board, r, 3, enemyColor) && !isAttacked(board, r, 2, enemyColor)) {
+                                moves.push({ fromR: r, fromC: c, toR: r, toC: 2, isCastleQ: true });
+                            }
                         }
                     }
                 }
@@ -968,34 +889,27 @@
 
         function applyMove(board, move, promoPiece, state) {
             const nextB = cloneBoard(board);
-            const p = nextB[move.fromR]?.[move.fromC];
-            if (!p) return { nextB, nextState: state ? cloneState(state) : {
-                turn: 'w',
-                castling: { wK: true, wQ: true, bK: true, bQ: true },
-                enPassant: null
-            } };
-
+            const p = nextB[move.fromR][move.fromC];
             nextB[move.fromR][move.fromC] = null;
 
             if (move.isEnPassant) {
-                const capturedRow = move.fromR;
-                nextB[capturedRow][move.toC] = null;
+                const enemyPawnRow = move.fromR;
+                nextB[enemyPawnRow][move.toC] = null;
             } else if (move.isCastleK) {
-                const homeRank = move.fromR;
-                nextB[homeRank][5] = nextB[homeRank][7];
-                nextB[homeRank][7] = null;
+                const r = move.fromR;
+                nextB[r][5] = nextB[r][7];
+                nextB[r][7] = null;
             } else if (move.isCastleQ) {
-                const homeRank = move.fromR;
-                nextB[homeRank][3] = nextB[homeRank][0];
-                nextB[homeRank][0] = null;
+                const r = move.fromR;
+                nextB[r][3] = nextB[r][0];
+                nextB[r][0] = null;
             }
 
             let finalPiece = p;
-            if (p[1] === 'P') {
+            if (p && p[1] === 'P') {
                 const promoRank = p[0] === 'w' ? 0 : R_COUNT - 1;
                 if (move.toR === promoRank) {
-                    const choice = ['Q', 'R', 'B', 'N'].includes(promoPiece) ? promoPiece : 'Q';
-                    finalPiece = p[0] + choice;
+                    finalPiece = p[0] + (promoPiece || 'Q');
                 }
             }
             nextB[move.toR][move.toC] = finalPiece;
@@ -1005,16 +919,11 @@
                 castling: { wK: true, wQ: true, bK: true, bQ: true },
                 enPassant: null
             };
-            nextState.turn = p[0] === 'w' ? 'b' : 'w';
 
-            if (p === 'wK') {
-                nextState.castling.wK = false;
-                nextState.castling.wQ = false;
-            }
-            if (p === 'bK') {
-                nextState.castling.bK = false;
-                nextState.castling.bQ = false;
-            }
+            nextState.turn = (p && p[0] === 'w') ? 'b' : 'w';
+
+            if (p === 'wK') { nextState.castling.wK = false; nextState.castling.wQ = false; }
+            if (p === 'bK') { nextState.castling.bK = false; nextState.castling.bQ = false; }
             if (p === 'wR') {
                 if (move.fromR === 7 && move.fromC === 7) nextState.castling.wK = false;
                 if (move.fromR === 7 && move.fromC === 0) nextState.castling.wQ = false;
@@ -1024,18 +933,16 @@
                 if (move.fromR === 0 && move.fromC === 0) nextState.castling.bQ = false;
             }
 
-            // Capturing a rook on its original square removes that side's right.
             if (move.toR === 7 && move.toC === 7) nextState.castling.wK = false;
             if (move.toR === 7 && move.toC === 0) nextState.castling.wQ = false;
             if (move.toR === 0 && move.toC === 7) nextState.castling.bK = false;
             if (move.toR === 0 && move.toC === 0) nextState.castling.bQ = false;
 
-            nextState.enPassant = null;
             if (move.isDoublePawn) {
-                nextState.enPassant = {
-                    r: (move.fromR + move.toR) / 2,
-                    c: move.fromC
-                };
+                const epRow = (move.fromR + move.toR) / 2;
+                nextState.enPassant = { r: epRow, c: move.fromC };
+            } else {
+                nextState.enPassant = null;
             }
 
             return { nextB, nextState };
@@ -1046,13 +953,13 @@
             for (let r = 0; r < R_COUNT; r++) {
                 for (let c = 0; c < C_COUNT; c++) {
                     const p = board[r][c];
-                    if (!p || p[0] !== color) continue;
-
-                    const pseudo = getPseudoMoves(board, r, c, false, state);
-                    for (const move of pseudo) {
-                        const { nextB } = applyMove(board, move, 'Q', state);
-                        if (!isInCheck(nextB, color)) {
-                            legal.push(move);
+                    if (p && p[0] === color) {
+                        const pseudo = getPseudoMoves(board, r, c, false, state);
+                        for (const m of pseudo) {
+                            const { nextB } = applyMove(board, m, 'Q', state);
+                            if (!isInCheck(nextB, color)) {
+                                legal.push(m);
+                            }
                         }
                     }
                 }
@@ -1096,18 +1003,13 @@
             }
 
             function minimax(b, st, d, alpha, beta, isMax) {
+                if (d === 0) return evaluateChessBoard(b, engine);
                 const turnColor = st.turn;
                 const moves = engine.getLegalMoves(b, turnColor, st);
                 if (moves.length === 0) {
-                    if (engine.isInCheck(b, turnColor)) {
-                        // The side to move is checkmated. Evaluation is from White's
-                        // perspective, so White wants this large positive and Black
-                        // wants this large negative. Prefer quicker mates.
-                        return turnColor === 'w' ? -150000 - d : 150000 + d;
-                    }
+                    if (engine.isInCheck(b, turnColor)) return isMax ? -15000 : 15000;
                     return 0; // Stalemate
                 }
-                if (d === 0) return evaluateChessBoard(b, engine);
 
                 if (isMax) {
                     let maxEval = -99999;
@@ -1215,47 +1117,13 @@
         puzzleIdx: 0,
         isAiBusy: false,
         promoMove: null,
-        mode:
-        (function(){ try { return localStorage.getItem('funworld_chess_mode') === 'hvh' ? 'hvh' : 'ai'; } catch(e) { return 'ai'; } })(),
 
         getVariant() {
             return (this.lv === 3 || this.lv === 4) ? 'mini' : 'standard';
         },
 
-        isVsAi() {
-            return this.mode === 'ai';
-        },
-
-        setMode(mode) {
-            if (mode !== 'ai' && mode !== 'hvh') return;
-            this.mode = mode;
-            try { localStorage.setItem('funworld_chess_mode', mode); } catch(e) {}
-            if (typeof sPop === 'function') sPop();
-            this.initNewGame();
-        },
-
-        renderModePicker(container) {
-            if (this.lv === 5 || this.lv === 6) return;
-            const picker = document.createElement('div');
-            picker.className = 'chs-mode-picker';
-            picker.innerHTML =
-                '<div class="chs-mode-title">اختر طريقة اللعب</div>' +
-                '<div class="chs-mode-options">' +
-                '<button type="button" class="chs-mode-option" data-mode="hvh"><span class="chs-mode-icon">👥</span><span>لاعب ⚔ لاعب</span></button>' +
-                '<button type="button" class="chs-mode-option" data-mode="ai"><span class="chs-mode-icon">👤🤖</span><span>لاعب ⚔ AI</span></button>' +
-                '</div>';
-            picker.querySelectorAll('.chs-mode-option').forEach(btn => {
-                if (btn.dataset.mode === this.mode) btn.classList.add('active');
-                btn.onclick = () => this.setMode(btn.dataset.mode);
-            });
-            container.appendChild(picker);
-        },
-
         start() {
-            const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(this.id, 8) : {min:1,max:8};
-            this.lv = Math.max(bounds.min, Math.min(Number(this.lv) || 1, bounds.max));
             this.pData = loadProgress(STORAGE_KEY_CHESS);
-            if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,this.lv);
             if (!this.pData.u) this.pData.u = 1;
             if (!this.pData.d) this.pData.d = [];
 
@@ -1278,9 +1146,7 @@
             const bar = this.el.querySelector('.levelbar');
             const info = this.el.querySelector('.level-info');
             bar.innerHTML = '';
-            const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(this.id, 8) : {min:1,max:8};
-            const maxAgeLevel = bounds.max;
-            for (let l = bounds.min; l <= maxAgeLevel; l++) {
+            for (let l = 1; l <= 8; l++) {
                 const btn = document.createElement('button');
                 const isDone = this.pData.d.includes(l);
                 btn.className = 'level-btn' + (l === this.lv ? ' active' : '') + (isDone ? ' done' : '');
@@ -1292,8 +1158,7 @@
                     btn.textContent = (isDone ? '✓ ' : '') + 'المستوى ' + l;
                     btn.onclick = () => {
                         if (typeof sPop === 'function') sPop();
-                        this.lv = Math.max(1, Math.min(l, maxAgeLevel));
-                        if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,l);
+                        this.lv = l;
                         this.renderLevels();
                         this.initNewGame();
                     };
@@ -1372,7 +1237,7 @@
             const statusBanner = document.createElement('div');
             statusBanner.className = 'chs-status-banner';
             statusBanner.id = 'chsStatus';
-            statusBanner.textContent = this.isVsAi() ? 'أنت الأبيض • بو هو الأسود' : 'دور الأبيض';
+            statusBanner.textContent = 'دور الأبيض';
             container.appendChild(statusBanner);
 
             // Board Markup
@@ -1478,51 +1343,26 @@
             if (isCheck) {
                 statusBanner.textContent = 'كش ملك! دور ' + (this.turn === 'w' ? 'الأبيض' : 'الأسود');
                 if (typeof sBad === 'function') sBad();
-            } else if (this.isVsAi() && this.turn === 'b') {
-                statusBanner.textContent = 'دور بو (الأسود) • يفكر... 💭';
             } else {
-                statusBanner.textContent = this.isVsAi() ? 'دورك (الأبيض)' : 'دور ' + (this.turn === 'w' ? 'الأبيض' : 'الأسود');
+                statusBanner.textContent = 'دور ' + (this.turn === 'w' ? 'الأبيض' : 'الأسود');
             }
         },
 
         onSquareClick(r, c) {
             if (this.isAiBusy) return;
 
-            // In human-vs-AI mode the user can only move White.
-            if (this.isVsAi() && this.turn !== 'w') return;
+            if ((this.lv === 3 || this.lv === 4 || this.lv === 7 || this.lv === 8) && this.turn !== 'w') return;
 
             const piece = this.board[r][c];
 
             if (this.selectedSq) {
                 const move = this.legalDestinations.find(m => m.toR === r && m.toC === c);
                 if (move) {
-                    if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(true);
                     this.makeMove(move);
                     return;
                 }
-
-                // Selecting/reselecting one of our own pieces is navigation,
-                // not an illegal move attempt and must not cost a star.
-                if (piece && piece[0] === this.turn) {
-                    if (typeof sPop === 'function') sPop();
-                    this.selectedSq = { r, c };
-                    this.legalDestinations = this.engine.getLegalMoves(this.board, this.turn, {
-                        castling: this.castling,
-                        enPassant: this.enPassant
-                    }).filter(m => m.fromR === r && m.fromC === c);
-                    this.renderUI();
-                    return;
-                }
-
-                // Only a genuine illegal destination counts as a wrong answer.
-                if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(false);
-                this.selectedSq = null;
-                this.legalDestinations = [];
-                this.renderUI();
-                return;
             }
 
-            // Merely selecting a piece is not an answer attempt.
             if (piece && piece[0] === this.turn) {
                 if (typeof sPop === 'function') sPop();
                 this.selectedSq = { r, c };
@@ -1594,9 +1434,7 @@
                     if (this.puzzleIdx >= puzzleList.length) {
                         this.onGameEnd('w');
                     } else {
-                        const puzzleSession = gameSessionId;
                         setTimeout(() => {
-                            if (puzzleSession !== gameSessionId) return;
                             const pz = puzzleList[this.puzzleIdx];
                             this.board = this.engine.cloneBoard(pz.board);
                             this.turn = pz.turn;
@@ -1613,8 +1451,7 @@
                 }
             }
 
-            // After every valid White move, immediately hand the turn to the AI.
-            if (this.isVsAi() && this.turn === 'b') {
+            if ((this.lv === 3 || this.lv === 4 || this.lv === 7 || this.lv === 8) && this.turn === 'b') {
                 this.triggerAiMove();
             }
         },
@@ -1624,15 +1461,14 @@
             const statusBanner = this.el.querySelector('#chsStatus');
             if (statusBanner) statusBanner.textContent = 'بو يفكر... 💭';
 
-            const aiLevel = window.FunWorldAge ? window.FunWorldAge.effectiveLevel(this.id, this.lv) : this.lv;
-            const depth = aiLevel <= 4 ? 1 : (aiLevel <= 6 ? 2 : 3);
+            const depth = (this.lv === 3 || this.lv === 4) ? 1 : (this.lv === 7 ? 2 : 3);
             const currentSession = gameSessionId;
 
             getBestMoveAI(this.board, this.engine, { turn: this.turn, castling: this.castling, enPassant: this.enPassant }, depth, currentSession, (aiMove) => {
                 if (currentSession !== gameSessionId) return;
                 this.isAiBusy = false;
                 if (aiMove) {
-                    this.makeMove(aiMove, 'Q');
+                    this.makeMove(aiMove);
                 }
             });
         },
@@ -1641,7 +1477,7 @@
             if (this.history.length === 0 || this.isAiBusy) return;
             if (typeof sPop === 'function') sPop();
 
-            const isVsAi = this.isVsAi();
+            const isVsAi = (this.lv === 3 || this.lv === 4 || this.lv === 7 || this.lv === 8);
             const steps = (isVsAi && this.history.length >= 2) ? 2 : 1;
 
             for (let i = 0; i < steps; i++) {
@@ -1706,9 +1542,7 @@
                 if (typeof burst === 'function') burst(box.left + box.width / 2, box.top + box.height / 2, 60, 1.2);
                 if (typeof say === 'function') say('برافو! انتصرت في الشطرنج!');
 
-                if (window.FunWorld && FunWorld.ui && FunWorld.ui.showVictoryModal) {
-                    FunWorld.ui.showVictoryModal(this.id, this.lv, 3, 'انتصرت في الشطرنج ببراعة!');
-                } else if (typeof showWin === 'function') {
+                if (typeof showWin === 'function') {
                     const charObj = (typeof CHARS !== 'undefined' && CHARS.length > 0) ? CHARS[0] : null;
                     showWin('أحسنت يا بطل!', 'انتصرت في الشطرنج ببراعة!', charObj, 3);
                 }
@@ -1858,10 +1692,9 @@
 
             const b = document.createElement('button');
             b.className = 'mcard mc' + (idx % 3 + 1);
-            b.dataset.gameId = g.id;
             b.dataset.cat = g.cat;
             b.style.background = g.col;
-            b.innerHTML = '<span class="micon">' + (window.FunWorld && FunWorld.art && typeof FunWorld.art.activityPicture === 'function' ? FunWorld.art.activityPicture(g.id, g.title) : g.icon) + '</span><span class="mtxt"><b>' + g.title + '</b><small>' + g.sub + '</small></span>';
+            b.innerHTML = '<span class="micon" style="font-size:34px">' + g.icon + '</span><span class="mtxt"><b>' + g.title + '</b><small>' + g.sub + '</small></span>';
             b.onclick = () => {
                 if (typeof sPop === 'function') sPop();
                 if (typeof go === 'function') go(g.id);
@@ -1869,30 +1702,8 @@
             menu.appendChild(b);
         });
 
-
-        function refreshAgeVisibility(){
-            const age=window.FunWorldAge;
-            if(!age) return;
-            menu.querySelectorAll('.mcard[data-game-id]').forEach(card=>{
-                const visible=age.isActivityAvailable(card.dataset.gameId);
-                card.hidden=!visible;
-                card.style.display=visible?'':'none';
-            });
-        }
-        refreshAgeVisibility();
-        window.addEventListener('funworld:agechange',()=>{
-            refreshAgeVisibility();
-            const activeId=document.querySelector('.screen.active')?.id;
-            GAMES2.forEach(g=>{
-                if(g.id!==activeId) return;
-                if(!window.FunWorldAge.isActivityAvailable(g.id)){
-                    if(typeof go==='function') go('home');
-                    return;
-                }
-                // Re-enter the selected age's content tier immediately.
-                if(g.start) g.start();
-            });
-        });
+        // Initialize category filters AFTER all dynamic game cards exist.
+        initCategoryTabs();
 
         if (typeof go === 'function') {
             const previousGo = go;
