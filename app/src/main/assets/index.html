@@ -608,6 +608,7 @@
 
     /* ============ التنقل والمستويات ============ */
     const backBtn=$('backBtn'),hudTitle=$('hudTitle');
+    const fwLegacyTr=(s)=>window.FunWorldI18n&&FunWorldI18n.translateText?FunWorldI18n.translateText(String(s)):String(s);
     const IC_BACK='<svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 5l7 7-7 7" stroke="#33305A" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     backBtn.innerHTML=IC_BACK;
     let cur='home';
@@ -627,7 +628,7 @@
         if(level===window[game+'Level'])b.classList.add('active');
         if(completed[game].has(level))b.classList.add('done');
         if(level>unlocked[game]){b.classList.add('locked');b.textContent='🔒 '+level;b.disabled=true;}
-        else{b.textContent=(completed[game].has(level)?'✓ ':'')+'المستوى '+level;b.onclick=()=>selectLevel(game,level);}
+        else{b.textContent=(completed[game].has(level)?'✓ ':'')+fwLegacyTr('المستوى')+' '+level;b.onclick=()=>selectLevel(game,level);}
         target.appendChild(b);
       });
     }
@@ -637,14 +638,14 @@
       levelButtons(game,map[game]);
       const l=window[game+'Level']||1;
       const desc=game==='puzzle'?['3×3','3×3 سريع','4×4','4×4 أصعب','5×5 تحدٍ كبير'][l-1]:game==='match'?[4,5,6,8,10][l-1]+' أزواج':[6,6,9,9,12][l-1]+' أسئلة';
-      info[game].textContent='المستوى '+l+' • '+desc;
+      info[game].textContent=fwLegacyTr('المستوى')+' '+l+' • '+fwLegacyTr(desc);
     }
     function selectLevel(game,level){
       if(level>unlocked[game])return;
       window[game+'Level']=level;renderLevels(game);startLegacyAttempt(game,level);
-      if(game==='puzzle'){pzNew();say('المستوى '+level+' — هيا نرتب الصورة!');}
-      if(game==='match'){mtNew();say('المستوى '+level+' — ابحث عن الأزواج!');}
-      if(game==='guess'){gsNew();say('المستوى '+level+' — من الشخصية؟');}
+      if(game==='puzzle'){pzNew();say(fwLegacyTr('المستوى')+' '+level+' — '+fwLegacyTr('هيا نرتب الصورة!'));}
+      if(game==='match'){mtNew();say(fwLegacyTr('المستوى')+' '+level+' — '+fwLegacyTr('ابحث عن الأزواج!'));}
+      if(game==='guess'){gsNew();say(fwLegacyTr('المستوى')+' '+level+' — '+fwLegacyTr('من الشخصية؟'));}
     }
     function go(id){
      cur=id;
@@ -652,10 +653,10 @@
      document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
      backBtn.classList.toggle('hidden',id==='home');
      hudTitle.classList.toggle('hidden',id==='home');
-     hudTitle.textContent={puzzle:'البازل',match:'المطابقة',guess:'مَن أنا؟'}[id]||'';
-     if(id==='puzzle'){window.puzzleLevel=unlocked.puzzle;renderLevels('puzzle');startLegacyAttempt('puzzle',window.puzzleLevel);pzNew();say('اختر المستوى ثم رتّب الصورة!');}
-     if(id==='match'){window.matchLevel=unlocked.match;renderLevels('match');startLegacyAttempt('match',window.matchLevel);mtNew();say('اختر المستوى ثم ابحث عن الأزواج!');}
-     if(id==='guess'){window.guessLevel=unlocked.guess;renderLevels('guess');startLegacyAttempt('guess',window.guessLevel);gsNew();say('اختر المستوى ثم اعرف الشخصية!');}
+     hudTitle.textContent=fwLegacyTr(({puzzle:'البازل',match:'المطابقة',guess:'مَن أنا؟'}[id]||''));
+     if(id==='puzzle'){window.puzzleLevel=unlocked.puzzle;renderLevels('puzzle');startLegacyAttempt('puzzle',window.puzzleLevel);pzNew();say(fwLegacyTr('اختر المستوى ثم رتّب الصورة!'));}
+     if(id==='match'){window.matchLevel=unlocked.match;renderLevels('match');startLegacyAttempt('match',window.matchLevel);mtNew();say(fwLegacyTr('اختر المستوى ثم ابحث عن الأزواج!'));}
+     if(id==='guess'){window.guessLevel=unlocked.guess;renderLevels('guess');startLegacyAttempt('guess',window.guessLevel);gsNew();say(fwLegacyTr('اختر المستوى ثم اعرف الشخصية!'));}
      if(id==='home')say('أهلاً! اختر لعبة وهيا نلعب');
     }
     document.querySelectorAll('.mcard').forEach(b=>b.addEventListener('click',()=>{sPop();go(b.dataset.go);}));
