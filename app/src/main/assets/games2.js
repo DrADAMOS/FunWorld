@@ -449,16 +449,6 @@
             const ctrlBar = document.createElement('div');
             ctrlBar.className = 'g2-controls';
 
-            const modeBtn = document.createElement('button');
-            modeBtn.className = 'g2-btn';
-            modeBtn.innerHTML = this.gameMode === 'ai' ? '🤖 ضد بو' : '👥 لاعبان';
-            modeBtn.onclick = () => {
-                if (this.isAiBusy) return;
-                this.gameMode = this.gameMode === 'ai' ? 'human' : 'ai';
-                this.initNewGame();
-            };
-            ctrlBar.appendChild(modeBtn);
-
             const pencilBtn = document.createElement('button');
             pencilBtn.className = 'g2-btn' + (this.pencilMode ? ' active' : '');
             pencilBtn.innerHTML = '✏️ ' + (this.pencilMode ? 'ملاحظات: مفعل' : 'ملاحظات');
@@ -819,7 +809,9 @@
                     const cc = c + dc;
                     if (isOnBoard(cr, cc)) {
                         const target = board[cr][cc];
-                        if (target && target[0] === enemy && target[1] !== 'K') {
+                        if (attacksOnly) {
+                            moves.push({ fromR: r, fromC: c, toR: cr, toC: cc });
+                        } else if (target && target[0] === enemy && target[1] !== 'K') {
                             moves.push({ fromR: r, fromC: c, toR: cr, toC: cc });
                         } else if (state && state.enPassant && state.enPassant.r === cr && state.enPassant.c === cc) {
                             moves.push({ fromR: r, fromC: c, toR: cr, toC: cc, isEnPassant: true });
@@ -1137,6 +1129,9 @@
         capturedPieces: { w: [], b: [] },
         puzzleIdx: 0,
         isAiBusy: false,
+        gameMode: 'ai',
+        aiColor: 'b',
+        gameOver: false,
         promoMove: null,
 
         getVariant() {
@@ -1196,6 +1191,7 @@
 
         initNewGame() {
             this.stop();
+            this.gameOver = false;
             const variant = this.getVariant();
             this.engine = createChessEngine(variant);
 
@@ -1314,6 +1310,17 @@
             const ctrlBar = document.createElement('div');
             ctrlBar.className = 'g2-controls';
 
+            const modeBtn = document.createElement('button');
+            modeBtn.className = 'g2-btn';
+            modeBtn.innerHTML = this.gameMode === 'ai' ? '🤖 ضد بو' : '👥 لاعبان';
+            modeBtn.title = this.gameMode === 'ai' ? 'تبديل إلى لاعبين' : 'تبديل إلى اللعب ضد بو';
+            modeBtn.onclick = () => {
+                if (this.isAiBusy) return;
+                this.gameMode = this.gameMode === 'ai' ? 'human' : 'ai';
+                this.initNewGame();
+            };
+            ctrlBar.appendChild(modeBtn);
+
             const undoBtn = document.createElement('button');
             undoBtn.className = 'g2-btn';
             undoBtn.innerHTML = '↩️ تراجع';
@@ -1370,7 +1377,7 @@
         },
 
         onSquareClick(r, c) {
-            if (this.isAiBusy) return;
+            if (this.gameOver || this.isAiBusy) return;
 
             if (this.gameMode === 'ai' && this.turn === this.aiColor) return;
 
@@ -1399,6 +1406,7 @@
         },
 
         makeMove(move, promoChoice) {
+            if (this.gameOver) return;
             const movingPiece = this.board[move.fromR][move.fromC];
             const promoRank = movingPiece && movingPiece[0] === 'w' ? 0 : this.engine.R_COUNT - 1;
 
@@ -1472,8 +1480,12 @@
                 }
             }
 
-            if (this.gameMode === 'ai' && this.turn === this.aiColor) {
-                this.triggerAiMove();
+            if (this.gameMode === 'ai' && this.turn === this.aiColor && !this.gameOver) {
+                const replyMoves = this.engine.getLegalMoves(this.board, this.turn, {
+                    castling: this.castling,
+                    enPassant: this.enPassant
+                });
+                if (replyMoves.length > 0) this.triggerAiMove();
             }
         },
 
@@ -1513,6 +1525,7 @@
                 }
             }
 
+            this.gameOver = false;
             this.selectedSq = null;
             this.legalDestinations = [];
             this.renderUI();
@@ -1551,6 +1564,8 @@
         },
 
         onGameEnd(winnerColor) {
+            if (this.gameOver) return;
+            this.gameOver = true;
             this.stop();
             if (winnerColor === 'w') {
                 if (!this.pData.d.includes(this.lv)) this.pData.d.push(this.lv);
