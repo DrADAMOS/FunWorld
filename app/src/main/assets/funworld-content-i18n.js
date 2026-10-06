@@ -13,7 +13,7 @@ const M={
 'رحلة الذاكرة':'Memory Journey','اقلب البطاقات واعثر على الصور المتطابقة':'Flip the cards and find matching pictures','تعزيز الذاكرة البصرية القصيرة المدى وقوة الملاحظة والتركيز':'Strengthen short-term visual memory, observation, and focus','عثرت على جميع الأزواج المتطابقة!':'You found all matching pairs!',
 'سفاري الحروف':'Letter Safari','طابق الحرف مع الحيوان أو الكلمة المناسبة':'Match the letter with the correct animal or word','التعرف على شكل الحرف العربي والنطق والصور المرتبطة':'Recognize Arabic letter shapes, sounds, and related pictures','اختر الصورة المناسبة للحرف':'Choose the picture that matches the letter','اختر الحرف المناسب للصورة':'Choose the letter that matches the picture','تعرفت على جميع الحروف المطلوبة!':'You identified all required letters!','صانع الكلمات':'Word Crafter','رتب الحروف لبناء الكلمة الصحيحة':'Arrange the letters to build the correct word','التهجئة والتركيب اللغوي وزيادة الحصيلة اللغوية':'Spelling, word building, and vocabulary growth','سيارة':'Car','صنعت الكلمة الصحيحة بنجاح!':'You built the correct word!',
 'مستكشف العالم':'World Explorer','جغرافيا':'Geography','سافر عبر خريطة العالم التفاعلية واكتشف القارات والمعالم':'Travel across the interactive world map and discover continents and landmarks','التعرف على القارات والمحيطات وأعلام الدول والمعالم البارزة':'Learn continents, oceans, country flags, and landmarks','الأمريكتان':'The Americas','استكشفت خريطة العالم بنجاح!':'You explored the world map successfully!',
-'سيد الوقت':'Time Master','وقت':'Time','اضبط الساعة لمطابقة جدول انطلاق قطار المسافرين':'Set the clock to match the travelers’ train departure schedule','قراءة الساعة العقربية والرقيمة وحساب الوقت':'Read analog and digital clocks and calculate time','ضُبطت الساعة وانطلق القطار في موعده!':'The clock is set and the train left on time!','تأكد من عقارب الساعة وحاول مجدداً!':'Check the clock hands and try again!','تم ضبط العقارب لك للتلميح!':'The hands were set as a hint!',
+'سيد الوقت':'Time Master','وقت':'Time','موعد انطلاق القطار':'Train departure time','موعد انطلاق القطار 🚂':'Train departure time 🚂','اضبط الساعة لمطابقة جدول انطلاق قطار المسافرين':'Set the clock to match the travelers’ train departure schedule','قراءة الساعة العقربية والرقيمة وحساب الوقت':'Read analog and digital clocks and calculate time','ضُبطت الساعة وانطلق القطار في موعده!':'The clock is set and the train left on time!','تأكد من عقارب الساعة وحاول مجدداً!':'Check the clock hands and try again!','تم ضبط العقارب لك للتلميح!':'The hands were set as a hint!',
 'تيك تاك تو الكونية':'Cosmic Tic-Tac-Toe','رتب نجومك في صف أو عمود للتغلب على حارس النجوم الفضائي':'Arrange your stars in a row or column to defeat the space star guardian','التفكير الاستراتيجي والحيطة وتقدير تحركات المنافس':'Strategic thinking, caution, and anticipating the opponent’s moves','انتصرت في المعركة الكونية!':'You won the cosmic battle!','تغلب حارس النجوم الفضائي عليك هذه المرة!':'The space star guardian defeated you this time!','تعادل ممتاز! جرب مجدداً.':'Excellent draw! Try again.','زيتي':'Olive','أصفر':'Yellow','تركوازي':'Turquoise','سماوي':'Sky blue','بنفسجي':'Purple','وردي':'Pink','أخضر':'Green','برتقالي':'Orange','محقّق الألوان':'Color Detective','طابق الاسم مع اللون':'Match the name to the color','ابحث عن اللون':'Find the color','حددت اللون بدقة!':'You identified the color!',
 'العراق':'Iraq','بغداد':'Baghdad','آسيا':'Asia','مصر':'Egypt','القاهرة':'Cairo','أفريقيا':'Africa','فرنسا':'France','باريس':'Paris','أوروبا':'Europe','اليابان':'Japan','طوكيو':'Tokyo','البرازيل':'Brazil','برازيليا':'Brasilia','أمريكا الجنوبية':'South America','كندا':'Canada','أوتاوا':'Ottawa','أمريكا الشمالية':'North America','أستراليا':'Australia','كانبيرا':'Canberra','أوقيانوسيا':'Oceania','المغرب':'Morocco','الرباط':'Rabat',
 'مستكشف العالم 2':'World Explorer 2','اربط الدولة بالمعلومة الصحيحة':'Match the country with the correct fact','ما عاصمة ':'What is the capital of ',' تقع في أي قارة؟':' is in which continent?','أي دولة عاصمتها ':'Which country has the capital ',
@@ -59,6 +59,23 @@ const M={
 'انتهت اللعبة':'Game over','حاول مرة أخرى':'Try again','لم تعد لديك حركة قانونية. يمكنك المحاولة مرة أخرى.':'You have no legal moves left. Try again.','3×3 سريع':'3×3 Quick','4×4 أصعب':'4×4 Harder','5×5 تحدٍ كبير':'5×5 Big Challenge',' أزواج':' pairs',' أسئلة':' questions',' — هيا نرتب الصورة!':' — Let’s arrange the picture!',' — ابحث عن الأزواج!':' — Find the pairs!',' — من الشخصية؟':' — Who is the character?','4×4 سهل (4 أرقام)':'4×4 Easy (4 numbers)','4×4 متوسط':'4×4 Medium','4×4 صعب':'4×4 Hard','6×6 سهل (6 أرقام)':'6×6 Easy (6 numbers)','6×6 صعب':'6×6 Hard','9×9 أبطال (سهل)':'9×9 Champions (Easy)','9×9 أبطال (متوسط)':'9×9 Champions (Medium)','9×9 أبطال (تحدٍّ)':'9×9 Champions (Challenge)','السودوكو • المستوى ':'Sudoku • Level ',' — امْلأ المربعات بالأرقام!':' — Fill the squares with numbers!','↩️ تراجع':'↩️ Undo','🔄 جديد':'🔄 New','💡 تلميح (':'💡 Hint (','شطرنج مصغر 5×5 (سهل)':'Mini Chess 5×5 (Easy)','شطرنج مصغر 5×5 (تحدٍّ)':'Mini Chess 5×5 (Challenge)','شطرنج كامل 8×8 (مستوى 1)':'Full Chess 8×8 (Level 1)','شطرنج كامل 8×8 (مستوى 2)':'Full Chess 8×8 (Level 2)','الشطرنج • المستوى ':'Chess • Level ',' • كش مات في خطوة — لغز ':' • Mate in one — Puzzle ','🔄 إعادة':'🔄 Restart','بو يفكر... 💭':'Bo is thinking... 💭','<h3>اختر ترقية البيدق</h3>':'<h3>Choose pawn promotion</h3>'
 };
 const keys=Object.keys(M).sort((a,b)=>b.length-a.length);
+function replaceSafeArabicTokens(s){
+ let out=String(s||'');
+ for(const k of keys){
+  if(!k)continue;
+  let from=0,idx;
+  while((idx=out.indexOf(k,from))!==-1){
+   const prev=idx>0?out[idx-1]:'';
+   const next=idx+k.length<out.length?out[idx+k.length]:'';
+   const arabic=ch=>!!ch&&/[\\u0600-\\u06FF]/.test(ch);
+   if(!arabic(prev)&&!arabic(next)){
+    out=out.slice(0,idx)+M[k]+out.slice(idx+k.length);
+    from=idx+String(M[k]).length;
+   }else from=idx+k.length;
+  }
+ }
+ return out;
+}
 const R={};for(const k of keys){if(M[k]&&!Object.prototype.hasOwnProperty.call(R,M[k]))R[M[k]]=k}
 const reverseKeys=Object.keys(R).sort((a,b)=>b.length-a.length);
 const single={أ:'A',ب:'B',ت:'T',ث:'Th',ج:'J',ح:'H',خ:'Kh',د:'D',ذ:'Dh',ر:'R',ز:'Z',س:'S',ش:'Sh',ص:'S',ض:'D',ط:'T',ظ:'Z',ع:'A',غ:'Gh',ف:'F',ق:'Q',ك:'K',ل:'L',م:'M',ن:'N',ه:'H',و:'W',ي:'Y'};
@@ -72,7 +89,7 @@ function tr(s){
    return x;
  }
  let x=s;
- for(const k of keys)x=x.split(k).join(M[k]);
+ x=replaceSafeArabicTokens(x);
  return x.replaceAll('؟','?').replaceAll('،',',').replaceAll('«','“').replaceAll('»','”');
 }
 function walk(root){
