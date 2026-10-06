@@ -123,14 +123,27 @@
     const wrap=document.createElement('div');
     wrap.id='fw-age-selector';
     wrap.style.cssText='margin:10px auto 18px;display:flex;flex-direction:column;gap:8px;align-items:center;';
-    wrap.innerHTML='<div style="font-weight:800;font-size:16px">اختر الفئة العمرية</div>'+
+    wrap.innerHTML='<div data-age-label="title" style="font-weight:800;font-size:16px">اختر الفئة العمرية</div>'+
       '<div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">'+
-      '<button data-age="4" style="padding:8px 13px;border:3px solid #33305A;border-radius:14px;background:#fff;font:inherit;font-weight:800">🧸 3–5</button>'+
-      '<button data-age="9" style="padding:8px 13px;border:3px solid #33305A;border-radius:14px;background:#fff;font:inherit;font-weight:800">🎒 6–13</button>'+
-      '<button data-age="14" style="padding:8px 13px;border:3px solid #33305A;border-radius:14px;background:#fff;font:inherit;font-weight:800">🧠 14+</button></div>';
+      '<button data-age="4" data-age-button="preschool" style="padding:8px 13px;border:3px solid #33305A;border-radius:14px;background:#fff;font:inherit;font-weight:800">🧸 3–5 سنوات</button>'+
+      '<button data-age="9" data-age-button="school" style="padding:8px 13px;border:3px solid #33305A;border-radius:14px;background:#fff;font:inherit;font-weight:800">🎒 6–13 سنة</button>'+
+      '<button data-age="14" data-age-button="teen" style="padding:8px 13px;border:3px solid #33305A;border-radius:14px;background:#fff;font:inherit;font-weight:800">🧠 14+ سنة</button></div>';
     host.parentNode.insertBefore(wrap,host.nextSibling);
     wrap.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{setAge(b.dataset.age);refreshButtons();}));
     refreshButtons();
+  }
+  function refreshLanguage(){
+    const wrap=document.getElementById('fw-age-selector');
+    if(!wrap)return;
+    const en=window.FunWorldI18n&&FunWorldI18n.language==='en';
+    const title=wrap.querySelector('[data-age-label="title"]');
+    if(title)title.textContent=en?'Choose age group':'اختر الفئة العمرية';
+    wrap.querySelectorAll('[data-age-button]').forEach(b=>{
+      const key=b.dataset.ageButton;
+      const p=PROFILES[key];
+      b.textContent=(key==='preschool'?'🧸 ':key==='school'?'🎒 ':'🧠 ')+(en?p.labelEn:p.labelAr);
+    });
+    wrap.dir=en?'ltr':'rtl';
   }
   function refreshButtons(){
     const p=getProfile();
@@ -138,11 +151,13 @@
       b.style.background=(profileForAge(b.dataset.age).id===p.id)?'#FFD34D':'#fff';
     });
     document.documentElement.dataset.fwAge=p.id;
+    refreshLanguage();
   }
   function boot(){
     if(!state)setAge(6);
     else document.documentElement.dataset.fwAge=state.profile.id;
     installUi();
+    window.addEventListener('funworld-language-change',refreshLanguage);
   }
   window.FunWorldAge={profiles:PROFILES,getAge,getProfile,setAge,difficulty,maxLevels,profileForAge,effectiveLevel,bindActivity,boot};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
