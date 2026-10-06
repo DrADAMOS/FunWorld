@@ -366,7 +366,7 @@
                 const btn = document.createElement('button');
                 const isDone = this.pData.d.includes(l);
                 btn.className = 'level-btn' + (l === this.lv ? ' active' : '') + (isDone ? ' done' : '');
-                if (l > this.pData.u) {
+                if (l > Math.max(Number(this.pData.u) || 1, bounds.min)) {
                     btn.classList.add('locked');
                     btn.textContent = '🔒 ' + l;
                     btn.disabled = true;
