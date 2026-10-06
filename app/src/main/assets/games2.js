@@ -423,6 +423,7 @@
         renderUI() {
             const container = this.el.querySelector('.qopts');
             container.innerHTML = '';
+            this.renderModePicker(container);
 
             const N = this.getN();
             const box = this.getBoxDims();
@@ -1212,16 +1213,48 @@
         puzzleIdx: 0,
         isAiBusy: false,
         promoMove: null,
+        mode: <style id="fw-chess-mode-style">
+.chs-mode-picker{width:min(100%,520px);margin:6px auto 12px;padding:10px;border:3px solid #33305A;border-radius:18px;background:#fff;text-align:center}
+.chs-mode-title{font-weight:900;font-size:16px;margin-bottom:8px}
+.chs-mode-options{display:flex;gap:10px;justify-content:center}
+.chs-mode-option{flex:1;min-height:62px;border:3px solid #33305A;border-radius:16px;background:#F7FAFF;color:#33305A;font:800 16px inherit;cursor:pointer;box-shadow:0 4px 0 #33305A;display:flex;align-items:center;justify-content:center;gap:8px}
+.chs-mode-option.active{background:#9BE28C;box-shadow:0 2px 0 #33305A;transform:translateY(2px)}
+.chs-mode-icon{font-size:25px}
+@media(max-width:420px){.chs-mode-option{font-size:14px;padding:6px}.chs-mode-icon{font-size:21px}}
+</style>
+(function(){ try { return localStorage.getItem('funworld_chess_mode') === 'hvh' ? 'hvh' : 'ai'; } catch(e) { return 'ai'; } })(),
 
         getVariant() {
             return (this.lv === 3 || this.lv === 4) ? 'mini' : 'standard';
         },
 
-        // Human is always White; the built-in chess engine controls Black
-        // on playable chess levels. Mate-in-1 levels remain puzzle-only.
         isVsAi() {
-            // Chess is always Human vs AI. The player controls White and Bo controls Black.
-            return true;
+            return this.mode === 'ai';
+        },
+
+        setMode(mode) {
+            if (mode !== 'ai' && mode !== 'hvh') return;
+            this.mode = mode;
+            try { localStorage.setItem('funworld_chess_mode', mode); } catch(e) {}
+            if (typeof sPop === 'function') sPop();
+            this.initNewGame();
+        },
+
+        renderModePicker(container) {
+            if (this.lv === 5 || this.lv === 6) return;
+            const picker = document.createElement('div');
+            picker.className = 'chs-mode-picker';
+            picker.innerHTML =
+                '<div class="chs-mode-title">اختر طريقة اللعب</div>' +
+                '<div class="chs-mode-options">' +
+                '<button type="button" class="chs-mode-option" data-mode="hvh"><span class="chs-mode-icon">👥</span><span>لاعب ⚔ لاعب</span></button>' +
+                '<button type="button" class="chs-mode-option" data-mode="ai"><span class="chs-mode-icon">👤🤖</span><span>لاعب ⚔ AI</span></button>' +
+                '</div>';
+            picker.querySelectorAll('.chs-mode-option').forEach(btn => {
+                if (btn.dataset.mode === this.mode) btn.classList.add('active');
+                btn.onclick = () => this.setMode(btn.dataset.mode);
+            });
+            container.appendChild(picker);
         },
 
         start() {
