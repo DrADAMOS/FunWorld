@@ -24,6 +24,21 @@ const M={
 'لوح شمسي':'solar panel','توربين رياح':'wind turbine','توربين مائي':'water turbine','مولد وقود':'fuel generator',
 'المصدر':'source','المستهلك':'consumer'
 };
+Object.assign(M,{
+ 'العدّ':'Counting','الحساب':'Math','الحروف':'Letters','الغريب':'Odd One Out','أكمل النمط':'Complete the Pattern','ألوان وأشكال':'Colors and Shapes','رتّب الأرقام':'Order the Numbers','تذكّر الألوان':'Color Memory','فقاعات':'Bubbles',
+ 'عدّ الأشياء واختر الرقم':'Count the objects and choose the number','جمع وطرح وضرب':'Addition, subtraction and multiplication','تعرّف على حروف العربية':'Learn the Arabic letters','اعثر على الغريب بين الصور':'Find the odd picture','ما الشكل أو الرقم التالي؟':'What comes next?','تعلّم الألوان والأشكال':'Learn colors and shapes','اضغط الأرقام بالترتيب':'Press the numbers in order','شاهد ثم كرّر التسلسل':'Watch and repeat the sequence','فقّع الصور المطلوبة':'Pop the requested pictures',
+ 'عدّ واختر الرقم الصحيح':'Count and choose the correct number','احسب واختر الناتج':'Calculate and choose the result','اربط الحرف بالصورة':'Match the letter to the picture','اضغط على الصورة الغريبة':'Tap the odd picture','اختر ما يكمل النمط':'Choose what completes the pattern','اختر الإجابة الصحيحة':'Choose the correct answer','اضغط الأرقام بالترتيب المطلوب':'Press the numbers in the requested order','شاهد الألوان ثم كرّرها بنفس الترتيب':'Watch the colors, then repeat them in the same order','فقّع الفقاعات التي تحمل الصورة المطلوبة':'Pop the bubbles carrying the requested picture',
+ 'من الغريب؟ 🤔':'Which one is odd? 🤔','المستوى':'Level','أحسنت يا بطل!':'Well done, champion!','فتحت المستوى التالي!':'You unlocked the next level!','أنهيت كل المستويات!':'You completed all levels!','هيا نلعب!':'Let’s play!','رتّب الأرقام!':'Order the numbers!','دورك!':'Your turn!','الجولة':'Round','من':'of','شاهد!':'Watch!','حاول مرة أخرى!':'Try again!','فقّع':'Pop','فقط!':'only!',
+ 'حتى 5':'Up to 5','حتى 7':'Up to 7','حتى 9':'Up to 9','حتى 11':'Up to 11','حتى 13':'Up to 13','حتى 15':'Up to 15',
+ 'جمع صغير':'Small addition','جمع أكبر':'Larger addition','طرح':'Subtraction','جمع وطرح حتى 20':'Addition and subtraction up to 20','ضرب بسيط':'Simple multiplication','جدول الضرب':'Multiplication table',
+ 'حرف ← صورة (سهل)':'Letter → picture (easy)','حرف ← صورة':'Letter → picture','صورة ← حرف':'Picture → letter','صورة ← حرف (أصعب)':'Picture → letter (harder)','أكمل الكلمة':'Complete the word',
+ '3 صور':'3 pictures','4 صور':'4 pictures','5 صور':'5 pictures','6 صور':'6 pictures',
+ 'أ ب':'A B','أ ب ج':'A B C','أ أ ب':'A A B','أرقام تزيد':'Increasing numbers','أنماط أطول':'Longer patterns','أرقام تتضاعف':'Doubling numbers',
+ 'ألوان':'Colors','ألوان أكثر':'More colors','أشكال':'Shapes','أشكال أكثر':'More shapes','دائرة أم مربع؟':'Circle or square?','لون وشكل معاً':'Color and shape together',
+ '3 أرقام':'3 numbers','4 أرقام':'4 numbers','5 أرقام':'5 numbers','6 أرقام':'6 numbers','7 أرقام تنازلياً':'7 numbers descending','8 أرقام تنازلياً':'8 numbers descending',
+ '3 ألوان':'3 colors','4 ألوان':'4 colors','5 ألوان':'5 colors','6 ألوان':'6 colors','7 ألوان':'7 colors','8 ألوان':'8 colors',
+ '7 فقاعات':'7 bubbles','9 فقاعات':'9 bubbles','11 فقاعة':'11 bubbles','13 فقاعة':'13 bubbles','15 فقاعة':'15 bubbles','17 فقاعة':'17 bubbles'
+});
 const WORD_KEYS=Object.keys(M).sort((a,b)=>b.length-a.length);
 const R={};for(const k of WORD_KEYS){if(M[k]&&!Object.prototype.hasOwnProperty.call(R,M[k]))R[M[k]]=k}
 const REVERSE_KEYS=Object.keys(R).sort((a,b)=>b.length-a.length);
