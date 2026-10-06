@@ -49,8 +49,10 @@
     state.dice=a===b?[a,a,a,a]:[a,b];state.moves=[];
     render();
   }
+  // Board direction matches the standard starting layout below:
+  // White: 1 -> 24 (indices increase), Black: 24 -> 1 (indices decrease).
   function homeRange(color){
-    return color==='w' ? [0,1,2,3,4,5] : [18,19,20,21,22,23];
+    return color==='w' ? [18,19,20,21,22,23] : [0,1,2,3,4,5];
   }
   function allHome(color){
     if(state.bar[color]>0)return false;
@@ -68,7 +70,20 @@
     const out=[];
     for(const d of [...new Set(state.dice)]){
       const to=color==='w'?from+d:from-d;
-      if(to<0||to>23){if(allHome(color))out.push({to:null,d});continue}
+      if(to<0||to>23){
+        // Bearing off is allowed only when all checkers are in the home board.
+        // Exact bear-off rule: if the die overshoots the edge, the checker
+        // must be the furthest checker from the edge in that direction.
+        if(allHome(color)){
+          const home=color==='w'?[18,19,20,21,22,23]:[0,1,2,3,4,5];
+          const occupied=home.filter(i=>state.points[i]?.includes(color));
+          const furthest=color==='w'?Math.min(...occupied):Math.max(...occupied);
+          if(from===furthest || (color==='w'&&from+d>23&&from===furthest) || (color==='b'&&from-d<0&&from===furthest)){
+            out.push({to:null,d});
+          }
+        }
+        continue;
+      }
       if(destinationOpen(color,to))out.push({to,d});
     }
     return out;
@@ -154,19 +169,35 @@
   function tapPoint(i){
     const color=state.turn;
     if(!state.dice.length)return;
+
+    // A checker on the bar must enter before any other checker can move.
     if(state.bar[color]>0){
       const entry=barDestinations().find(x=>x.to===i);
       if(entry){move('bar',i,entry.d);return;}
-      return;
-    }
-    if(state.selected===null){
-      if(state.points[i]?.includes(color))state.selected=i;
       render();return;
     }
+
+    // First tap selects one of the current player's checkers.
+    if(state.selected===null){
+      if(state.points[i]?.includes(color)){
+        state.selected=i;
+      }
+      render();return;
+    }
+
+    // Second tap is the destination. If it is not legal, keep the
+    // selection so the player can try another destination.
     const opts=legalDestinations(state.selected);
     const opt=opts.find(x=>x.to===i);
-    if(opt){move(state.selected,i,opt.d);return}
-    if(state.points[i]?.includes(color))state.selected=i;else state.selected=null;
+    if(opt){
+      move(state.selected,i,opt.d);
+      return;
+    }
+
+    // Tapping another own checker changes the selected source.
+    if(state.points[i]?.includes(color)){
+      state.selected=i;
+    }
     render();
   }
   function start(){
