@@ -77,10 +77,11 @@
         if(allHome(color)){
           const home=color==='w'?[18,19,20,21,22,23]:[0,1,2,3,4,5];
           const occupied=home.filter(i=>state.points[i]?.includes(color));
-          const furthest=color==='w'?Math.min(...occupied):Math.max(...occupied);
-          if(from===furthest || (color==='w'&&from+d>23&&from===furthest) || (color==='b'&&from-d<0&&from===furthest)){
-            out.push({to:null,d});
-          }
+          if(!occupied.length) continue;
+          // When the die overshoots the edge, only the checker furthest
+          // from the entry side may bear off.
+          const furthest=color==='w'?Math.max(...occupied):Math.min(...occupied);
+          if(from===furthest) out.push({to:null,d});
         }
         continue;
       }
