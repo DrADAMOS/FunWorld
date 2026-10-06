@@ -291,8 +291,8 @@
         },
 
         start() {
-            const maxAgeLevel = window.FunWorldAge ? window.FunWorldAge.maxLevels(this.id, 8) : 8;
-            this.lv = Math.max(1, Math.min(Number(this.lv) || 1, maxAgeLevel));
+            const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(this.id, 8) : {min:1,max:8};
+            this.lv = Math.max(bounds.min, Math.min(Number(this.lv) || 1, bounds.max));
             this.pData = loadProgress(STORAGE_KEY_SUDOKU);
             if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,this.lv);
             if (!this.pData.u) this.pData.u = 1;
@@ -300,7 +300,8 @@
 
             this.renderLevels();
 
-            if (this.pData.savedPuzzle && this.pData.savedPuzzle.lv === this.lv && this.pData.savedPuzzle.boardState.includes(0)) {
+            const savedAllowed = !window.FunWorldAge || window.FunWorldAge.levelBounds(this.id, 8).min <= this.pData.savedPuzzle?.lv && this.pData.savedPuzzle?.lv <= window.FunWorldAge.levelBounds(this.id, 8).max;
+            if (this.pData.savedPuzzle && savedAllowed && this.pData.savedPuzzle.lv === this.lv && this.pData.savedPuzzle.boardState.includes(0)) {
                 this.resumeSavedPuzzle();
             } else {
                 this.initNewPuzzle();
@@ -359,8 +360,9 @@
             const bar = this.el.querySelector('.levelbar');
             const info = this.el.querySelector('.level-info');
             bar.innerHTML = '';
-            const maxAgeLevel = window.FunWorldAge ? window.FunWorldAge.maxLevels(this.id, 8) : 8;
-            for (let l = 1; l <= maxAgeLevel; l++) {
+            const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(this.id, 8) : {min:1,max:8};
+            const maxAgeLevel = bounds.max;
+            for (let l = bounds.min; l <= maxAgeLevel; l++) {
                 const btn = document.createElement('button');
                 const isDone = this.pData.d.includes(l);
                 btn.className = 'level-btn' + (l === this.lv ? ' active' : '') + (isDone ? ' done' : '');
@@ -372,7 +374,7 @@
                     btn.textContent = (isDone ? '✓ ' : '') + 'المستوى ' + l;
                     btn.onclick = () => {
                         if (typeof sPop === 'function') sPop();
-                        this.lv = Math.max(1, Math.min(l, maxAgeLevel));
+                        this.lv = Math.max(bounds.min, Math.min(l, maxAgeLevel));
                         if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,l);
                         this.renderLevels();
                         this.initNewPuzzle();
@@ -1258,8 +1260,8 @@
         },
 
         start() {
-            const maxAgeLevel = window.FunWorldAge ? window.FunWorldAge.maxLevels(this.id, 8) : 8;
-            this.lv = Math.max(1, Math.min(Number(this.lv) || 1, maxAgeLevel));
+            const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(this.id, 8) : {min:1,max:8};
+            this.lv = Math.max(bounds.min, Math.min(Number(this.lv) || 1, bounds.max));
             this.pData = loadProgress(STORAGE_KEY_CHESS);
             if (window.FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt) FunWorld.ui.startAttempt(this.id,this.lv);
             if (!this.pData.u) this.pData.u = 1;
@@ -1285,7 +1287,7 @@
             const info = this.el.querySelector('.level-info');
             bar.innerHTML = '';
             const maxAgeLevel = window.FunWorldAge ? window.FunWorldAge.maxLevels(this.id, 8) : 8;
-            for (let l = 1; l <= maxAgeLevel; l++) {
+            for (let l = bounds.min; l <= maxAgeLevel; l++) {
                 const btn = document.createElement('button');
                 const isDone = this.pData.d.includes(l);
                 btn.className = 'level-btn' + (l === this.lv ? ' active' : '') + (isDone ? ' done' : '');
@@ -1865,6 +1867,7 @@
             b.className = 'mcard mc' + (idx % 3 + 1);
             b.dataset.gameId = g.id;
             b.dataset.cat = g.cat;
+            b.dataset.gameId = g.id;
             b.style.background = g.col;
             b.innerHTML = '<span class="micon">' + (window.FunWorld && FunWorld.art && typeof FunWorld.art.activityPicture === 'function' ? FunWorld.art.activityPicture(g.id, g.title) : g.icon) + '</span><span class="mtxt"><b>' + g.title + '</b><small>' + g.sub + '</small></span>';
             b.onclick = () => {
@@ -1872,6 +1875,24 @@
                 if (typeof go === 'function') go(g.id);
             };
             menu.appendChild(b);
+        });
+
+
+        function refreshAgeVisibility(){
+            const age=window.FunWorldAge;
+            if(!age) return;
+            menu.querySelectorAll('.mcard[data-game-id]').forEach(card=>{
+                const visible=age.isActivityAvailable(card.dataset.gameId);
+                card.hidden=!visible;
+                card.style.display=visible?'':'none';
+            });
+        }
+        refreshAgeVisibility();
+        window.addEventListener('funworld:agechange',()=>{
+            refreshAgeVisibility();
+            GAMES2.forEach(g=>{
+                if(g.start && g.id===document.querySelector('.screen.active')?.id && !window.FunWorldAge.isActivityAvailable(g.id) && typeof go==='function') go('home');
+            });
         });
 
         if (typeof go === 'function') {
