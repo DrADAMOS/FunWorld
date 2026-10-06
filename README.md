@@ -6,11 +6,11 @@ The project combines original educational activities, puzzles, strategy games, s
 
 ## ✨ Highlights
 
-- 🎮 **68 educational activities and games**
+- 🎮 **69 educational activities and games**
 - 📚 Multiple activity waves (G1–G4), each designed as original FunWorld implementations
 - 🧩 **8 levels per new activity**
 - 🧠 Mathematics, language, logic, science, geography, memory, creativity and strategy
-- ♟️ Sudoku and Chess with dedicated game engines
+- ♟️ Sudoku, Chess and Backgammon with dedicated game engines
 - 🌙 Dark-first visual experience
 - 🌐 Arabic / RTL-friendly interface
 - 📱 Designed for Android phones and tablets
@@ -83,6 +83,7 @@ FunWorld also retains its original core activities together with:
 
 - Sudoku
 - Chess
+- Backgammon
 
 ## 🧱 Architecture
 
@@ -98,6 +99,7 @@ Important components include:
 - `activities/g4-original.js` — G4 activity implementations
 - `more.js` — additional/core activities
 - `games2.js` — Sudoku and Chess logic
+- `backgammon.js` — local two-player Backgammon
 - `games2.css` — Sudoku/Chess presentation
 - `funworld-content-i18n.js` — offline gameplay/content localization for Arabic and English
 
