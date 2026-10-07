@@ -35,7 +35,7 @@ startLevel(l,c){
   [['flower','زهرة'],['bee','نحلة'],['bird','طائر']],
   [['generic_tree','نبات'],['cricket','جندب'],['frog','ضفدع']],
   [['grass','عشب'],['cow','بقرة'],['person','إنسان']],
-  [['flower','نبات مائي'],['fish','سمكة'],['whale','حيوان بحري']],
+  [['apple','تفاحة'],['mouse','فأر'],['owl','بومة']],
   [['palm_tree','نبات'],['goat','ماعز'],['wolf','ذئب']]
  ];
  const q=sets[(l-1)%sets.length];
@@ -58,7 +58,7 @@ startLevel(l,c){
 provideHint(){
  const q=[
   ['flower','bee','bird'],['generic_tree','rabbit','fox'],['generic_tree','mouse','owl'],['flower','bee','bird'],
-  ['generic_tree','cricket','frog'],['grass','cow','person'],['flower','fish','whale'],['palm_tree','goat','wolf']
+  ['generic_tree','cricket','frog'],['grass','cow','person'],['apple','mouse','owl'],['palm_tree','goat','wolf']
  ][(this.currentLevel-1)%8];
  const next=q[this.used.length];
  const b=[...this.c.querySelectorAll('.g4b')].find(x=>x.getAttribute('aria-label')===({flower:'زهرة',bee:'نحلة',bird:'طائر',generic_tree:'نبات',rabbit:'أرنب',fox:'ثعلب',mouse:'فأر',owl:'بومة',cricket:'جندب',frog:'ضفدع',grass:'عشب',cow:'بقرة',person:'إنسان',fish:'سمكة',whale:'حيوان بحري',palm_tree:'نبات',goat:'ماعز',wolf:'ذئب'}[next]));
