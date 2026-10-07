@@ -116,7 +116,10 @@ function bindLanguageButton(){
  const b=document.getElementById('langBtn');
  if(!b||b.dataset.fwLangBound==='1')return;
  b.dataset.fwLangBound='1';
+ let lastTouch=0;
  const toggle=function(e){
+  if(e&&e.type==='click'&&Date.now()-lastTouch<700)return;
+  if(e&&e.type==='touchend')lastTouch=Date.now();
   if(e){e.preventDefault();e.stopPropagation();}
   const next=l==='ar'?'en':'ar';
   l=next;
@@ -126,10 +129,8 @@ function bindLanguageButton(){
   apply();
   try{window.dispatchEvent(new CustomEvent('funworld-language-change',{detail:{lang:l}}))}catch(err){}
  };
- b.addEventListener('click',toggle,true);
- b.addEventListener('pointerup',toggle,true);
  b.addEventListener('touchend',toggle,{capture:true,passive:false});
- b.onclick=toggle;
+ b.addEventListener('click',toggle,true);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindLanguageButton);
 else bindLanguageButton();
