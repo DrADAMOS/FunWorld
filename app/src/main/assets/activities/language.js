@@ -57,8 +57,20 @@
         nextQuestion: function (container) {
             const item = this.letterData[Math.floor(Math.random() * this.letterData.length)];
             const optionCount = this.ageDifficulty ? this.ageDifficulty.choices : 4;
-            const options = [item, ...this.letterData.filter(x => x !== item).sort(() => Math.random() - 0.5).slice(0, Math.max(2, optionCount - 1))];
+            // Keep choices visually unique: different Arabic letters must not point to the same artwork.
+            // This prevents duplicate cards such as two apples in the same question.
+            const uniquePool = this.letterData.filter(x => x[0] !== item[0] && !this.letterData.some(y => y[0] !== x[0] && y[2] === x[2] && y[0] === item[0]));
+            const shuffledPool = [...uniquePool].sort(() => Math.random() - 0.5);
+            const options = [item];
+            const usedArt = new Set([item[2]]);
+            for (const candidate of shuffledPool) {
+                if (options.length >= optionCount) break;
+                if (usedArt.has(candidate[2])) continue;
+                usedArt.add(candidate[2]);
+                options.push(candidate);
+            }
 
+            // Fallback: fill any remaining slots with unused letters.
             while (options.length < optionCount) {
                 const rnd = this.letterData[Math.floor(Math.random() * this.letterData.length)];
                 if (!options.some(o => o[0] === rnd[0])) options.push(rnd);
@@ -105,14 +117,14 @@
                     }
                     .alf-btn .fw-picture,
                     .alf-btn .fw-picture-svg {
-                        width:210px !important;
-                        height:210px !important;
+                        width:220px !important;
+                        height:220px !important;
                         max-width:none;
                         max-height:none;
-                        flex:0 0 210px;
+                        flex:0 0 220px;
                         margin:0;
                         object-fit:contain;
-                        transform:scale(1.22);
+                        transform:scale(1.35);
                         transform-origin:center;
                     }
                     .alf-btn {
