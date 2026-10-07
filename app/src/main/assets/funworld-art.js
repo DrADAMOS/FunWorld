@@ -82,7 +82,7 @@
     '🍐':'fallback:pear','pear':'fallback:pear','🍒':'fallback:cherry','cherry':'fallback:cherry',
     '🍓':'fallback:strawberry','strawberry':'fallback:strawberry','🍉':'fallback:watermelon','watermelon':'fallback:watermelon',
     '🥕':'fallback:carrot','carrot':'fallback:carrot','🥖':'fallback:bread','bread':'fallback:bread',
-    '🥝':'fallback:kiwi','kiwi':'fallback:kiwi','🚀':'fallback:rocket','rocket':'fallback:rocket',
+    '🥝':'fallback:kiwi','kiwi':'fallback:kiwi','🚀':'vehicles/rocket','rocket':'vehicles/rocket',
     '🚌':'fallback:bus','bus':'fallback:bus',
     '🧪':'fallback:flask','flask':'fallback:flask','🎨':'fallback:palette','palette':'fallback:palette',
     '🧑':'fallback:person','person':'fallback:person','🦗':'fallback:cricket','cricket':'fallback:cricket','🐺':'fallback:wolf','wolf':'fallback:wolf',
@@ -90,7 +90,7 @@
     '🥁':'music/drum','drum':'music/drum','🎺':'music/trumpet','trumpet':'music/trumpet','🎸':'music/guitar','guitar':'music/guitar',
     '🎻':'fallback:violin','violin':'fallback:violin','🎹':'music/piano','piano':'music/piano','❓':'fallback:question','question':'fallback:question',
     '🔺':'shapes/triangle','triangle':'shapes/triangle','🔵':'shapes/circle','circle':'shapes/circle','🟢':'fallback:green_circle','green_circle':'fallback:green_circle',
-    '🏠':'objects/house','house':'objects/house','🤖':'characters/robot','robot':'characters/robot','✈️':'fallback:plane','plane':'fallback:plane',
+    '🏠':'objects/house','house':'objects/house','🤖':'characters/robot','robot':'characters/robot','✈️':'vehicles/plane','plane':'vehicles/plane',
     '🐳':'fallback:whale','whale':'fallback:whale','🌵':'fallback:cactus','cactus':'fallback:cactus','📘':'fallback:book_blue','book_blue':'fallback:book_blue','📕':'fallback:book_red','book_red':'fallback:book_red'
   };
 
