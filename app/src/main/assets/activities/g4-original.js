@@ -4,7 +4,7 @@
 if(!window.FunWorld||!FunWorld.registry)return;
 const R=n=>Math.floor(Math.random()*n),P=a=>a[R(a.length)],S=a=>a.slice().sort(()=>Math.random()-.5);
 if(!document.getElementById('fw-g4-style')){
- const s=document.createElement('style');s.id='fw-g4-style';s.textContent='.g4{display:flex;flex-direction:column;gap:14px;align-items:center;width:100%}.g4c{width:min(100%,480px);background:#fff;border:4px solid #33305A;border-radius:22px;box-shadow:0 6px 0 #33305A;padding:16px;text-align:center}.g4big{font-size:44px;margin:8px}.g4p{font-size:20px;font-weight:900;line-height:1.5}.g4r{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.g4b{min-height:52px;min-width:78px;padding:9px 14px;border:3px solid #33305A;border-radius:16px;background:#fff;color:#33305A;font:800 18px inherit;box-shadow:0 4px 0 #33305A}.g4b:active{transform:translateY(3px);box-shadow:0 1px 0 #33305A}.g4bar{height:34px;border:3px solid #33305A;border-radius:18px;overflow:hidden;background:#F2F5FA}.g4fill{height:100%;transition:width .35s}.g4grid{display:grid;gap:7px;width:min(92vw,390px);direction:ltr}.g4cell{aspect-ratio:1;border:3px solid #33305A;border-radius:10px;background:#fff;font-size:27px}.g4cell.on{background:#FFD34D}.g4cell.hit{background:#9BE28C}.g4swatch{width:62px;height:62px;border:4px solid #33305A;border-radius:16px}.g4clock{font-size:54px;font-weight:900;letter-spacing:2px}';
+ const s=document.createElement('style');s.id='fw-g4-style';s.textContent='.g4{display:flex;flex-direction:column;gap:14px;align-items:center;width:100%}.g4c{width:min(100%,480px);background:#fff;border:4px solid #33305A;border-radius:22px;box-shadow:0 6px 0 #33305A;padding:16px;text-align:center}.g4big{font-size:44px;margin:8px}.fw_food_chain_art .fw-picture{width:110px;height:110px}.fw_food_chain_art .fw-picture-svg{width:110px;height:110px}.g4p{font-size:20px;font-weight:900;line-height:1.5}.g4r{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.g4b{min-height:52px;min-width:78px;padding:9px 14px;border:3px solid #33305A;border-radius:16px;background:#fff;color:#33305A;font:800 18px inherit;box-shadow:0 4px 0 #33305A}.g4b:active{transform:translateY(3px);box-shadow:0 1px 0 #33305A}.g4bar{height:34px;border:3px solid #33305A;border-radius:18px;overflow:hidden;background:#F2F5FA}.g4fill{height:100%;transition:width .35s}.g4grid{display:grid;gap:7px;width:min(92vw,390px);direction:ltr}.g4cell{aspect-ratio:1;border:3px solid #33305A;border-radius:10px;background:#fff;font-size:27px}.g4cell.on{background:#FFD34D}.g4cell.hit{background:#9BE28C}.g4swatch{width:62px;height:62px;border:4px solid #33305A;border-radius:16px}.g4clock{font-size:54px;font-weight:900;letter-spacing:2px}';
  document.head.appendChild(s);
 }
 const B=(id,title,category,icon,description,col)=>({id,title,category,icon,description,col,maxLevels:8,currentLevel:1,sessionToken:0});
@@ -24,8 +24,47 @@ const habitat=Object.assign(B('fw_animal_habitat','موطن الحيوان','sci
 startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();const q=habitats[(l-1)%habitats.length],o=S([q[2],...S([...new Set(habitats.map(x=>x[2]))].filter(x=>x!==q[2])).slice(0,3)]);this.answer=q[2];c.innerHTML='<div class="g4"><div class="g4c"><div class="g4big">'+FunWorld.art.picture(q[0],q[1])+'</div><div class="g4p">أين يعيش '+q[1]+' غالباً؟</div></div><div class="g4r">'+o.map(x=>'<button class="g4b" data-v="'+x+'">'+x+'</button>').join('')+'</div></div>';c.onclick=e=>{const b=e.target.closest('.g4b');if(!b)return;b.dataset.v===this.answer?(ok(b),win(this,'موطن صحيح!')):no(b)}},provideHint(){mark(this.c,this.c.querySelector('[data-v="'+this.answer+'"]'))},stop:stopBase});
 
 /* 3 Food Chain */
-const chain=Object.assign(B('fw_food_chain','سلسلة الغذاء','science','🌿','رتّب الكائنات من المصدر إلى المستهلك','#45C4B0'),{
-startLevel(l,c){this.currentLevel=l;this.c=c;this.stop();const sets=[['🌿','🐛','🐦'],['🌱','🐇','🦊'],['🌾','🐭','🦉'],['🌿','🐟','🦅'],['🌱','🦗','🐸'],['🌾','🐄','🧑'],['🌊','🐟','🦭'],['🌿','🐐','🐺']];const q=sets[(l-1)%sets.length];this.answer=q.join('→');let o=S(q);c.innerHTML='<div class="g4"><div class="g4c"><div class="g4p">رتّب السلسلة من الغذاء إلى المفترس</div><div id="ch" class="g4big">…</div></div><div class="g4r">'+o.map((x,i)=>'<button class="g4b" data-i="'+i+'">'+FunWorld.art.picture(x,x)+'</button>').join('')+'</div></div>';this.used=[];c.onclick=e=>{const b=e.target.closest('.g4b');if(!b||b.disabled)return;this.used.push(+b.dataset.i);b.disabled=true;c.querySelector('#ch').textContent=this.used.map(i=>o[i]).join(' → ');if(this.used.length===o.length){const built=this.used.map(i=>o[i]).join('→');built===this.answer?(ok(b),win(this,'سلسلة غذائية صحيحة!')):(no(b),this.timeoutId=setTimeout(()=>this.startLevel(l,c),420))}}},provideHint(){if(this.used.length<3){const q=[['🌿','🐛','🐦'],['🌱','🐇','🦊'],['🌾','🐭','🦉'],['🌿','🐟','🦅'],['🌱','🦗','🐸'],['🌾','🐄','🧑'],['🌊','🐟','🦭'],['🌿','🐐','🐺']][(this.currentLevel-1)%8];mark(this.c,[...this.c.querySelectorAll('.g4b')].find(b=>b.textContent===q[this.used.length]))}},stop:stopBase});
+const chain=Object.assign(B('fw_food_chain','سلسلة الغذاء','science','🌿','رتّب الكائنات من المنتج إلى المستهلك','#45C4B0'),{
+startLevel(l,c){
+ this.currentLevel=l;this.c=c;this.stop();
+ // Clear, age-appropriate chains: producer → primary consumer → secondary consumer.
+ const sets=[
+  [['flower','زهرة'],['bee','نحلة'],['bird','طائر']],
+  [['generic_tree','نبات'],['rabbit','أرنب'],['fox','ثعلب']],
+  [['generic_tree','نبات'],['mouse','فأر'],['owl','بومة']],
+  [['flower','زهرة'],['bee','نحلة'],['bird','طائر']],
+  [['generic_tree','نبات'],['cricket','جندب'],['frog','ضفدع']],
+  [['grass','عشب'],['cow','بقرة'],['person','إنسان']],
+  [['flower','نبات مائي'],['fish','سمكة'],['whale','حيوان بحري']],
+  [['palm_tree','نبات'],['goat','ماعز'],['wolf','ذئب']]
+ ];
+ const q=sets[(l-1)%sets.length];
+ this.answer=q.map(x=>x[0]).join('→');
+ let o=S(q);
+ const render=x=>'<span style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:78px">'+FunWorld.art.picture(x[0],x[1])+'<small style="font-size:13px;font-weight:800">'+x[1]+'</small></span>';
+ c.innerHTML='<div class="g4"><div class="g4c"><div class="g4p">رتّب السلسلة: المنتج → المستهلك الأول → المستهلك الثاني</div><div id="ch" class="g4big" style="display:flex;align-items:center;justify-content:center;gap:4px;direction:ltr;min-height:170px">…</div></div><div class="g4r" style="direction:ltr">'+o.map((x,i)=>'<button class="g4b" data-i="'+i+'" aria-label="'+x[1]+'">'+render(x)+'</button>').join('')+'</div></div>';
+ this.used=[];
+ c.onclick=e=>{
+   const b=e.target.closest('.g4b');if(!b||b.disabled)return;
+   this.used.push(+b.dataset.i);b.disabled=true;
+   const ch=c.querySelector('#ch');
+   ch.innerHTML=this.used.map(i=>render(o[i])).join('<b style="font-size:28px">→</b>');
+   if(this.used.length===o.length){
+     const built=this.used.map(i=>o[i][0]).join('→');
+     built===this.answer?(ok(b),win(this,'سلسلة غذائية صحيحة!')):(no(b),this.timeoutId=setTimeout(()=>this.startLevel(l,c),700));
+   }
+ };
+},
+provideHint(){
+ const q=[
+  ['flower','bee','bird'],['generic_tree','rabbit','fox'],['generic_tree','mouse','owl'],['flower','bee','bird'],
+  ['generic_tree','cricket','frog'],['grass','cow','person'],['flower','fish','whale'],['palm_tree','goat','wolf']
+ ][(this.currentLevel-1)%8];
+ const next=q[this.used.length];
+ const b=[...this.c.querySelectorAll('.g4b')].find(x=>x.getAttribute('aria-label')===({flower:'زهرة',bee:'نحلة',bird:'طائر',generic_tree:'نبات',rabbit:'أرنب',fox:'ثعلب',mouse:'فأر',owl:'بومة',cricket:'جندب',frog:'ضفدع',grass:'عشب',cow:'بقرة',person:'إنسان',fish:'سمكة',whale:'حيوان بحري',palm_tree:'نبات',goat:'ماعز',wolf:'ذئب'}[next]));
+ if(b)mark(this.c,b);
+},
+stop:stopBase});
 
 /* 4 Solar System */
 const solar=Object.assign(B('fw_solar_system','رحلة النظام الشمسي','geography','🪐','رتّب الكواكب من الشمس إلى الخارج','#9B7BFF'),{
