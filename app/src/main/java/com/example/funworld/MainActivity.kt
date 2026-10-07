@@ -94,14 +94,15 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    // Android Back always stays inside FunWorld.
-    // From a game/activity screen it returns to the Home screen.
-    // From Home, do nothing instead of exiting the app.
+    // Android Back returns from a game to Home, then exits from Home.
     private fun handleBack() {
         web.evaluateJavascript(
-            "(function(){if(typeof cur!=='undefined' && cur!=='home'){go('home');return 1}return 1})()",
-            null
-        )
+            "(function(){if(typeof cur!=='undefined' && cur!=='home'){go('home');return 1}return 0})()"
+        ) { result ->
+            if (result == "0") {
+                finish()
+            }
+        }
     }
 
     @Deprecated("Used below API 33")
