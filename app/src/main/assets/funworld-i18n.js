@@ -112,6 +112,18 @@ antarctica:['Antarctica','Explore Antarctica']};
  if(l==='en'&&m[id])return{title:m[id][0],description:m[id][1]};return null
 }
 function setLanguage(v){if(!S.includes(v)||v===l)return;l=v;try{localStorage.setItem(K,l)}catch(e){}apply();window.dispatchEvent(new CustomEvent('funworld-language-change',{detail:{lang:l}}));if(document.readyState!=='loading')location.reload()}
+function bindLanguageButton(){
+ const b=document.getElementById('langBtn');
+ if(!b||b.dataset.fwLangBound==='1')return;
+ b.dataset.fwLangBound='1';
+ b.addEventListener('click',function(e){
+  e.preventDefault();e.stopPropagation();
+  const next=l==='ar'?'en':'ar';
+  setLanguage(next);
+ },true);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindLanguageButton);
+else bindLanguageButton();
 function observe(){
   if(!window.MutationObserver||!document.body)return;
 
