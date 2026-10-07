@@ -105,16 +105,19 @@
                     }
                     .alf-btn .fw-picture,
                     .alf-btn .fw-picture-svg {
-                        width:150px !important;
-                        height:150px !important;
-                        max-width:100%;
-                        flex:0 0 150px;
+                        width:210px !important;
+                        height:210px !important;
+                        max-width:none;
+                        max-height:none;
+                        flex:0 0 210px;
                         margin:0;
                         object-fit:contain;
+                        transform:scale(1.22);
+                        transform-origin:center;
                     }
                     .alf-btn {
                         width:100%;
-                        min-height:160px;
+                        min-height:230px;
                         box-sizing:border-box;
                         background:#ffffff;
                         border:3.5px solid #33305A;
