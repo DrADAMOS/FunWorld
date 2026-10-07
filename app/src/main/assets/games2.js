@@ -813,7 +813,12 @@
                             moves.push({ fromR: r, fromC: c, toR: cr, toC: cc });
                         } else if (target && target[0] === enemy && target[1] !== 'K') {
                             moves.push({ fromR: r, fromC: c, toR: cr, toC: cc });
-                        } else if (state && state.enPassant && state.enPassant.r === cr && state.enPassant.c === cc) {
+                        } else if (
+                            state && state.enPassant &&
+                            state.enPassant.r === cr && state.enPassant.c === cc &&
+                            !board[cr][cc] &&
+                            board[r][cc] === (enemy + 'P')
+                        ) {
                             moves.push({ fromR: r, fromC: c, toR: cr, toC: cc, isEnPassant: true });
                         }
                     }
@@ -911,7 +916,9 @@
             if (p && p[1] === 'P') {
                 const promoRank = p[0] === 'w' ? 0 : R_COUNT - 1;
                 if (move.toR === promoRank) {
-                    finalPiece = p[0] + (promoPiece || 'Q');
+                    const requested = String(promoPiece || 'Q').toUpperCase();
+                    const safePromo = ['Q', 'R', 'B', 'N'].includes(requested) ? requested : 'Q';
+                    finalPiece = p[0] + safePromo;
                 }
             }
             nextB[move.toR][move.toC] = finalPiece;
