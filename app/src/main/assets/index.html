@@ -801,7 +801,7 @@
     const IC_OFF='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#33305A"/><path d="M16 9l6 6M22 9l-6 6" stroke="#E8483F" stroke-width="2.6" stroke-linecap="round"/></svg>';
     const sndBtn=$('sndBtn');sndBtn.innerHTML=IC_ON;
     const langBtn=$('langBtn');
-    langBtn.addEventListener('click',()=>{sPop();const next=window.FunWorldI18n&&FunWorldI18n.language==='ar'?'en':'ar';if(window.FunWorldI18n)FunWorldI18n.setLanguage(next);});
+    langBtn.addEventListener('click',()=>{const i18n=window.FunWorldI18n;if(!i18n||typeof i18n.setLanguage!=='function')return;const next=i18n.language==='ar'?'en':'ar';try{i18n.setLanguage(next)}catch(e){console.error('Language switch failed',e)}try{sPop()}catch(e){}});
     sndBtn.addEventListener('click',()=>{audioOn=!audioOn;sndBtn.innerHTML=audioOn?IC_ON:IC_OFF;if(audioOn)sPop();});
 
     /* ============ نافذة الفوز ============ */
