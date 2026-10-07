@@ -95,7 +95,7 @@ const pickN=(arr,n,ex)=>shuffle(arr.filter(x=>x!==ex)).slice(0,n);
 /* ---------- data ---------- */
 const E=['🍎','⭐','🐟','🎈','🐥','🌸','🍓','🚗'];
 const LET=[['أ','أرنب','🐰'],['ب','بطة','🦆'],['ت','تفاحة','🍎'],['ث','ثعلب','🦊'],['ج','جمل','🐪'],['ح','حصان','🐴'],['خ','خروف','🐑'],['د','دب','🐻'],['ذ','ذرة','🌽'],['ر','روبوت','🤖'],['ز','زرافة','🦒'],['س','سمكة','🐟'],['ش','شمس','☀️'],['ص','صاروخ','🚀'],['ض','ضفدع','🐸'],['ط','طائرة','✈️'],['ظ','ظرف','✉️'],['ع','عنب','🍇'],['غ','غيمة','☁️'],['ف','فيل','🐘'],['ق','قمر','🌙'],['ك','كتاب','📖'],['ل','ليمون','🍋'],['م','موز','🍌'],['ن','نجمة','⭐'],['ه','هاتف','📱'],['و','وردة','🌹'],['ي','يد','✋']];
-const CATS=[['🐶','🐱','🐰','🦁','🐘','🐸','🐵'],['🍎','🍌','🍇','🍓','🍋','🍉'],['🚗','🚌','🚲','✈️','🚀','🚢'],['⚽','🏀','🎾','🏈','🏐','🎱'],['🌸','🌳','☀️','🌙','⭐','☁️']];
+const CATS=[['dog','cat','rabbit','lion','elephant','cow','horse'],['apple','banana','grapes','orange'],['car','bicycle','plane','rocket'],['flower','generic_tree','olive_tree','palm_tree'],['circle','square','triangle','star']];
 const SY=['🔴','🟡','🔵','🟢','🟣','🟠','⭐','❤️'];
 const COL=[['أحمر','#E8483F'],['أزرق','#2E86D6'],['أخضر','#57A64E'],['أصفر','#FFD34D'],['برتقالي','#FF8C42'],['بنفسجي','#8A5CC9'],['وردي','#F79AD3'],['بني','#8B5A2B']];
 const SHP=[['مثلث','🔺'],['مربع','⬛'],['دائرة','⭕'],['نجمة','⭐'],['قلب','❤️'],['معيّن','🔷']];
@@ -172,7 +172,7 @@ function quiz(g){
  function dots(){dt.innerHTML='';for(let k=0;k<R;k++){const d=document.createElement('span');d.className='dot'+(k<i?' done':k===i?' cur':'');dt.appendChild(d);}}
  function nx(){
   const r=gens[g.id](g.lv);r.q=fwMoreTr(r.q);r.a=fwMoreTr(r.a);r.d=(r.d||[]).map(fwMoreTr);
-  const visual=x=>{const s=String(x);return ['count','letters','odd','pattern','colors'].includes(g.id)&&/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(s)?FunWorld.art.picture(s,s):s;};
+  const visual=x=>{const s=String(x);const artIds=new Set(['dog','cat','rabbit','lion','elephant','cow','horse','apple','banana','grapes','orange','car','bicycle','plane','rocket','flower','generic_tree','olive_tree','palm_tree','circle','square','triangle','star']);return ['count','letters','odd','pattern','colors'].includes(g.id)&&(artIds.has(s)||/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(s))?FunWorld.art.picture(s,s):s;};
   if(g.id==='count'){
    const items=String(r.q).trim().split(/\s+/).filter(Boolean);
    q.innerHTML='<div class="count-items">'+items.map(x=>'<span class="count-item">'+x+'</span>').join('')+'</div>';
