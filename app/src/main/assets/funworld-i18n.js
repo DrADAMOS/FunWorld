@@ -116,11 +116,20 @@ function bindLanguageButton(){
  const b=document.getElementById('langBtn');
  if(!b||b.dataset.fwLangBound==='1')return;
  b.dataset.fwLangBound='1';
- b.addEventListener('click',function(e){
-  e.preventDefault();e.stopPropagation();
+ const toggle=function(e){
+  if(e){e.preventDefault();e.stopPropagation();}
   const next=l==='ar'?'en':'ar';
-  setLanguage(next);
- },true);
+  l=next;
+  try{localStorage.setItem(K,l)}catch(err){}
+  document.documentElement.lang=l;
+  document.documentElement.dir=l==='ar'?'rtl':'ltr';
+  apply();
+  try{window.dispatchEvent(new CustomEvent('funworld-language-change',{detail:{lang:l}}))}catch(err){}
+ };
+ b.addEventListener('click',toggle,true);
+ b.addEventListener('pointerup',toggle,true);
+ b.addEventListener('touchend',toggle,{capture:true,passive:false});
+ b.onclick=toggle;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindLanguageButton);
 else bindLanguageButton();
