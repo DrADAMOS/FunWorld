@@ -544,7 +544,9 @@ window.FunWorld = (function () {
         const registeredActs = registry.getAll();
 
         registeredActs.forEach((act, idx) => {
-            // Check if section already exists
+            // Screen creation and menu-card creation are independent. Older
+            // activities may already have a screen but still need a registry
+            // card; coupling both operations silently omits those games.
             if (!document.getElementById(act.id)) {
                 const s = document.createElement('section');
                 s.className = 'screen';
@@ -555,8 +557,12 @@ window.FunWorld = (function () {
                     <div class="qopts"></div>
                 `;
                 main.appendChild(s);
+            }
 
-                // Add Menu Card Button
+            // Reuse any existing legacy card for this game ID; never duplicate it.
+            const hasCard = Array.from(menu.querySelectorAll('.mcard[data-game-id]'))
+                .some(card => card.dataset.gameId === act.id);
+            if (!hasCard) {
                 const b = document.createElement('button');
                 b.className = 'mcard mc' + (idx % 3 + 1);
                 b.dataset.gameId = act.id;
