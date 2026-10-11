@@ -3,29 +3,43 @@
 const fs = require('fs');
 const vm = require('vm');
 
-const source = fs.readFileSync('app/src/main/assets/funworld-engine.js', 'utf8');
-const start = source.indexOf('class ProgressionStore');
-const end = source.indexOf('const progression = new ProgressionStore();', start);
+const engineSource = fs.readFileSync('app/src/main/assets/funworld-engine.js', 'utf8');
+const ageSource = fs.readFileSync('app/src/main/assets/funworld-age.js', 'utf8');
+const start = engineSource.indexOf('class ProgressionStore');
+const end = engineSource.indexOf('const progression = new ProgressionStore();', start);
 if (start < 0 || end < 0) throw new Error('ProgressionStore boundaries not found');
 
-const classSource = source.slice(start, end);
-
+const classSource = engineSource.slice(start, end);
 const storage = new Map();
 global.localStorage = {
     getItem: key => storage.has(key) ? storage.get(key) : null,
     setItem: (key, value) => storage.set(key, String(value))
 };
-global.window = {
-    FunWorldAge: {
-        maxLevels: (id, fallback) => id === 'teen-test' ? 8 : id === 'school-test' ? 5 : fallback
-    }
+
+const document = {
+    readyState: 'loading',
+    documentElement: { dataset: {} },
+    addEventListener: () => {},
+    getElementById: () => null,
+    querySelector: () => null,
+    querySelectorAll: () => []
 };
-global.addStars = () => {};
+const window = {
+    dispatchEvent: () => {},
+    addEventListener: () => {}
+};
 
 const context = vm.createContext({
-    localStorage,
+    localStorage: global.localStorage,
     window,
-    addStars: global.addStars,
+    document,
+    CustomEvent: class CustomEvent {
+        constructor(type, options = {}) {
+            this.type = type;
+            this.detail = options.detail;
+        }
+    },
+    addStars: () => {},
     updateStars: () => {},
     console,
     Date,
@@ -33,11 +47,14 @@ const context = vm.createContext({
     Math
 });
 
+// Load the real age system so the regression test checks its actual level caps.
+vm.runInContext(ageSource, context, { filename: 'funworld-age.js' });
 vm.runInContext(
     'const STORAGE_KEY = "funworld_progression_v1";\n' +
     classSource +
     '\nthis.ProgressionStore = ProgressionStore;',
-    context
+    context,
+    { filename: 'funworld-engine-progression.js' }
 );
 
 function assert(name, condition) {
@@ -45,35 +62,36 @@ function assert(name, condition) {
     console.log('[PASS] ' + name);
 }
 
-// Teen can progress through level 8 and retains 8 as the high-water mark.
-const store = new context.ProgressionStore();
+const age = context.window.FunWorldAge;
+if (!age) throw new Error('FunWorldAge failed to initialize');
+
+// Teen progression must preserve the full eight-level high-water mark.
+age.setAge(14);
+const teenStore = new context.ProgressionStore();
 for (let level = 1; level <= 8; level++) {
-    store.recordLevelCompletion('teen-test', level, 3, 25);
+    teenStore.recordLevelCompletion('teen-test', level, 3, 25);
 }
-const teen = store.getActivityData('teen-test');
+const teen = teenStore.getActivityData('teen-test');
 assert('teen progression reaches level 8', teen.unlockedLevel === 8);
+assert('teen profile exposes eight playable levels', age.levelBounds('teen-test', 8).max === 8);
 
-// Simulate switching to preschool. The age cap is a read/play constraint;
-// it must not mutate the stored progression.
-const preschoolPlayableMax = 3;
-const before = teen.unlockedLevel;
-const playable = Math.min(before, preschoolPlayableMax);
-assert('preschool playable level is capped at 3', playable === 3);
+// Switching age groups must change playable bounds without erasing stored progress.
+age.setAge(4);
+assert('preschool profile caps playable levels at 3', age.levelBounds('teen-test', 8).max === 3);
 assert('switching to preschool does not erase level 8', teen.unlockedLevel === 8);
+age.setAge(14);
+assert('returning to teen restores access through level 8', age.levelBounds('teen-test', 8).max === 8 && teen.unlockedLevel === 8);
 
-// Switching back to teen exposes the preserved high-water mark.
-const teenPlayable = Math.min(teen.unlockedLevel, 8);
-assert('returning to teen restores access through level 8', teenPlayable === 8);
-
-// School can only play through level 5, but its stored progression must
-// unlock level 6 so a later switch to the teen profile does not lose progress.
-const school = new context.ProgressionStore();
+// Completing school level 5 should preserve level 6 for a later teen-profile switch.
+age.setAge(9);
+const schoolStore = new context.ProgressionStore();
 for (let level = 1; level <= 5; level++) {
-    school.recordLevelCompletion('school-test', level, 3, 25);
+    schoolStore.recordLevelCompletion('school-test', level, 3, 25);
 }
-const schoolProgress = school.getActivityData('school-test');
-assert('school level 5 completion preserves unlock for level 6', schoolProgress.unlockedLevel === 6);
-assert('school profile still caps playable levels at 5', Math.min(schoolProgress.unlockedLevel, 5) === 5);
-assert('switching school player to teen exposes level 6', Math.min(schoolProgress.unlockedLevel, 8) === 6);
+const school = schoolStore.getActivityData('school-test');
+assert('school level 5 completion preserves unlock for level 6', school.unlockedLevel === 6);
+assert('school profile still caps playable levels at 5', age.levelBounds('school-test', 8).max === 5);
+age.setAge(14);
+assert('switching school player to teen exposes level 6', school.unlockedLevel === 6 && age.levelBounds('school-test', 8).max === 8);
 
 console.log('AGE PROGRESSION REGRESSION TEST: PASS');
