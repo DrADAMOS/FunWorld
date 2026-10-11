@@ -121,11 +121,25 @@ const tracing=Object.assign(game('fw_letter_tracing','تتبّع الحروف','
 /* Color-by-number */
 const color=Object.assign(game('fw_color_by_number','التلوين بالأرقام','creative','🖍️','لوّن المناطق حسب أرقامها','#9B7BFF'),{
   startLevel(l,c){
-    this.stop();this.currentLevel=l;this.c=c;this.done=new Set();this.palette=['#FF6B6B','#FFD34D','#45C4B0'];
+    this.stop();this.currentLevel=l;this.c=c;this.done=new Set();
+    const colors=['#FF6B6B','#FFD34D','#45C4B0','#7B9EFF','#B993E6','#FF9F43'];
+    const count=Math.min(8,2+l);
+    this.palette=colors.slice(0,Math.min(6,2+Math.floor((l-1)/2)));
+    const regions=Array.from({length:count},(_,i)=>{
+      const col=i%3,row=Math.floor(i/3),x=38+col*72,y=38+row*58;
+      return '<g data-region="'+(i+1)+'"><circle cx="'+x+'" cy="'+y+'" r="'+(l>=6?22:25)+'" fill="white" stroke="#33305A" stroke-width="3"/><text pointer-events="none" x="'+x+'" y="'+(y+7)+'" text-anchor="middle" font-size="20">'+((i%this.palette.length)+1)+'</text></g>';
+    }).join('');
     c.innerHTML=shell(L('التلوين بالأرقام','Color by number'),L('اختر رقم اللون ثم لوّن المناطق المطابقة.','Choose a color number, then fill the matching regions.'),
-      '<div class="g4r">'+this.palette.map((p,i)=>'<button class="g4b" data-color="'+(i+1)+'" style="background:'+p+'">'+(i+1)+'</button>').join('')+'</div><svg viewBox="0 0 220 220" style="width:100%;max-width:300px;background:white;border:3px solid #33305A;border-radius:12px"><path data-region="1" d="M110 12 L190 80 L160 195 L60 195 L30 80Z" fill="white" stroke="#33305A" stroke-width="4"/><circle data-region="2" cx="80" cy="85" r="25" fill="white" stroke="#33305A" stroke-width="3"/><circle data-region="3" cx="140" cy="85" r="25" fill="white" stroke="#33305A" stroke-width="3"/><text pointer-events="none" x="110" y="55" text-anchor="middle" font-size="22">1</text><text pointer-events="none" x="80" y="92" text-anchor="middle" font-size="22">2</text><text pointer-events="none" x="140" y="92" text-anchor="middle" font-size="22">3</text></svg><p data-progress class="g4p">0 / 3</p>');
+      '<p class="g4p">'+L('المستوى','Level')+' '+l+' · '+L('ألوان','colors')+': '+this.palette.length+'</p><div class="g4r">'+this.palette.map((p,i)=>'<button class="g4b" data-color="'+(i+1)+'" style="background:'+p+'">'+(i+1)+'</button>').join('')+'</div><svg viewBox="0 0 220 220" style="width:100%;max-width:300px;background:white;border:3px solid #33305A;border-radius:12px">'+regions+'</svg><p data-progress class="g4p">0 / '+count+'</p>');
     let selected=1;c.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{selected=+b.dataset.color;});
-    c.querySelectorAll('[data-region]').forEach(r=>r.onclick=()=>{const n=+r.dataset.region;if(n!==selected){feedback(false,r);return;}r.setAttribute('fill',this.palette[n-1]);if(!this.done.has(r)){this.done.add(r);feedback(true,r);}c.querySelector('[data-progress]').textContent=this.done.size+' / 3';if(this.done.size===3)win(this,L('أكملت التلوين!','Coloring complete!'));});
+    c.querySelectorAll('[data-region]').forEach(r=>r.onclick=()=>{
+      const n=+r.dataset.region,required=((n-1)%this.palette.length)+1;
+      if(required!==selected){feedback(false,r);return;}
+      const shape=r.querySelector('circle');shape.setAttribute('fill',this.palette[required-1]);
+      if(!this.done.has(r)){this.done.add(r);feedback(true,shape);}
+      c.querySelector('[data-progress]').textContent=this.done.size+' / '+count;
+      if(this.done.size===count)win(this,L('أكملت التلوين!','Coloring complete!'));
+    });
   },
   provideHint(){const r=this.c.querySelector('[data-region]');if(r)r.style.outline='4px solid #FFD34D';}
 });
@@ -133,8 +147,11 @@ const color=Object.assign(game('fw_color_by_number','التلوين بالأرق
 const body=Object.assign(game('fw_human_body','جسم الإنسان','science','🫀','طابق أجزاء الجسم مع وظائفها','#58C9E8'),{
   qs:[['القلب','heart','يضخ الدم','Pumps blood','❤️'],['الرئتان','lungs','تساعدان على التنفس','Help us breathe','🫁'],['الدماغ','brain','يتحكم بالتفكير','Controls thinking','🧠'],['المعدة','stomach','تهضم الطعام','Digests food','🫃'],['العينان','eyes','تساعدان على الرؤية','Help us see','👀'],['الأذنان','ears','تساعدان على السمع','Help us hear','👂'],['العظام','bones','تدعم الجسم','Support the body','🦴'],['العضلات','muscles','تحرك الجسم','Move the body','💪']],
   startLevel(l,c){
-    this.stop();this.currentLevel=l;this.c=c;const q=this.qs[(l-1)%this.qs.length],opts=mix([q,...mix(this.qs.filter(x=>x!==q)).slice(0,3)]);
-    c.innerHTML=shell(L('جسم الإنسان','Human body'),L(q[2],q[3]),'<div class="g4r">'+opts.map(x=>'<button class="g4b" data-answer="'+(en()?x[1]:x[0])+'">'+x[4]+' '+(en()?x[1]:x[0])+'</button>').join('')+'</div>');
+    this.stop();this.currentLevel=l;this.c=c;
+    const q=this.qs[(l-1)%this.qs.length];
+    const optionCount=Math.min(this.qs.length,2+Math.floor((l-1)*6/7));
+    const opts=mix([q,...mix(this.qs.filter(x=>x!==q)).slice(0,optionCount-1)]);
+    c.innerHTML=shell(L('جسم الإنسان','Human body'),L(q[2],q[3]),'<p class="g4p">'+L('المستوى','Level')+' '+l+' · '+L('عدد الخيارات','Options')+': '+opts.length+'</p><div class="g4r">'+opts.map(x=>'<button class="g4b" data-answer="'+(en()?x[1]:x[0])+'">'+x[4]+' '+(en()?x[1]:x[0])+'</button>').join('')+'</div>');
     c.onclick=e=>{const b=e.target.closest('[data-answer]');if(!b)return;const ok=b.dataset.answer===(en()?q[1]:q[0]);feedback(ok,b);if(ok)win(this,L('إجابة صحيحة!','Correct!'));};
   },
   provideHint(){const b=this.c.querySelector('[data-answer]');if(b)b.style.outline='4px solid #FFD34D';}
