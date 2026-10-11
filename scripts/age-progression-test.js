@@ -52,6 +52,8 @@ assert('legacy five-level activity retains its declared bounds', compatibility.l
 assert('age switching is disabled', compatibility.setAge(4) === null && compatibility.getAge() === null);
 assert('unified profile provides language settings for legacy activities', compatibility.getProfile().language.wordLength === 18);
 assert('difficulty increases with level', compatibility.difficulty('any-activity-id', 8).mathMax > compatibility.difficulty('any-activity-id', 1).mathMax);
+assert('strategy board grows after level 3', compatibility.difficulty('cosmic-ttt', 1).board === 3 && compatibility.difficulty('cosmic-ttt', 4).board === 4);
+assert('body quiz choices progress from two to eight', compatibility.difficulty('fw_human_body', 1).choices === 3 && compatibility.difficulty('fw_human_body', 8).choices === 6);
 
 const store = new context.ProgressionStore();
 for (let level = 1; level <= 8; level++) store.recordLevelCompletion('unified-test', level, 3, 25);
