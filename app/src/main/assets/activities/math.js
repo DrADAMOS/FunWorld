@@ -34,12 +34,9 @@
             this.score = 0;
             this.selectedGems = [];
             const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
-            const profile = window.FunWorldAge ? window.FunWorldAge.getProfile() : null;
-            const baseTarget = level <= 2 ? 10 : level <= 4 ? 20 : 50;
-            const ageCap = ageCfg ? ageCfg.mathMax : baseTarget;
-            const scale = profile && profile.id === 'teen' ? (level <= 3 ? 100 : level <= 5 ? 1000 : 5000) :
-                          profile && profile.id === 'school' ? (level <= 2 ? 20 : level <= 3 ? 50 : level <= 4 ? 100 : 250) : 10;
-            this.targetSum = Math.max(5, Math.min(ageCap, scale));
+            const baseTarget = level <= 2 ? 10 : level <= 4 ? 20 : level <= 6 ? 50 : 100;
+            const progressiveTarget = [10, 15, 20, 35, 50, 100, 250, 1000][Math.max(0, Math.min(7, level - 1))];
+            this.targetSum = Math.max(baseTarget, Math.min(ageCfg ? ageCfg.mathMax : progressiveTarget, progressiveTarget));
             this.requiredMatches = 4 + level;
 
             this.renderLayout(container);
