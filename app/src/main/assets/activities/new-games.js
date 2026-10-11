@@ -64,11 +64,36 @@ const mancala=Object.assign(game('fw_mancala','المنقلة','board','🫘','�
   },
   aiMove(){
     const moves=this.legal(this.state,1);if(!moves.length)return;
-    let chosen=moves[0];
-    if(this.currentLevel>=3){
-      let best=-Infinity;
-      for(const m of moves){const r=this.move(this.state,m);if(!r)continue;const score=(r.state.p[13]-this.state.p[13])+(r.extra?2:0);if(score>best){best=score;chosen=m;}}
-    } else chosen=moves[Math.floor(Math.random()*moves.length)];
+    let chosen=moves[Math.floor(Math.random()*moves.length)];
+    if(this.currentLevel>=2){
+      const depth=this.currentLevel<=3?1:this.currentLevel<=5?2:this.currentLevel<=7?3:4;
+      const evaluate=s=>{
+        const cpu=s.p[13],player=s.p[6];
+        const cpuSeeds=s.p.slice(7,13).reduce((a,b)=>a+b,0);
+        const playerSeeds=s.p.slice(0,6).reduce((a,b)=>a+b,0);
+        return (cpu-player)*5+cpuSeeds-playerSeeds;
+      };
+      const search=(state,remaining,alpha,beta)=>{
+        if(state.over||remaining===0)return evaluate(state);
+        const side=state.turn,options=this.legal(state,side);
+        if(!options.length)return evaluate(state);
+        let best=side===1?-Infinity:Infinity;
+        for(const pit of options){
+          const next=this.move(state,pit);if(!next)continue;
+          const value=search(next.state,remaining-1,alpha,beta);
+          if(side===1){best=Math.max(best,value);alpha=Math.max(alpha,best);}
+          else{best=Math.min(best,value);beta=Math.min(beta,best);}
+          if(beta<=alpha)break;
+        }
+        return best;
+      };
+      let best=-Infinity;const ranked=mix(moves);
+      for(const pit of ranked){
+        const next=this.move(this.state,pit);if(!next)continue;
+        const value=search(next.state,depth-1,-Infinity,Infinity);
+        if(value>best){best=value;chosen=pit;}
+      }
+    }
     this._timer=setTimeout(()=>{if(this.state.over||this.state.turn!==1)return;const r=this.move(this.state,chosen);if(!r)return;this.state=r.state;this.render();if(this.state.over)this.finish();else if(this.state.turn===1)this.aiMove();},300);
   },
   provideHint(){const b=this.c.querySelector('[data-pit]');if(b){b.style.outline='4px solid #FFD34D';setTimeout(()=>b.style.outline='',700);}}
@@ -116,7 +141,7 @@ const body=Object.assign(game('fw_human_body','جسم الإنسان','science',
 });
 /* Tower of Hanoi */
 const hanoi=Object.assign(game('fw_tower_of_hanoi','برج هانوي','logic','🗼','انقل الأقراص إلى العمود الثالث من دون وضع الكبير فوق الصغير','#FF9F43'),{
-  startLevel(l,c){this.stop();this.currentLevel=l;this.c=c;this.n=Math.min(6,l+2);this.pegs=[Array.from({length:this.n},(_,i)=>this.n-i),[],[]];this.moves=0;this.selected=-1;this.render();},
+  startLevel(l,c){this.stop();this.currentLevel=l;this.c=c;this.n=Math.min(8,l+2);this.pegs=[Array.from({length:this.n},(_,i)=>this.n-i),[],[]];this.moves=0;this.selected=-1;this.render();},
   render(){
     const colors=['#FF6B6B','#FFD34D','#45C4B0','#7B9EFF','#B993E6','#FF9F43'];
     this.c.innerHTML=shell(L('برج هانوي','Tower of Hanoi'),L('انقل كل الأقراص إلى العمود 3. لا تضع الكبير فوق الصغير.','Move every disk to peg 3. Never place a larger disk on a smaller one.'),
