@@ -57,7 +57,7 @@
         distractors: Math.round(UNIFIED_PROFILE.logic.distractors * progress),
         choices: Math.min(6, 3 + Math.floor(progress * 3)),
         timeGranularity: UNIFIED_PROFILE.time.granularity,
-        board: UNIFIED_PROFILE.strategy.board,
+        board: current <= 3 ? 3 : 4,
         strategyDepth: Math.max(1, Math.round(UNIFIED_PROFILE.strategy.depth * (0.35 + 0.65 * progress))),
         visualItems: Math.max(2, Math.round(UNIFIED_PROFILE.visual.maxItems * (0.25 + 0.75 * progress)))
       };
