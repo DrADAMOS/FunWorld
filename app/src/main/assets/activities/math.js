@@ -258,8 +258,7 @@
             this.stop();
             this.currentLevel = level;
             this.userOrder = [];
-            const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
-            this.ageMax = ageCfg ? ageCfg.mathMax : level * 12 + 5;
+            this.progressiveMax = [17, 29, 41, 80, 200, 350, 650, 1000][Math.max(0, Math.min(7, level - 1))];
             this.generateNumbers();
             this.renderLayout(container);
         },
@@ -275,7 +274,7 @@
             const count = 3 + this.currentLevel;
             const set = new Set();
             const min = 1;
-            const max = Math.max(this.currentLevel * 12 + 5, Math.min(this.ageMax || (this.currentLevel * 12 + 5), this.currentLevel <= 3 ? 30 : this.currentLevel <= 5 ? 200 : 1000));
+            const max = Math.max(this.currentLevel * 12 + 5, Math.min(this.progressiveMax || 17, this.currentLevel <= 3 ? 50 : this.currentLevel <= 5 ? 250 : 1000));
 
             while (set.size < count) {
                 const val = Math.floor(Math.random() * (max - min + 1)) + min;
