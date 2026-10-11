@@ -396,6 +396,8 @@ GAMES.forEach((g,k)=>{
 
  const b=document.createElement('button');
  b.className='mcard mc'+(k%3+1);
+ // Include legacy More games in the shared age filter and live catalog count.
+ b.dataset.gameId=g.id;
  b.dataset.cat=g.cat||'brain';
  b.style.background=g.col;
 
