@@ -128,8 +128,9 @@
   // by these real registry IDs. Difficulty alone is NOT an age filter.
   const PRESCHOOL_IDS=new Set([
     // Visual / first-learning
-    'fw_letter_catcher','alphabet-safari','fw_shape_builder','fw_color_detective',
+    'fw_letter_catcher','fw_letter_tracing','fw_shape_builder','fw_color_detective',
     'fw_spot_difference','fw_shadow_match','fw_pixel_artist','fw_tangram_studio',
+    'fw_color_by_number','fw_tower_of_hanoi',
     'maze-explorer','pattern-detective','memory-expedition',
     // Early numbers
     'fw_math_factory','fw_number_train','ten-quest','num-builder',
