@@ -1,9 +1,9 @@
-/* Five additional offline FunWorld activities. */
+/* Eight additional offline FunWorld activities. */
 (function () {
 'use strict';
 if (!window.FunWorld || !FunWorld.registry) return;
 const F = window.FunWorld;
-const en = () => !!(window.FunWorldI18n && FunWorldI18n.language === 'en');
+const en = () => !!(window.FunWorldI18n && window.FunWorldI18n.language === 'en');
 const L = (ar, eng) => en() ? eng : ar;
 const mix = a => a.slice().sort(() => Math.random() - 0.5);
 function game(id,title,category,icon,description,col) {
@@ -223,5 +223,5 @@ const wordScramble=Object.assign(game('fw_word_scramble','ترتيب الحرو�
 });
 
 [ mancala,tracing,color,body,hanoi,shapeMatch,numberSequence,wordScramble ].forEach(g=>F.registry.register(g));
-console.log('FunWorld New Games: 5 activities registered');
+console.log('FunWorld New Games: 8 activities registered');
 })();
