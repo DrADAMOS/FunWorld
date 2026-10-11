@@ -146,11 +146,13 @@ window.FunWorld = (function () {
                 this.state.stars += (starsEarned - prevStars);
                 actData.stars[level - 1] = starsEarned;
             }
-            const ageMax = window.FunWorldAge ? window.FunWorldAge.maxLevels(activityId, 8) : 8;
-            // Keep progression as a permanent high-water mark. Age adaptation
-            // limits what is playable/rendered, but must never erase progress.
+            // Store progression independently of the currently selected age.
+            // Age caps belong to levelBounds()/the UI, not to this permanent
+            // high-water mark: completing school level 5 must preserve access to
+            // level 6 when the player later switches to the teen profile.
+            const progressionCeiling = 8;
             actData.unlockedLevel = Math.max(1, Number(actData.unlockedLevel) || 1);
-            if (level >= actData.unlockedLevel && level < ageMax) {
+            if (level >= actData.unlockedLevel && level < progressionCeiling) {
                 actData.unlockedLevel = level + 1;
             }
             // Rewards are tied to a new personal best for this level.
