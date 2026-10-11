@@ -180,6 +180,48 @@ const hanoi=Object.assign(game('fw_tower_of_hanoi','برج هانوي','logic','
   },
   provideHint(){const p=this.c.querySelector('[data-peg="0"]');if(p)p.style.outline='4px solid #FFD34D';}
 });
-[mancala,tracing,color,body,hanoi].forEach(g=>F.registry.register(g));
+
+/* Shape Match: identify the target shape among progressively similar choices. */
+const shapeMatch=Object.assign(game('fw_shape_match','مطابقة الأشكال','logic','🔷','اختر الشكل المطابق للنموذج','#7B9EFF'),{
+  startLevel(l,c){
+    this.stop();this.currentLevel=l;this.c=c;
+    const pool=['●','■','▲','◆','⬟','⬢','★','♥'];
+    const target=pool[(l-1)%pool.length],count=Math.min(6,2+Math.ceil(l*0.6));
+    const opts=mix([target,...mix(pool.filter(x=>x!==target)).slice(0,count-1)]);
+    c.innerHTML=shell(L('مطابقة الأشكال','Shape Match'),L('اختر الشكل المطابق للنموذج.','Choose the shape matching the target.'),'<div style="font-size:68px;text-align:center;padding:8px">'+target+'</div><div class="g4r">'+opts.map(x=>'<button class="g4b" data-shape="'+x+'" style="font-size:28px;min-width:70px">'+x+'</button>').join('')+'</div><p class="g4p">'+L('الخيارات','Choices')+': '+opts.length+'</p>');
+    c.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{const ok=b.dataset.shape===target;feedback(ok,b);if(ok)win(this,L('أحسنت!','Correct!'));});
+  },
+  provideHint(){const b=this.c.querySelector('[data-shape]');if(b)b.style.outline='4px solid #FFD34D';}
+});
+/* Number Sequence: infer the next value in an increasingly complex sequence. */
+const numberSequence=Object.assign(game('fw_number_sequence','تسلسل الأرقام','math','🔢','اكتشف العدد التالي في التسلسل','#45C4B0'),{
+  startLevel(l,c){
+    this.stop();this.currentLevel=l;this.c=c;
+    const step=l<=2?2:l<=4?3:l<=6?5:7, multiplier=l<=4?1:l<=6?2:3, start=l*2;
+    const seq=[start,start+step*multiplier,start+2*step*multiplier],answer=start+3*step*multiplier;
+    const options=mix([answer,answer+step,Math.max(0,answer-step),answer+step*2]);
+    c.innerHTML=shell(L('تسلسل الأرقام','Number Sequence'),L('ما العدد الذي يأتي بعد ذلك؟','What number comes next?'),'<div style="font-size:25px;text-align:center;padding:18px">'+seq.join(' · ')+' · ?</div><div class="g4r">'+options.map(n=>'<button class="g4b" data-n="'+n+'">'+n+'</button>').join('')+'</div>');
+    c.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.n===answer;feedback(ok,b);if(ok)win(this,L('إجابة صحيحة!','Correct!'));});
+  },
+  provideHint(){const b=this.c.querySelector('[data-n]');if(b)b.style.outline='4px solid #FFD34D';}
+});
+/* Word Scramble: choose the correctly ordered word from scrambled letters. */
+const wordScramble=Object.assign(game('fw_word_scramble','ترتيب الحروف','language','🔤','رتّب الحروف لتكوين الكلمة الصحيحة','#B993E6'),{
+  startLevel(l,c){
+    this.stop();this.currentLevel=l;this.c=c;
+    const ar=['باب','قمر','كتاب','مدرسة','حديقة','سيارة','فراشة','مكتبة'];
+    const enWords=['CAT','BOOK','TREE','APPLE','PLANET','GARDEN','LIBRARY','JOURNEY'];
+    const word=(en()?enWords:ar)[(l-1)%8];
+    let chars=Array.from(word),scrambled=chars.slice();
+    if(scrambled.length>1){for(let tries=0;tries<8&&scrambled.join('')===word;tries++)scrambled=mix(chars); }
+    const letters=scrambled.join(' · ');
+    const pool=en()?enWords:ar,opts=mix([word,...mix(pool.filter(x=>x!==word)).slice(0,Math.min(5,l+1))]);
+    c.innerHTML=shell(L('ترتيب الحروف','Word Scramble'),L('اختر الكلمة الصحيحة من الحروف المبعثرة.','Choose the correct word from the scrambled letters.'),'<div style="font-size:28px;text-align:center;padding:18px">'+letters+'</div><div class="g4r">'+opts.map(x=>'<button class="g4b" data-word="'+x+'">'+x+'</button>').join('')+'</div>');
+    c.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>{const ok=b.dataset.word===word;feedback(ok,b);if(ok)win(this,L('كلمة صحيحة!','Correct word!'));});
+  },
+  provideHint(){const b=this.c.querySelector('[data-word]');if(b)b.style.outline='4px solid #FFD34D';}
+});
+
+[ mancala,tracing,color,body,hanoi,shapeMatch,numberSequence,wordScramble ].forEach(g=>F.registry.register(g));
 console.log('FunWorld New Games: 5 activities registered');
 })();
