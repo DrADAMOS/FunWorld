@@ -43,13 +43,13 @@ function assert(name, condition) {
 }
 
 const compatibility = context.window.FunWorldAge;
-assert('no age profiles are exposed', Object.keys(compatibility.profiles).length === 0);
+assert('only a unified profile is exposed', Object.keys(compatibility.profiles).join(',') === 'unified');
 assert('no age is selected by default', compatibility.getAge() === null);
 assert('all activity IDs are available', compatibility.isActivityAvailable('any-activity-id'));
 assert('levels begin at level 1', compatibility.levelBounds('any-activity-id', 8).min === 1);
 assert('all declared eight levels remain available', compatibility.levelBounds('any-activity-id', 8).max === 8);
 assert('legacy five-level activity retains its declared bounds', compatibility.levelBounds('legacy-game', 5).max === 5);
-assert('age switching is disabled', compatibility.setAge(4) === null && compatibility.getAge() === null);
+assert('age switching is disabled', compatibility.setAge(4) === null && compatibility.getAge() === null);\nassert('unified profile provides language settings for legacy activities', compatibility.getProfile().language.wordLength === 18);\nassert('difficulty increases with level', compatibility.difficulty('any-activity-id', 8).mathMax > compatibility.difficulty('any-activity-id', 1).mathMax);
 
 const store = new context.ProgressionStore();
 for (let level = 1; level <= 8; level++) store.recordLevelCompletion('unified-test', level, 3, 25);
