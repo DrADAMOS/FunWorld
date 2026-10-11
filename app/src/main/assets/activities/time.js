@@ -33,16 +33,11 @@
             this.currentMinute = 0;
 
             this.targetHour = Math.floor(Math.random() * 12) + 1;
-            if (this.ageDifficulty && this.ageDifficulty.timeGranularity === 'hour-half-hour') {
-                this.targetMinute = level === 1 ? 0 : (Math.random() < 0.5 ? 0 : 30);
-            } else if (this.ageDifficulty && this.ageDifficulty.timeGranularity === '5-minutes') {
-                this.targetMinute = Math.floor(Math.random() * 12) * 5;
-            } else if (this.ageDifficulty && this.ageDifficulty.timeGranularity === 'minute') {
-                this.targetMinute = Math.floor(Math.random() * 60);
-            } else if (level === 1) this.targetMinute = 0;
+            if (level === 1) this.targetMinute = 0;
             else if (level === 2) this.targetMinute = Math.random() < 0.5 ? 0 : 30;
             else if (level === 3) this.targetMinute = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
-            else this.targetMinute = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+            else if (level <= 5) this.targetMinute = Math.floor(Math.random() * 12) * 5;
+            else this.targetMinute = Math.floor(Math.random() * 60);
 
             this.renderLayout(container);
         },
