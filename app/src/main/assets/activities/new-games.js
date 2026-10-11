@@ -141,7 +141,7 @@ const body=Object.assign(game('fw_human_body','جسم الإنسان','science',
 });
 /* Tower of Hanoi */
 const hanoi=Object.assign(game('fw_tower_of_hanoi','برج هانوي','logic','🗼','انقل الأقراص إلى العمود الثالث من دون وضع الكبير فوق الصغير','#FF9F43'),{
-  startLevel(l,c){this.stop();this.currentLevel=l;this.c=c;this.n=Math.min(8,l+2);this.pegs=[Array.from({length:this.n},(_,i)=>this.n-i),[],[]];this.moves=0;this.selected=-1;this.render();},
+  startLevel(l,c){this.stop();this.currentLevel=l;this.c=c;this.n=Math.min(10,l+2);this.pegs=[Array.from({length:this.n},(_,i)=>this.n-i),[],[]];this.moves=0;this.selected=-1;this.render();},
   render(){
     const colors=['#FF6B6B','#FFD34D','#45C4B0','#7B9EFF','#B993E6','#FF9F43'];
     this.c.innerHTML=shell(L('برج هانوي','Tower of Hanoi'),L('انقل كل الأقراص إلى العمود 3. لا تضع الكبير فوق الصغير.','Move every disk to peg 3. Never place a larger disk on a smaller one.'),
