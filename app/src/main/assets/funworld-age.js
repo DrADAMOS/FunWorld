@@ -249,6 +249,13 @@
     const visible=cards.filter(card=>!card.hidden && card.style.display!=='none').length;
     const en=window.FunWorldI18n&&FunWorldI18n.language==='en';
     count.textContent=(en?'Available games: ':'الألعاب المناسبة للفئة: ')+visible;
+    // Keep the main catalog total dynamic too; 68 was a stale hard-coded
+    // label and drifted as the registry grew.
+    const catalog=document.querySelector('[data-fw-activity-count]');
+    if(catalog){
+      const total=cards.length;
+      catalog.textContent=en?total+' activities':total+' نشاطًا';
+    }
   }
   function boot(){
     if(!state)setAge(6);
