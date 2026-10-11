@@ -108,13 +108,17 @@ const tracing=Object.assign(game('fw_letter_tracing','تتبّع الحروف','
     const guide=c.querySelector('[data-guide]'),draw=c.querySelector('[data-draw]');
     const ctx=guide.getContext('2d'),dc=draw.getContext('2d');
     ctx.font='bold 170px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#E1E4ED';ctx.fillText(this.letter,150,110);
-    dc.strokeStyle='#45C4B0';dc.lineWidth=12;dc.lineCap='round';dc.lineJoin='round';this.ink=false;let down=false;
+    dc.strokeStyle='#45C4B0';dc.lineWidth=12;dc.lineCap='round';dc.lineJoin='round';this.ink=false;this.drawLength=0;let down=false,lastPoint=null;
     const point=e=>{const r=draw.getBoundingClientRect();return [(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*220/r.height];};
-    draw.onpointerdown=e=>{down=true;this.ink=true;draw.setPointerCapture(e.pointerId);const p=point(e);dc.beginPath();dc.moveTo(p[0],p[1]);};
-    draw.onpointermove=e=>{if(!down)return;const p=point(e);dc.lineTo(p[0],p[1]);dc.stroke();};
-    draw.onpointerup=draw.onpointercancel=()=>{down=false;};
-    c.querySelector('[data-clear]').onclick=()=>{dc.clearRect(0,0,300,220);this.ink=false;c.querySelector('[data-msg]').textContent='';};
-    c.querySelector('[data-check]').onclick=()=>{if(!this.ink){c.querySelector('[data-msg]').textContent=L('ارسم الحرف أولاً','Draw the letter first');return;}feedback(true,c.querySelector('[data-check]'));c.querySelector('[data-msg]').textContent=L('أحسنت!','Well done!');win(this,L('أحسنت!','Well done!'));};
+    draw.onpointerdown=e=>{down=true;draw.setPointerCapture(e.pointerId);const p=point(e);lastPoint=p;dc.beginPath();dc.moveTo(p[0],p[1]);};
+    draw.onpointermove=e=>{if(!down)return;const p=point(e);this.drawLength+=Math.hypot(p[0]-lastPoint[0],p[1]-lastPoint[1]);lastPoint=p;this.ink=true;dc.lineTo(p[0],p[1]);dc.stroke();};
+    draw.onpointerup=draw.onpointercancel=()=>{down=false;lastPoint=null;};
+    c.querySelector('[data-clear]').onclick=()=>{dc.clearRect(0,0,300,220);this.ink=false;this.drawLength=0;c.querySelector('[data-msg]').textContent='';};
+    c.querySelector('[data-check]').onclick=()=>{
+      const minimumLength=35+(this.currentLevel-1)*8;
+      if(!this.ink||this.drawLength<minimumLength){c.querySelector('[data-msg]').textContent=L('تتبّع جزءاً أطول من الحرف ثم تحقق.','Trace a longer part of the letter, then check.');feedback(false,c.querySelector('[data-check]'));return;}
+      feedback(true,c.querySelector('[data-check]'));c.querySelector('[data-msg]').textContent=L('أحسنت!','Well done!');win(this,L('أحسنت!','Well done!'));
+    };
   },
   provideHint(){const g=this.c.querySelector('[data-guide]');if(g)g.style.outline='4px solid #FFD34D';}
 });
