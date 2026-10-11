@@ -65,12 +65,15 @@ assert('switching to preschool does not erase level 8', teen.unlockedLevel === 8
 const teenPlayable = Math.min(teen.unlockedLevel, 8);
 assert('returning to teen restores access through level 8', teenPlayable === 8);
 
-// School profile regression: completing its final level must leave the
-// high-water mark at 5 rather than incorrectly requiring level 6.
+// School can only play through level 5, but its stored progression must
+// unlock level 6 so a later switch to the teen profile does not lose progress.
 const school = new context.ProgressionStore();
 for (let level = 1; level <= 5; level++) {
     school.recordLevelCompletion('school-test', level, 3, 25);
 }
-assert('school final level remains unlocked at 5', school.getActivityData('school-test').unlockedLevel === 5);
+const schoolProgress = school.getActivityData('school-test');
+assert('school level 5 completion preserves unlock for level 6', schoolProgress.unlockedLevel === 6);
+assert('school profile still caps playable levels at 5', Math.min(schoolProgress.unlockedLevel, 5) === 5);
+assert('switching school player to teen exposes level 6', Math.min(schoolProgress.unlockedLevel, 8) === 6);
 
 console.log('AGE PROGRESSION REGRESSION TEST: PASS');
