@@ -148,7 +148,7 @@
             };
 
             if (mBtn) {
-                const gran = this.ageDifficulty && this.ageDifficulty.timeGranularity;
+                const gran = this.currentLevel <= 2 ? 'hour-half-hour' : this.currentLevel <= 5 ? '5-minutes' : 'minute';
                 const minuteStep = gran === 'minute' ? 1 : gran === '5-minutes' ? 5 : 15;
                 const label = minuteStep === 1 ? '+1 دقيقة' : minuteStep === 5 ? '+5 دقائق' : '+15 دقيقة';
                 mBtn.textContent = (window.FunWorldI18n && FunWorldI18n.translateText)
