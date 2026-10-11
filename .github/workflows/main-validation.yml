@@ -21,7 +21,7 @@ jobs:
         run: node scripts/chess-engine-test.js
       - name: Chess AI smoke test
         run: node scripts/chess-ai-test.js
-      - name: Age progression regression test
+      - name: Unified difficulty regression test
         run: node scripts/age-progression-test.js
       - name: Gradle tests and debug build
         uses: actions/setup-java@v4
