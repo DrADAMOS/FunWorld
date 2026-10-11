@@ -3,9 +3,12 @@ on:
   push:
     branches:
       - main
+      - age-v3-hardening
+      - 'fix/**'
   pull_request:
     branches:
       - main
+      - age-v3-hardening
 jobs:
   validate:
     runs-on: ubuntu-latest
