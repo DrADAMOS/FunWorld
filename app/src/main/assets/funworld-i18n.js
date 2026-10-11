@@ -112,28 +112,10 @@ antarctica:['Antarctica','Explore Antarctica']};
  if(l==='en'&&m[id])return{title:m[id][0],description:m[id][1]};return null
 }
 function setLanguage(v){if(!S.includes(v)||v===l)return;l=v;try{localStorage.setItem(K,l)}catch(e){}apply();window.dispatchEvent(new CustomEvent('funworld-language-change',{detail:{lang:l}}));if(document.readyState!=='loading')location.reload()}
-function bindLanguageButton(){
- const b=document.getElementById('langBtn');
- if(!b||b.dataset.fwLangBound==='1')return;
- b.dataset.fwLangBound='1';
- let lastTouch=0;
- const toggle=function(e){
-  if(e&&e.type==='click'&&Date.now()-lastTouch<700)return;
-  if(e&&e.type==='touchend')lastTouch=Date.now();
-  if(e){e.preventDefault();e.stopPropagation();}
-  const next=l==='ar'?'en':'ar';
-  l=next;
-  try{localStorage.setItem(K,l)}catch(err){}
-  document.documentElement.lang=l;
-  document.documentElement.dir=l==='ar'?'rtl':'ltr';
-  apply();
-  try{window.dispatchEvent(new CustomEvent('funworld-language-change',{detail:{lang:l}}))}catch(err){}
- };
- b.addEventListener('touchend',toggle,{capture:true,passive:false});
- b.addEventListener('click',toggle,true);
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindLanguageButton);
-else bindLanguageButton();
+// The application shell owns the language button's click handler. Do not bind
+// a second capture-phase handler here: two handlers toggle the language twice
+// in Android WebView and can leave the app in the original language.
+
 function observe(){
   if(!window.MutationObserver||!document.body)return;
 
