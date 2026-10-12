@@ -43,7 +43,7 @@ function assert(name, condition) {
 }
 
 const compatibility = context.window.FunWorldAge;
-context.window.FunWorld = { registry: { get: id => id === 'legacy-game' ? { id, maxLevels: 5 } : null } };
+context.window.FunWorld = { registry: { get: id => ({ 'legacy-game': { id, maxLevels: 5 }, 'ten-quest': { id, maxLevels: 8 }, 'clock-master': { id, maxLevels: 8 } })[id] || null } };
 assert('only a unified profile is exposed', Object.keys(compatibility.profiles).join(',') === 'unified');
 assert('no age is selected by default', compatibility.getAge() === null);
 assert('all activity IDs are available', compatibility.isActivityAvailable('any-activity-id'));
@@ -52,6 +52,8 @@ assert('all declared eight levels remain available', compatibility.levelBounds('
 assert('legacy five-level activity retains its declared bounds', compatibility.levelBounds('legacy-game', 5).max === 5);
 assert('difficulty respects a game declared for five levels', compatibility.difficulty({ id: 'legacy-game', maxLevels: 5 }, 8).level === 5 && compatibility.difficulty({ id: 'legacy-game', maxLevels: 5 }, 8).maxLevels === 5);
 assert('difficulty resolves registered activity bounds by ID', compatibility.difficulty('legacy-game', 8).level === 5 && compatibility.difficulty('legacy-game', 8).maxLevels === 5);
+assert('eight-level math activity uses all eight difficulty steps', compatibility.difficulty('ten-quest', 8).level === 8 && compatibility.difficulty('ten-quest', 8).maxLevels === 8);
+assert('eight-level clock activity reaches minute precision', compatibility.difficulty('clock-master', 8).level === 8 && compatibility.difficulty('clock-master', 8).maxLevels === 8);
 assert('age switching is disabled', compatibility.setAge(4) === null && compatibility.getAge() === null);
 assert('unified profile provides language settings for legacy activities', compatibility.getProfile().language.wordLength === 18);
 assert('difficulty increases with level', compatibility.difficulty('any-activity-id', 8).mathMax > compatibility.difficulty('any-activity-id', 1).mathMax);
