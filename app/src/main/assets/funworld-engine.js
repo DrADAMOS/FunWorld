@@ -495,30 +495,6 @@ window.FunWorld = (function () {
 
     const ui = new FWUI();
 
-    // Rebind the active activity when the age profile changes. This keeps an
-    // already-open game inside the newly selected profile instead of leaving
-    // stale level limits or difficulty state on screen.
-    window.addEventListener('funworld:agechange', () => {
-        const act = ui.currentActivity;
-        if (!act) return;
-        const sec = document.getElementById(act.id);
-        if (!sec) return;
-        const data = progression.getActivityData(act.id);
-        const declaredMax = act.maxLevels || 5;
-        const ageMax = window.FunWorldAge ? window.FunWorldAge.maxLevels(act.id, declaredMax) : declaredMax;
-        const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(act.id, declaredMax) : {min:1,max:ageMax};
-        const level = Math.max(bounds.min, Math.min(Number(data.unlockedLevel) || 1, bounds.max));
-        act._fwSelectedLevel = level;
-        const levelbar = sec.querySelector('.levelbar');
-        if (levelbar) ui.renderLevelBar(act.id, levelbar);
-        try { if (act.stop) act.stop(); } catch (e) {}
-        const qopts = sec.querySelector('.qopts');
-        if (act.startLevel && qopts) {
-            ui.startAttempt(act.id, level);
-            act.startLevel(level, qopts);
-        }
-    });
-
     function localizeActivityMeta(act) {
         const i18n = window.FunWorldI18n;
         const meta = i18n && i18n.activityMeta ? i18n.activityMeta(act.id) : null;
@@ -589,22 +565,6 @@ window.FunWorld = (function () {
                 };
                 menu.appendChild(b);
             }
-        });
-
-        function refreshAgeVisibility(){
-            const age=window.FunWorldAge;
-            if(!age) return;
-            menu.querySelectorAll('.mcard[data-game-id]').forEach(card=>{
-                const visible=age.isActivityAvailable(card.dataset.gameId);
-                card.hidden=!visible;
-                card.style.display=visible?'':'none';
-            });
-            if(typeof window.applyGameCategoryFilter==='function') window.applyGameCategoryFilter(window.activeGameCategory||'all');
-        }
-        refreshAgeVisibility();
-        window.addEventListener('funworld:agechange',()=>{
-            refreshAgeVisibility();
-            if(ui.currentActivity && !window.FunWorldAge.isActivityAvailable(ui.currentActivity.id) && typeof go==='function') go('home');
         });
 
         // Hook global go() to manage engine activities
