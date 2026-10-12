@@ -19,7 +19,7 @@
         col: '#FFD34D',
         description: 'اجمع مجوهرات الأرقام للوصول إلى المستهدف المطلوب',
         educationalObjective: 'تطوير الجمع الذهني وفهم مرادفات الأعداد والعمليات الحسابية',
-        maxLevels: 5,
+        maxLevels: 8,
         currentLevel: 1,
         targetSum: 10,
         score: 0,
