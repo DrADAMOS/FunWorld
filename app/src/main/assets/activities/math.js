@@ -33,10 +33,10 @@
             this.currentLevel = level;
             this.score = 0;
             this.selectedGems = [];
-            const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            const difficultyCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             const baseTarget = level <= 2 ? 10 : level <= 4 ? 20 : level <= 6 ? 50 : 100;
             const progressiveTarget = [10, 15, 20, 35, 50, 100, 250, 1000][Math.max(0, Math.min(7, level - 1))];
-            this.targetSum = Math.max(baseTarget, Math.min(ageCfg ? ageCfg.mathMax : progressiveTarget, progressiveTarget));
+            this.targetSum = Math.max(baseTarget, Math.min(difficultyCfg ? difficultyCfg.mathMax : progressiveTarget, progressiveTarget));
             this.requiredMatches = 4 + level;
 
             this.renderLayout(container);
