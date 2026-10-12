@@ -30,8 +30,8 @@
         startLevel: function (level, container) {
             this.stop();
             this.currentLevel = level;
-            const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
-            const requestedGrid = ageCfg ? ageCfg.logicGrid : 5 + level * 2;
+            const difficultyCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            const requestedGrid = difficultyCfg ? difficultyCfg.logicGrid : 5 + level * 2;
             // Maze generation moves in 2-cell steps, so the grid must stay odd.
             // This guarantees the goal belongs to the generated maze graph.
             this.gridSize = Math.max(
@@ -219,7 +219,7 @@
         educationalObjective: 'إدراك العلاقات التسلسلية والأنماط البصرية والحسابية',
         maxLevels: 8,
         currentLevel: 1,
-        ageDifficulty: null,
+        difficultyCfg: null,
         sequence: [],
         answer: '',
         options: [],
@@ -228,7 +228,7 @@
         startLevel: function (level, container) {
             this.stop();
             this.currentLevel = level;
-            this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.difficultyCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             this.generatePattern();
             this.renderLayout(container);
         },
@@ -242,8 +242,8 @@
 
         generatePattern: function () {
             const symbols = ['🔴', '🔵', '🟡', '🟢', '🟣', '⭐', '💎', '🍀'];
-            const complexity = this.ageDifficulty
-                ? Math.max(1, Math.round(this.ageDifficulty.logicGrid / 3))
+            const complexity = this.difficultyCfg
+                ? Math.max(1, Math.round(this.difficultyCfg.logicGrid / 3))
                 : Math.max(1, this.currentLevel);
 
             // Introduce simple visual patterns first, then increase pattern length.
