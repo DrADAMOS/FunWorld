@@ -30,9 +30,9 @@
             this.stop();
             this.sessionToken += 1;
             this.currentLevel = level;
-            this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
-            this.gridSize = this.ageDifficulty ? (this.ageDifficulty.board <= 3 ? 3 : 4) : (level <= 3 ? 3 : 4);
-            this.aiDepth = this.ageDifficulty ? this.ageDifficulty.strategyDepth : (level <= 2 ? 1 : level <= 4 ? 2 : 3);
+            this.difficultyCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.gridSize = this.difficultyCfg ? (this.difficultyCfg.board <= 3 ? 3 : 4) : (level <= 3 ? 3 : 4);
+            this.aiDepth = this.difficultyCfg ? this.difficultyCfg.strategyDepth : (level <= 2 ? 1 : level <= 4 ? 2 : 3);
             this.board = Array(this.gridSize * this.gridSize).fill('');
             this.isPlayerTurn = true;
             this.renderLayout(container);
