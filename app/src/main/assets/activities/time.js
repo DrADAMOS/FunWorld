@@ -28,7 +28,7 @@
             this.stop();
             this.sessionToken += 1;
             this.currentLevel = level;
-            this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.difficultyCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             this.currentHour = 12;
             this.currentMinute = 0;
 
