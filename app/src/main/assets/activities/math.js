@@ -248,7 +248,7 @@
         col: '#45C4B0',
         description: 'رتب الأرقام تصاعدياً لبناء جسر السماء',
         educationalObjective: 'فهم التسلسل العددي ومقارنة الأعداد',
-        maxLevels: 5,
+        maxLevels: 8,
         currentLevel: 1,
         sequence: [],
         userOrder: [],
