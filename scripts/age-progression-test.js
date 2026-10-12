@@ -52,6 +52,8 @@ assert('all declared eight levels remain available', compatibility.levelBounds('
 assert('legacy five-level activity retains its declared bounds', compatibility.levelBounds('legacy-game', 5).max === 5);
 assert('difficulty respects a game declared for five levels', compatibility.difficulty({ id: 'legacy-game', maxLevels: 5 }, 8).level === 5 && compatibility.difficulty({ id: 'legacy-game', maxLevels: 5 }, 8).maxLevels === 5);
 assert('difficulty resolves registered activity bounds by ID', compatibility.difficulty('legacy-game', 8).level === 5 && compatibility.difficulty('legacy-game', 8).maxLevels === 5);
+assert('five-level activity reaches full difficulty on level 5', compatibility.difficulty('legacy-game', 5).progress === 1);
+assert('eight-level activity reaches full difficulty on level 8', compatibility.difficulty('ten-quest', 8).progress === 1);
 assert('eight-level math activity uses all eight difficulty steps', compatibility.difficulty('ten-quest', 8).level === 8 && compatibility.difficulty('ten-quest', 8).maxLevels === 8);
 assert('eight-level clock activity reaches minute precision', compatibility.difficulty('clock-master', 8).level === 8 && compatibility.difficulty('clock-master', 8).maxLevels === 8);
 assert('age switching is disabled', compatibility.setAge(4) === null && compatibility.getAge() === null);
