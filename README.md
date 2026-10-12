@@ -6,7 +6,7 @@ The project combines original educational activities, puzzles, strategy games, s
 
 ## ✨ Highlights
 
-- 🎮 **69 educational activities and games**
+- 🎮 **74 educational activities and games**
 - 📚 Multiple activity waves (G1–G4), each designed as original FunWorld implementations
 - 🧩 **8 levels per new activity**
 - 🧠 Mathematics, language, logic, science, geography, memory, creativity and strategy
@@ -84,6 +84,17 @@ FunWorld also retains its original core activities together with:
 - Sudoku
 - Chess
 - Backgammon
+
+### Eight Additional Offline Activities
+
+- Mancala — strategic pit-and-stone game against the computer
+- Letter Tracing — practise tracing Arabic or English letters by touch
+- Color by Number — fill numbered regions using the matching palette
+- Human Body — match body parts and organs to their functions
+- Tower of Hanoi — solve the disk-transfer puzzle with legal moves
+- Shape Match — identify matching shapes with more choices at higher levels
+- Number Sequence — infer the next number in a progressively harder pattern
+- Word Scramble — choose the correct word from scrambled letters
 
 ## 🧱 Architecture
 

@@ -40,7 +40,7 @@
             this.stop();
             this.sessionToken += 1;
             this.currentLevel = level;
-            this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.difficultyCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             this.score = 0;
             this.requiredScore = 3 + level;
             this.nextQuestion(container);
@@ -56,7 +56,7 @@
 
         nextQuestion: function (container) {
             const item = this.letterData[Math.floor(Math.random() * this.letterData.length)];
-            const optionCount = this.ageDifficulty ? this.ageDifficulty.choices : 4;
+            const optionCount = this.difficultyCfg ? this.difficultyCfg.choices : 4;
             // Keep choices visually unique: different Arabic letters must not point to the same artwork.
             // This prevents duplicate cards such as two apples in the same question.
             const uniquePool = this.letterData.filter(x => x[0] !== item[0] && !this.letterData.some(y => y[0] !== x[0] && y[2] === x[2] && y[0] === item[0]));
@@ -234,7 +234,7 @@
             this.stop();
             this.sessionToken += 1;
             this.currentLevel = level;
-            this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.difficultyCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             this.userLetters = [];
             const maxLen = window.FunWorldAge ? window.FunWorldAge.getProfile().language.wordLength : 10;
             const minLen = level <= 2 ? 3 : level <= 4 ? 4 : 5;

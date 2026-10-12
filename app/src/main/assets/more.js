@@ -1,8 +1,8 @@
 'use strict';
 (function(){
 const DECLARED_LV=6,ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const ageMax=g=>window.FunWorldAge?FunWorldAge.maxLevels(g.id,DECLARED_LV):DECLARED_LV;
-const clampLv=g=>Math.max(1,Math.min(Number(g.lv)||1,ageMax(g)));
+const maxLevels=g=>window.FunWorldAge?FunWorldAge.maxLevels(g.id,DECLARED_LV):DECLARED_LV;
+const clampLv=g=>Math.max(1,Math.min(Number(g.lv)||1,maxLevels(g)));
 const PRAISE=['برافو!','أحسنت!','رائع!','ممتاز!','يا لك من ذكي!'];
 const ST=document.createElement('style');
 ST.textContent=`.qbox{display:table;margin:0 auto 16px;background:#fff;border:5px solid #33305A;border-radius:20px;padding:6px 22px;box-shadow:0 6px 0 #33305A;font-size:32px;font-weight:800;text-align:center;line-height:1.5;max-width:100%;word-break:break-word}
@@ -150,7 +150,7 @@ const fwMoreTr=(s)=>{
 
 function lvls(g){
  const s=st(g),L=g.el.querySelector('.levelbar');L.innerHTML='';
- for(let l=1;l<=ageMax(g);l++){const b=document.createElement('button'),d=s.d.includes(l);
+ for(let l=1;l<=maxLevels(g);l++){const b=document.createElement('button'),d=s.d.includes(l);
   b.className='level-btn'+(l===g.lv?' active':'')+(d?' done':'');
   if(l>s.u){b.classList.add('locked');b.textContent='🔒 '+l;b.disabled=true;}
   else{b.textContent=(d?'✓ ':'')+fwMoreTr('المستوى')+' '+l;b.onclick=()=>{sPop();g.lv=l;g.start();};}
@@ -159,11 +159,11 @@ function lvls(g){
 }
 function done(g,m){
  const s=st(g);if(!s.d.includes(g.lv))s.d.push(g.lv);
- if(g.lv<ageMax(g))s.u=Math.max(s.u,g.lv+1);sv();lvls(g);
+ if(g.lv<maxLevels(g))s.u=Math.max(s.u,g.lv+1);sv();lvls(g);
  if(FunWorld&&FunWorld.ui&&FunWorld.ui.showVictoryModal){
-  FunWorld.ui.showVictoryModal(g.id,g.lv,undefined,g.lv<ageMax(g)?'فتحت المستوى التالي!':'أنهيت كل المستويات!');
+  FunWorld.ui.showVictoryModal(g.id,g.lv,undefined,g.lv<maxLevels(g)?'فتحت المستوى التالي!':'أنهيت كل المستويات!');
  }else{
-  showWin(fwMoreTr('أحسنت يا بطل!'),fwMoreTr(g.lv<ageMax(g)?'فتحت المستوى التالي!':'أنهيت كل المستويات!'),rnd(CHARS),m===0?3:m<3?2:1);
+  showWin(fwMoreTr('أحسنت يا بطل!'),fwMoreTr(g.lv<maxLevels(g)?'فتحت المستوى التالي!':'أنهيت كل المستويات!'),rnd(CHARS),m===0?3:m<3?2:1);
  }
 }
 function quiz(g){
@@ -396,6 +396,8 @@ GAMES.forEach((g,k)=>{
 
  const b=document.createElement('button');
  b.className='mcard mc'+(k%3+1);
+ // Include legacy More games in the shared age filter and live catalog count.
+ b.dataset.gameId=g.id;
  b.dataset.cat=g.cat||'brain';
  b.style.background=g.col;
 
@@ -441,20 +443,6 @@ go=function(id){
  }
 };
 
-window.addEventListener('funworld:agechange',()=>{
- GAMES.forEach(g=>{
-  const s=st(g);
-  if(g.lv>ageMax(g))g.lv=ageMax(g);
- });
-
- const g=GAMES.find(x=>x.id===cur);
-
- if(g){
-  g.lv=clampLv(g);
-  lvls(g);
-  g.start();
- }
-});
 
 $('againBtn').addEventListener('click',()=>{
  const g=GAMES.find(x=>x.id===cur);

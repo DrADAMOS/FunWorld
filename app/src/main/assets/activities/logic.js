@@ -30,8 +30,8 @@
         startLevel: function (level, container) {
             this.stop();
             this.currentLevel = level;
-            const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
-            const requestedGrid = ageCfg ? ageCfg.logicGrid : 5 + level * 2;
+            const difficultyCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            const requestedGrid = difficultyCfg ? difficultyCfg.logicGrid : 5 + level * 2;
             // Maze generation moves in 2-cell steps, so the grid must stay odd.
             // This guarantees the goal belongs to the generated maze graph.
             this.gridSize = Math.max(
@@ -219,7 +219,7 @@
         educationalObjective: 'إدراك العلاقات التسلسلية والأنماط البصرية والحسابية',
         maxLevels: 8,
         currentLevel: 1,
-        ageDifficulty: null,
+        difficultyCfg: null,
         sequence: [],
         answer: '',
         options: [],
@@ -228,7 +228,7 @@
         startLevel: function (level, container) {
             this.stop();
             this.currentLevel = level;
-            this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.difficultyCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             this.generatePattern();
             this.renderLayout(container);
         },
@@ -242,16 +242,15 @@
 
         generatePattern: function () {
             const symbols = ['🔴', '🔵', '🟡', '🟢', '🟣', '⭐', '💎', '🍀'];
-            const profile = this.ageDifficulty && this.ageDifficulty.profile;
-            const complexity = this.ageDifficulty
-                ? Math.max(1, Math.round(this.ageDifficulty.logicGrid / 3))
+            const complexity = this.difficultyCfg
+                ? Math.max(1, Math.round(this.difficultyCfg.logicGrid / 3))
                 : Math.max(1, this.currentLevel);
 
-            // Preschool keeps patterns purely visual and short.
-            if (profile === 'preschool' || this.currentLevel <= 2) {
+            // Introduce simple visual patterns first, then increase pattern length.
+            if (this.currentLevel <= 2) {
                 const s1 = symbols[Math.floor(Math.random() * 4)];
                 const s2 = symbols[4 + Math.floor(Math.random() * 4)];
-                const repeatCount = profile === 'preschool' ? 2 : 3;
+                const repeatCount = this.currentLevel === 1 ? 2 : 3;
                 this.sequence = Array.from({length: repeatCount * 2 + 1}, (_, i) =>
                     i === repeatCount * 2 ? '?' : (i % 2 === 0 ? s1 : s2)
                 );
@@ -262,7 +261,7 @@
 
             // Older profiles progress from arithmetic sequences to alternating rules.
             const start = Math.floor(Math.random() * Math.max(10, complexity * 4)) + 1;
-            const step = Math.max(1, this.currentLevel - (profile === 'school' ? 1 : 0));
+            const step = this.currentLevel;
             const length = this.currentLevel >= 7 ? 6 : 5;
             const seq = Array.from({length}, (_, i) => i === length - 1 ? '?' : start + step * i);
             this.answer = '' + (start + step * (length - 1));

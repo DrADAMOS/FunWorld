@@ -19,7 +19,7 @@
         col: '#FFD34D',
         description: 'اجمع مجوهرات الأرقام للوصول إلى المستهدف المطلوب',
         educationalObjective: 'تطوير الجمع الذهني وفهم مرادفات الأعداد والعمليات الحسابية',
-        maxLevels: 5,
+        maxLevels: 8,
         currentLevel: 1,
         targetSum: 10,
         score: 0,
@@ -33,13 +33,10 @@
             this.currentLevel = level;
             this.score = 0;
             this.selectedGems = [];
-            const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
-            const profile = window.FunWorldAge ? window.FunWorldAge.getProfile() : null;
-            const baseTarget = level <= 2 ? 10 : level <= 4 ? 20 : 50;
-            const ageCap = ageCfg ? ageCfg.mathMax : baseTarget;
-            const scale = profile && profile.id === 'teen' ? (level <= 3 ? 100 : level <= 5 ? 1000 : 5000) :
-                          profile && profile.id === 'school' ? (level <= 2 ? 20 : level <= 3 ? 50 : level <= 4 ? 100 : 250) : 10;
-            this.targetSum = Math.max(5, Math.min(ageCap, scale));
+            const difficultyCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            const baseTarget = level <= 2 ? 10 : level <= 4 ? 20 : level <= 6 ? 50 : 100;
+            const progressiveTarget = [10, 15, 20, 35, 50, 100, 250, 1000][Math.max(0, Math.min(7, level - 1))];
+            this.targetSum = Math.max(baseTarget, Math.min(difficultyCfg ? difficultyCfg.mathMax : progressiveTarget, progressiveTarget));
             this.requiredMatches = 4 + level;
 
             this.renderLayout(container);
@@ -251,7 +248,7 @@
         col: '#45C4B0',
         description: 'رتب الأرقام تصاعدياً لبناء جسر السماء',
         educationalObjective: 'فهم التسلسل العددي ومقارنة الأعداد',
-        maxLevels: 5,
+        maxLevels: 8,
         currentLevel: 1,
         sequence: [],
         userOrder: [],
@@ -261,8 +258,7 @@
             this.stop();
             this.currentLevel = level;
             this.userOrder = [];
-            const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
-            this.ageMax = ageCfg ? ageCfg.mathMax : level * 12 + 5;
+            this.progressiveMax = [17, 29, 41, 80, 200, 350, 650, 1000][Math.max(0, Math.min(7, level - 1))];
             this.generateNumbers();
             this.renderLayout(container);
         },
@@ -278,7 +274,7 @@
             const count = 3 + this.currentLevel;
             const set = new Set();
             const min = 1;
-            const max = Math.max(this.currentLevel * 12 + 5, Math.min(this.ageMax || (this.currentLevel * 12 + 5), this.currentLevel <= 3 ? 30 : this.currentLevel <= 5 ? 200 : 1000));
+            const max = Math.max(this.currentLevel * 12 + 5, Math.min(this.progressiveMax || 17, this.currentLevel <= 3 ? 50 : this.currentLevel <= 5 ? 250 : 1000));
 
             while (set.size < count) {
                 const val = Math.floor(Math.random() * (max - min + 1)) + min;

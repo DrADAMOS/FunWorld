@@ -94,46 +94,49 @@ function apply(){
 }
 function translatePage(){
  const root=document.body;if(!root)return;
+ // Keep each original Arabic string so language changes work in both
+ // directions. Without this cache, translated English text survives when
+ // translateString() does not have an exact reverse dictionary entry.
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- for(const n of nodes){const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(p.tagName))continue;const v=n.nodeValue,x=translateString(v);if(x!==v)n.nodeValue=x}
- root.querySelectorAll('[aria-label],[title],[placeholder]').forEach(e=>{for(const a of ['aria-label','title','placeholder'])if(e.hasAttribute(a)){const v=e.getAttribute(a),x=translateString(v);if(x!==v)e.setAttribute(a,x)}});
+ for(const n of nodes){
+  const p=n.parentElement;
+  if(!p||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(p.tagName))continue;
+  if(!Object.prototype.hasOwnProperty.call(n,'__fwOriginalText'))n.__fwOriginalText=n.nodeValue;
+  const original=n.__fwOriginalText;
+  const next=l==='ar'?original:translateString(original);
+  if(n.nodeValue!==next)n.nodeValue=next;
+ }
+ root.querySelectorAll('[aria-label],[title],[placeholder]').forEach(e=>{
+  for(const a of ['aria-label','title','placeholder']){
+   if(!e.hasAttribute(a))continue;
+   const key='__fwOriginal_'+a;
+   if(!Object.prototype.hasOwnProperty.call(e,key))e[key]=e.getAttribute(a);
+   const original=e[key];
+   const next=l==='ar'?original:translateString(original);
+   if(e.getAttribute(a)!==next)e.setAttribute(a,next);
+  }
+ });
 }
 function activityMeta(id){
  const m={fw_math_factory:['Number Factory','Solve the problem'],fw_letter_catcher:['Letter Catcher','Catch the requested letter'],fw_shape_builder:['Shape Builder','Match the requested shape'],fw_spot_difference:['Eagle Eye','Find the difference'],fw_color_detective:['Color Detective','Match the color'],fw_world_explorer_2:['World Explorer 2','Match country facts'],fw_water_cycle:['Water Drop Journey','Order the water cycle'],fw_royal_checkers:['Royal Checkers','Move and capture pieces'],fw_math_bakery:['Math Bakery','Solve the bakery challenge'],fw_number_train:['Number Train','Complete the sequence'],fw_equation_builder:['Equation Builder','Build the equation'],fw_logic_locks:['Logic Locks','Solve the logic puzzle'],fw_word_detective:['Word Detective','Find the word'],fw_sentence_builder:['Sentence Builder','Build a sentence'],fw_sound_letter:['Sound & Letter Hunt','Match sound and letter'],fw_energy_lab:['Energy Lab','Discover energy sources'],fw_eco_builder:['Eco Builder','Choose the eco-friendly solution'],fw_science_sorter:['Science Sorter','Sort the items'],fw_map_explorer:['Map Explorer','Explore the map'],fw_culture_quest:['Culture Quest','Discover cultural facts'],fw_pipe_flow:['Pipe Flow','Connect the route'],fw_shadow_match:['Shadow Match','Match the shadow'],fw_tangram_studio:['Tangram Studio','Build the shape'],fw_pixel_artist:['Pixel Artist','Create the picture'],fw_rhythm_memory:['Rhythm Memory','Remember the rhythm'],fw_traffic_controller:['Traffic Controller','Follow the signal order'],fw_bridge_builder:['Bridge Builder','Build a safe bridge'],fw_magnet_lab:['Magnet Lab','Explore magnetism'],fw_waterworks:['Waterworks','Choose the correct valve'],fw_space_landing:['Space Landing','Calculate the landing fuel'],fw_roman_numbers:['Roman Numbers','Convert the number'],fw_connect_four:['Connect Four Mini','Get four in a row'],fw_color_mixer:['Color Mixer','Mix the colors'],fw_animal_habitat:['Animal Habitat','Find the habitat'],fw_food_chain:['Food Chain','Order the food chain'],fw_solar_system:['Solar System','Order the planets'],fw_clock_workshop:['Clock Workshop','Read the clock'],fw_money_match:['Money Match','Calculate the total'],fw_fraction_pizza:['Fraction Pizza','Find the fraction'],fw_measure_lab:['Measure Lab','Choose the unit'],fw_direction_navigator:['Direction Navigator','Find the direction'],fw_find_intruder:['Find the Intruder','Find the odd one'],fw_animal_facts:['Animal Sounds & Facts','Match the animal sound'],fw_pattern_orchestra:['Pattern Orchestra','Complete the pattern'],
-world-explorer:['World Explorer','Explore the interactive world map'],
+fw_mancala:['Mancala','Play Mancala against the computer'],fw_letter_tracing:['Letter Tracing','Trace letters with your finger'],fw_color_by_number:['Color by Number','Color each region by its number'],fw_human_body:['Human Body','Match body parts with their functions'],fw_tower_of_hanoi:['Tower of Hanoi','Move disks to the final peg'],
+fw_shape_match:['Shape Match','Choose the shape matching the target'],fw_number_sequence:['Number Sequence','Find the next number in the sequence'],fw_word_scramble:['Word Scramble','Choose the correctly ordered word'],
+'world-explorer':['World Explorer','Explore the interactive world map'],
 asia:['Asia','Explore Asia'],
 africa:['Africa','Explore Africa'],
 europe:['Europe','Explore Europe'],
-north-america:['North America','Explore North America'],
-south-america:['South America','Explore South America'],
+'north-america':['North America','Explore North America'],
+'south-america':['South America','Explore South America'],
 oceania:['Oceania','Explore Oceania'],
 antarctica:['Antarctica','Explore Antarctica']};
  if(l==='en'&&m[id])return{title:m[id][0],description:m[id][1]};return null
 }
 function setLanguage(v){if(!S.includes(v)||v===l)return;l=v;try{localStorage.setItem(K,l)}catch(e){}apply();window.dispatchEvent(new CustomEvent('funworld-language-change',{detail:{lang:l}}));if(document.readyState!=='loading')location.reload()}
-function bindLanguageButton(){
- const b=document.getElementById('langBtn');
- if(!b||b.dataset.fwLangBound==='1')return;
- b.dataset.fwLangBound='1';
- let lastTouch=0;
- const toggle=function(e){
-  if(e&&e.type==='click'&&Date.now()-lastTouch<700)return;
-  if(e&&e.type==='touchend')lastTouch=Date.now();
-  if(e){e.preventDefault();e.stopPropagation();}
-  const next=l==='ar'?'en':'ar';
-  l=next;
-  try{localStorage.setItem(K,l)}catch(err){}
-  document.documentElement.lang=l;
-  document.documentElement.dir=l==='ar'?'rtl':'ltr';
-  apply();
-  try{window.dispatchEvent(new CustomEvent('funworld-language-change',{detail:{lang:l}}))}catch(err){}
- };
- b.addEventListener('touchend',toggle,{capture:true,passive:false});
- b.addEventListener('click',toggle,true);
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindLanguageButton);
-else bindLanguageButton();
+// The application shell owns the language button's click handler. Do not bind
+// a second capture-phase handler here: two handlers toggle the language twice
+// in Android WebView and can leave the app in the original language.
+
 function observe(){
   if(!window.MutationObserver||!document.body)return;
 

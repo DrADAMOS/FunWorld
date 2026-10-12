@@ -15,7 +15,7 @@
         col: '#FF6B6B',
         description: 'اضبط الساعة لمطابقة جدول انطلاق قطار المسافرين',
         educationalObjective: 'قراءة الساعة العقربية والرقيمة وحساب الوقت',
-        maxLevels: 5,
+        maxLevels: 8,
         currentLevel: 1,
         targetHour: 3,
         targetMinute: 0,
@@ -28,21 +28,16 @@
             this.stop();
             this.sessionToken += 1;
             this.currentLevel = level;
-            this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.difficultyCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             this.currentHour = 12;
             this.currentMinute = 0;
 
             this.targetHour = Math.floor(Math.random() * 12) + 1;
-            if (this.ageDifficulty && this.ageDifficulty.timeGranularity === 'hour-half-hour') {
-                this.targetMinute = level === 1 ? 0 : (Math.random() < 0.5 ? 0 : 30);
-            } else if (this.ageDifficulty && this.ageDifficulty.timeGranularity === '5-minutes') {
-                this.targetMinute = Math.floor(Math.random() * 12) * 5;
-            } else if (this.ageDifficulty && this.ageDifficulty.timeGranularity === 'minute') {
-                this.targetMinute = Math.floor(Math.random() * 60);
-            } else if (level === 1) this.targetMinute = 0;
+            if (level === 1) this.targetMinute = 0;
             else if (level === 2) this.targetMinute = Math.random() < 0.5 ? 0 : 30;
             else if (level === 3) this.targetMinute = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
-            else this.targetMinute = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+            else if (level <= 5) this.targetMinute = Math.floor(Math.random() * 12) * 5;
+            else this.targetMinute = Math.floor(Math.random() * 60);
 
             this.renderLayout(container);
         },
@@ -148,7 +143,7 @@
             };
 
             if (mBtn) {
-                const gran = this.ageDifficulty && this.ageDifficulty.timeGranularity;
+                const gran = this.currentLevel <= 2 ? 'hour-half-hour' : this.currentLevel <= 5 ? '5-minutes' : 'minute';
                 const minuteStep = gran === 'minute' ? 1 : gran === '5-minutes' ? 5 : 15;
                 const label = minuteStep === 1 ? '+1 دقيقة' : minuteStep === 5 ? '+5 دقائق' : '+15 دقيقة';
                 mBtn.textContent = (window.FunWorldI18n && FunWorldI18n.translateText)

@@ -146,11 +146,10 @@ window.FunWorld = (function () {
                 this.state.stars += (starsEarned - prevStars);
                 actData.stars[level - 1] = starsEarned;
             }
-            const ageMax = window.FunWorldAge ? window.FunWorldAge.maxLevels(activityId, 8) : 8;
-            // Keep progression as a permanent high-water mark. Age adaptation
-            // limits what is playable/rendered, but must never erase progress.
+            // Keep the saved high-water mark independent of temporary UI state.
+            const progressionCeiling = 8;
             actData.unlockedLevel = Math.max(1, Number(actData.unlockedLevel) || 1);
-            if (level >= actData.unlockedLevel && level < ageMax) {
+            if (level >= actData.unlockedLevel && level < progressionCeiling) {
                 actData.unlockedLevel = level + 1;
             }
             // Rewards are tied to a new personal best for this level.
@@ -493,30 +492,6 @@ window.FunWorld = (function () {
 
     const ui = new FWUI();
 
-    // Rebind the active activity when the age profile changes. This keeps an
-    // already-open game inside the newly selected profile instead of leaving
-    // stale level limits or difficulty state on screen.
-    window.addEventListener('funworld:agechange', () => {
-        const act = ui.currentActivity;
-        if (!act) return;
-        const sec = document.getElementById(act.id);
-        if (!sec) return;
-        const data = progression.getActivityData(act.id);
-        const declaredMax = act.maxLevels || 5;
-        const ageMax = window.FunWorldAge ? window.FunWorldAge.maxLevels(act.id, declaredMax) : declaredMax;
-        const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(act.id, declaredMax) : {min:1,max:ageMax};
-        const level = Math.max(bounds.min, Math.min(Number(data.unlockedLevel) || 1, bounds.max));
-        act._fwSelectedLevel = level;
-        const levelbar = sec.querySelector('.levelbar');
-        if (levelbar) ui.renderLevelBar(act.id, levelbar);
-        try { if (act.stop) act.stop(); } catch (e) {}
-        const qopts = sec.querySelector('.qopts');
-        if (act.startLevel && qopts) {
-            ui.startAttempt(act.id, level);
-            act.startLevel(level, qopts);
-        }
-    });
-
     function localizeActivityMeta(act) {
         const i18n = window.FunWorldI18n;
         const meta = i18n && i18n.activityMeta ? i18n.activityMeta(act.id) : null;
@@ -542,7 +517,9 @@ window.FunWorld = (function () {
         const registeredActs = registry.getAll();
 
         registeredActs.forEach((act, idx) => {
-            // Check if section already exists
+            // Screen creation and menu-card creation are independent. Older
+            // activities may already have a screen but still need a registry
+            // card; coupling both operations silently omits those games.
             if (!document.getElementById(act.id)) {
                 const s = document.createElement('section');
                 s.className = 'screen';
@@ -553,13 +530,16 @@ window.FunWorld = (function () {
                     <div class="qopts"></div>
                 `;
                 main.appendChild(s);
+            }
 
-                // Add Menu Card Button
+            // Reuse any existing legacy card for this game ID; never duplicate it.
+            const hasCard = Array.from(menu.querySelectorAll('.mcard[data-game-id]'))
+                .some(card => card.dataset.gameId === act.id);
+            if (!hasCard) {
                 const b = document.createElement('button');
                 b.className = 'mcard mc' + (idx % 3 + 1);
                 b.dataset.gameId = act.id;
                 b.dataset.cat = act.category || 'brain';
-                b.dataset.ageVisible = 'true';
                 b.style.background = act.col || (idx % 3 === 0 ? '#FF6B6B' : idx % 3 === 1 ? '#FFD34D' : '#45C4B0');
                 const meta = localizeActivityMeta(act);
                 // Keep the registry independent from optional legacy helpers.
@@ -581,22 +561,6 @@ window.FunWorld = (function () {
                 };
                 menu.appendChild(b);
             }
-        });
-
-        function refreshAgeVisibility(){
-            const age=window.FunWorldAge;
-            if(!age) return;
-            menu.querySelectorAll('.mcard[data-game-id]').forEach(card=>{
-                const visible=age.isActivityAvailable(card.dataset.gameId);
-                card.hidden=!visible;
-                card.style.display=visible?'':'none';
-            });
-            if(typeof window.applyGameCategoryFilter==='function') window.applyGameCategoryFilter(window.activeGameCategory||'all');
-        }
-        refreshAgeVisibility();
-        window.addEventListener('funworld:agechange',()=>{
-            refreshAgeVisibility();
-            if(ui.currentActivity && !window.FunWorldAge.isActivityAvailable(ui.currentActivity.id) && typeof go==='function') go('home');
         });
 
         // Hook global go() to manage engine activities
@@ -627,10 +591,9 @@ window.FunWorld = (function () {
                         const actData = progression.getActivityData(id);
                         const declaredMax = actDef && actDef.maxLevels ? actDef.maxLevels : 5;
                         const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(id, declaredMax) : {min:1,max:declaredMax};
-                        const ageMax = bounds.max;
-                        // Never start an activity above the active age profile's maximum,
-                        // even when the same device previously unlocked higher levels.
-                        const lvl = Math.max(bounds.min, Math.min(Number(actData.unlockedLevel) || 1, ageMax));
+                        const levelMax = bounds.max;
+                        // Clamp the saved level to this activity's declared level range.
+                        const lvl = Math.max(bounds.min, Math.min(Number(actData.unlockedLevel) || 1, levelMax));
 
                         if (levelbar) ui.renderLevelBar(id, levelbar);
                         if (actDef.startLevel && qopts) {

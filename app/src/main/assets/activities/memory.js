@@ -28,8 +28,8 @@
             this.stop();
             this.sessionToken += 1;
             this.currentLevel = level;
-            const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
-            const profilePairs = ageCfg && ageCfg.memoryPairs ? ageCfg.memoryPairs : level + 2;
+            const difficultyCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            const profilePairs = difficultyCfg && difficultyCfg.memoryPairs ? difficultyCfg.memoryPairs : level + 2;
             this.totalPairs = Math.max(2, profilePairs);
             this.matchedPairs = 0;
             this.flippedCards = [];

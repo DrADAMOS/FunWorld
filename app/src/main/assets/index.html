@@ -293,7 +293,7 @@
             <button class="cat-tab" data-cat="creative" data-i18n="creative">🎨 إبداع</button>
             <button class="cat-tab" data-cat="memory" data-i18n="memory">🧠 ذاكرة</button>
         </div>
-        <div id="activityCatalogCount" class="activity-catalog-count" aria-live="polite" data-fw-activity-count>68 نشاطًا</div>
+        <div id="activityCatalogCount" class="activity-catalog-count" aria-live="polite" data-fw-activity-count>74 نشاطًا</div>
         <div class="menu">
             <button class="mcard mc1" data-go="puzzle" data-game-id="puzzle" data-cat="puzzles">
                 <span class="micon"><svg viewBox="0 0 48 48"><g stroke="#33305A" stroke-width="4" stroke-linejoin="round"><rect x="6" y="6" width="16" height="16" rx="4" fill="#FF6B6B"/><rect x="26" y="6" width="16" height="16" rx="4" fill="#FFC93C"/><rect x="6" y="26" width="16" height="16" rx="4" fill="#58C9E8"/><rect x="26" y="26" width="16" height="16" rx="4" fill="#7ED957"/></g></svg></span>
@@ -750,7 +750,6 @@
             // Every card must carry its real category. Resolve it from the
             // engine registry as a fallback for legacy/dynamically-created cards.
             let cardCategory = card.dataset.cat;
-            const ageVisible = !window.FunWorldAge || !card.dataset.gameId || window.FunWorldAge.isActivityAvailable(card.dataset.gameId);
             if (!cardCategory && card.dataset.gameId &&
                 window.FunWorld && FunWorld.registry && typeof FunWorld.registry.get === 'function') {
                 const def = FunWorld.registry.get(card.dataset.gameId);
@@ -758,7 +757,7 @@
             }
             cardCategory = String(cardCategory || 'brain').trim().toLowerCase();
 
-            const visible = ageVisible && (activeGameCategory === 'all' || cardCategory === activeGameCategory);
+            const visible = activeGameCategory === 'all' || cardCategory === activeGameCategory;
             card.hidden = !visible;
             card.classList.toggle('category-hidden', !visible);
             card.setAttribute('aria-hidden', visible ? 'false' : 'true');
@@ -788,13 +787,6 @@
     // Start with ALL games visible. Categories only filter after the user
     // explicitly selects a category.
     applyGameCategoryFilter('all');
-
-    window.addEventListener('funworld:agechange',()=>{
-      if(cur==='puzzle'){const b=window.FunWorldAge.levelBounds('puzzle',5);window.puzzleLevel=Math.max(b.min,Math.min(unlocked.puzzle,b.max));renderLevels('puzzle');pzNew();}
-      if(cur==='match'){const b=window.FunWorldAge.levelBounds('match',5);window.matchLevel=Math.max(b.min,Math.min(unlocked.match,b.max));renderLevels('match');mtNew();}
-      if(cur==='guess'){const b=window.FunWorldAge.levelBounds('guess',5);window.guessLevel=Math.max(b.min,Math.min(unlocked.guess,b.max));renderLevels('guess');gsNew();}
-      applyGameCategoryFilter(activeGameCategory);
-    });
 
     /* ============ زر الصوت ============ */
     const IC_ON='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#33305A"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#33305A" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
@@ -968,6 +960,7 @@
 <script src="activities/g2-original.js"></script>
 <script src="activities/g3-original.js"></script>
 <script src="activities/g4-original.js"></script>
+<script src="activities/new-games.js"></script>
 <!-- Content localization is handled by funworld-i18n.js -->
 <script src="more.js"></script>
 <script src="games2.js"></script>
