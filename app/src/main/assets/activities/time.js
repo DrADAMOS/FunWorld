@@ -15,7 +15,7 @@
         col: '#FF6B6B',
         description: 'اضبط الساعة لمطابقة جدول انطلاق قطار المسافرين',
         educationalObjective: 'قراءة الساعة العقربية والرقيمة وحساب الوقت',
-        maxLevels: 5,
+        maxLevels: 8,
         currentLevel: 1,
         targetHour: 3,
         targetMinute: 0,
