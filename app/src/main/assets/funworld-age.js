@@ -43,7 +43,7 @@
     effectiveLevel: (activity, level) => Math.max(1, Number(level) || 1),
     bindActivity: activity => activity,
     difficulty: (activity, level) => {
-      const bounds = declaredBounds(activity, MAX_LEVELS);
+      const bounds = declaredBounds(activity, activity && activity.maxLevels);
       const current = Math.max(1, Math.min(bounds.max, Number(level) || 1));
       const progress = (current - 1) / Math.max(1, bounds.max - 1);
       return {
