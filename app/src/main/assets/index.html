@@ -750,7 +750,6 @@
             // Every card must carry its real category. Resolve it from the
             // engine registry as a fallback for legacy/dynamically-created cards.
             let cardCategory = card.dataset.cat;
-            const ageVisible = !window.FunWorldAge || !card.dataset.gameId || window.FunWorldAge.isActivityAvailable(card.dataset.gameId);
             if (!cardCategory && card.dataset.gameId &&
                 window.FunWorld && FunWorld.registry && typeof FunWorld.registry.get === 'function') {
                 const def = FunWorld.registry.get(card.dataset.gameId);
@@ -758,7 +757,7 @@
             }
             cardCategory = String(cardCategory || 'brain').trim().toLowerCase();
 
-            const visible = ageVisible && (activeGameCategory === 'all' || cardCategory === activeGameCategory);
+            const visible = activeGameCategory === 'all' || cardCategory === activeGameCategory;
             card.hidden = !visible;
             card.classList.toggle('category-hidden', !visible);
             card.setAttribute('aria-hidden', visible ? 'false' : 'true');
@@ -788,13 +787,6 @@
     // Start with ALL games visible. Categories only filter after the user
     // explicitly selects a category.
     applyGameCategoryFilter('all');
-
-    window.addEventListener('funworld:agechange',()=>{
-      if(cur==='puzzle'){const b=window.FunWorldAge.levelBounds('puzzle',5);window.puzzleLevel=Math.max(b.min,Math.min(unlocked.puzzle,b.max));renderLevels('puzzle');pzNew();}
-      if(cur==='match'){const b=window.FunWorldAge.levelBounds('match',5);window.matchLevel=Math.max(b.min,Math.min(unlocked.match,b.max));renderLevels('match');mtNew();}
-      if(cur==='guess'){const b=window.FunWorldAge.levelBounds('guess',5);window.guessLevel=Math.max(b.min,Math.min(unlocked.guess,b.max));renderLevels('guess');gsNew();}
-      applyGameCategoryFilter(activeGameCategory);
-    });
 
     /* ============ زر الصوت ============ */
     const IC_ON='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#33305A"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#33305A" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
