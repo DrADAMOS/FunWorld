@@ -146,10 +146,7 @@ window.FunWorld = (function () {
                 this.state.stars += (starsEarned - prevStars);
                 actData.stars[level - 1] = starsEarned;
             }
-            // Store progression independently of the currently selected age.
-            // Age caps belong to levelBounds()/the UI, not to this permanent
-            // high-water mark: completing school level 5 must preserve access to
-            // level 6 when the player later switches to the teen profile.
+            // Keep the saved high-water mark independent of temporary UI state.
             const progressionCeiling = 8;
             actData.unlockedLevel = Math.max(1, Number(actData.unlockedLevel) || 1);
             if (level >= actData.unlockedLevel && level < progressionCeiling) {
@@ -543,7 +540,6 @@ window.FunWorld = (function () {
                 b.className = 'mcard mc' + (idx % 3 + 1);
                 b.dataset.gameId = act.id;
                 b.dataset.cat = act.category || 'brain';
-                b.dataset.ageVisible = 'true';
                 b.style.background = act.col || (idx % 3 === 0 ? '#FF6B6B' : idx % 3 === 1 ? '#FFD34D' : '#45C4B0');
                 const meta = localizeActivityMeta(act);
                 // Keep the registry independent from optional legacy helpers.
@@ -595,10 +591,9 @@ window.FunWorld = (function () {
                         const actData = progression.getActivityData(id);
                         const declaredMax = actDef && actDef.maxLevels ? actDef.maxLevels : 5;
                         const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(id, declaredMax) : {min:1,max:declaredMax};
-                        const ageMax = bounds.max;
-                        // Never start an activity above the active age profile's maximum,
-                        // even when the same device previously unlocked higher levels.
-                        const lvl = Math.max(bounds.min, Math.min(Number(actData.unlockedLevel) || 1, ageMax));
+                        const levelMax = bounds.max;
+                        // Clamp the saved level to this activity's declared level range.
+                        const lvl = Math.max(bounds.min, Math.min(Number(actData.unlockedLevel) || 1, levelMax));
 
                         if (levelbar) ui.renderLevelBar(id, levelbar);
                         if (actDef.startLevel && qopts) {
