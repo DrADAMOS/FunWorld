@@ -43,6 +43,7 @@ function assert(name, condition) {
 }
 
 const compatibility = context.window.FunWorldAge;
+context.window.FunWorld = { registry: { get: id => id === 'legacy-game' ? { id, maxLevels: 5 } : null } };
 assert('only a unified profile is exposed', Object.keys(compatibility.profiles).join(',') === 'unified');
 assert('no age is selected by default', compatibility.getAge() === null);
 assert('all activity IDs are available', compatibility.isActivityAvailable('any-activity-id'));
@@ -50,6 +51,7 @@ assert('levels begin at level 1', compatibility.levelBounds('any-activity-id', 8
 assert('all declared eight levels remain available', compatibility.levelBounds('any-activity-id', 8).max === 8);
 assert('legacy five-level activity retains its declared bounds', compatibility.levelBounds('legacy-game', 5).max === 5);
 assert('difficulty respects a game declared for five levels', compatibility.difficulty({ id: 'legacy-game', maxLevels: 5 }, 8).level === 5 && compatibility.difficulty({ id: 'legacy-game', maxLevels: 5 }, 8).maxLevels === 5);
+assert('difficulty resolves registered activity bounds by ID', compatibility.difficulty('legacy-game', 8).level === 5 && compatibility.difficulty('legacy-game', 8).maxLevels === 5);
 assert('age switching is disabled', compatibility.setAge(4) === null && compatibility.getAge() === null);
 assert('unified profile provides language settings for legacy activities', compatibility.getProfile().language.wordLength === 18);
 assert('difficulty increases with level', compatibility.difficulty('any-activity-id', 8).mathMax > compatibility.difficulty('any-activity-id', 1).mathMax);
