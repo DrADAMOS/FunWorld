@@ -36,7 +36,7 @@
             this.stop();
             this.sessionToken += 1;
             this.currentLevel = level;
-            this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.difficultyCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
             this.score = 0;
             this.requiredScore = 3 + level;
             this.nextTarget(container);
@@ -101,7 +101,7 @@
                 </div>
                 <div class="geo-map" id="geo-map">
                     ${(() => {
-                        const count = this.ageDifficulty ? this.ageDifficulty.choices : 4;
+                        const count = this.difficultyCfg ? this.difficultyCfg.choices : 4;
                         const pool = this.continents.filter(c => c.id !== this.targetItem.id).sort(() => Math.random() - 0.5);
                         const opts = [this.targetItem, ...pool.slice(0, Math.max(2, count - 1))].sort(() => Math.random() - 0.5);
                         return opts.map(c => `<div class="geo-tile" data-id="${c.id}"><div class="geo-tile-icon">${c.icon}</div><div>${c.name}</div></div>`).join('');
