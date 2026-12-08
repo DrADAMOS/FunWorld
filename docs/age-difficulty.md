@@ -20,7 +20,7 @@ Related corrections include Pipe Flow rotation/route solvability, pattern answer
 
 ## Validation
 
-Run the five regression suites from the repository root with Node.js:
+Run the six regression suites from the repository root with Node.js:
 
 ```bash
 for test in tests/*.test.js; do node "$test" || exit 1; done
@@ -37,3 +37,13 @@ find app/src/main/assets -name '*.js' -print0 | xargs -0 -n1 node --check
 The transferred assets are the same tested code used in the Manus preview. Browser validation passed 90 age-specific checks covering real age button handling, menu/category filtering, board sizes, pending callbacks, profile saves and reloads. High-water level-8 setup was explicitly synthetic; this does not claim manual completion of all game levels. A further 13 targeted browser checks passed after the localization/image-fallback corrections.
 
 These results validate JavaScript gameplay and browser behavior, not installation of an APK, Android WebView behavior, or a completed native Android build. Unrelated findings from the earlier repository audit are not claimed to be fixed.
+
+## Backgammon follow-up
+
+Move-sequence lookahead now searches detached working arrays and restores the original board references even if search throws. This fixes false skipped turns and checkers disappearing from generated markup. Saved positions are validated for homogeneous point stacks, legal dice, valid players, and per-color checker conservation before loading. Invalid saves recover to the correct age opening without deleting other profiles.
+
+The board uses 24 numbered triangular points in a fixed physical topology in both Arabic and English, with circular overlapping checkers and explicit stack counts. Blue sources, green destinations and automatic bar-entry highlights explain the next action. Native button clicks support mouse, touch, Enter and Space without duplicate pointer handlers. Focus is restored after rendering, the title is visible, and the decorative guide is hidden only during Backgammon to avoid covering game controls.
+
+`tests/backgammon-rules.test.js` passes 20 checks: both colors' bar entry, hits, blocks, doubles, maximum dice use, higher-die priority, exact/overshoot bearing off, wins, profile persistence, malformed saves, reference stability and four deterministic complete 7/15-checker games. Rule edge cases use explicitly synthetic checker-conserving positions; complete games begin from normal openings. Backgammon remains local two-player, with White starting, and has no AI, networking or doubling cube.
+
+Focused Chromium browser acceptance passed 440/440 checks across eight scenarios: 360/390/412-pixel phone widths, 844×390 landscape and 1200×900 desktop, Arabic/English, and seven/fifteen-checker modes. It checks actual numbered-point geometry and checker containment, both players' opening moves, mouse/touch/Enter/Space input, disabled rerolls, legal highlights, profile switching and reloads, inactive controls, and malformed-save recovery, with no page errors. Hit, bar entry, blocked turn, win and maximum-stack scenarios use disclosed synthetic conserving fixtures. A short-screen regression also verifies that entering from a scrolled menu opens at the heading beneath the fixed HUD; the full board is vertically scrollable on landscape phones. All nine repository regression suites passed locally; this is not a claim of GitHub Actions or native Android execution.
