@@ -22,6 +22,8 @@
     #backgammon .bg-hint{font-size:13px;opacity:.9;margin:4px 0 9px}
     #backgammon .bg-direction{text-align:center;font-size:12px;font-weight:800;margin:5px 0}
     #backgammon .bg-dice{font-size:25px;min-width:90px;text-align:center;direction:ltr}
+    #backgammon .bg-board-labels{direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:4px;text-align:center;font-size:12px;font-weight:800;margin:8px 0;align-items:center}
+    #backgammon .bg-board-labels>span:last-child{grid-column:3}
     #backgammon .bg-board{width:100%;direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:4px;background:#9a633d;border:6px solid #4a2b1b;border-radius:18px;padding:6px;box-shadow:0 6px 0 #3a2115;touch-action:manipulation}
     #backgammon .bg-side{min-width:0;display:grid;grid-template-rows:1fr 1fr;gap:10px;background:#c9905d;padding:0}
     #backgammon .bg-half{min-width:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:#c9905d;padding:0}
@@ -123,8 +125,9 @@
     save();
     render();
   }
-  // Board direction matches the standard starting layout below:
-  // White: 1 -> 24 (indices increase), Black: 24 -> 1 (indices decrease).
+  // Keep storage/engine indices stable: White increases 0 -> 23, Black decreases.
+  // The view uses White's standard point numbers (24 - index), home lower-right.
+  function pointNumber(i){return 24-i;}
   function homeRange(color){
     return color==='w' ? [18,19,20,21,22,23] : [0,1,2,3,4,5];
   }
@@ -292,9 +295,9 @@
     const isDestination=destinations.some(x=>x.to===i);
     const movable=!state.bar[color]&&state.dice.length&&state.selected===null&&arr.includes(color)&&legalDestinations(i).length>0;
     const contents=arr.length?arr.length+' '+bgText(arr[0]==='w'?'أبيض':'أسود',arr[0]==='w'?'white':'black'):bgText('فارغة','empty');
-    const label=bgText('الخانة ','Point ')+(i+1)+': '+contents+(isDestination?bgText('، نقلة متاحة',', legal destination'):'');
+    const label=bgText('الخانة ','Point ')+pointNumber(i)+': '+contents+(isDestination?bgText('، نقلة متاحة',', legal destination'):'');
     let h='<button type="button" class="bg-point '+(bottom?'bg-bottom ':'')+(movable?'movable ':'')+(selected?'selected ':'')+(isDestination?'destination':'')+'" data-point="'+i+'" aria-label="'+label+'" aria-pressed="'+selected+'">';
-    h+='<span class="bg-point-number" aria-hidden="true">'+(i+1)+'</span><span class="bg-count" aria-hidden="true">'+(arr.length?arr.length:'')+'</span><span class="bg-checkers '+(arr.length>5?'bg-stack-many':'')+'" aria-hidden="true">';
+    h+='<span class="bg-point-number" aria-hidden="true">'+pointNumber(i)+'</span><span class="bg-count" aria-hidden="true">'+(arr.length?arr.length:'')+'</span><span class="bg-checkers '+(arr.length>5?'bg-stack-many':'')+'" aria-hidden="true">';
     arr.forEach(c=>h+='<span class="bg-checker '+(c==='w'?'bg-white':'bg-black')+'"></span>');
     return h+'</span></button>';
   }
@@ -342,10 +345,11 @@
     html+='<span class="bg-dice">🎲 '+diceText+'</span></div>';
     html+='<div class="bg-status" role="status" aria-live="polite">'+status+'</div>';
     html+='<div class="bg-status bg-hint">'+moveHint+'</div>';
-    html+='<div class="bg-direction">'+bgText('الأبيض: من 1 إلى 24 • الأسود: من 24 إلى 1','White: 1 → 24 • Black: 24 → 1')+'</div>';
-    html+='<div class="bg-board" role="group" aria-label="'+bgText('لوحة الطاولة، 24 خانة','Backgammon board, 24 points')+'"><div class="bg-side">';
-    html+='<div class="bg-half">'+[12,13,14,15,16,17].map(i=>pointHTML(i,false)).join('')+'</div>';
-    html+='<div class="bg-half bg-bottom">'+[11,10,9,8,7,6].map(i=>pointHTML(i,true)).join('')+'</div></div>';
+    html+='<div class="bg-direction">'+bgText('الترقيم من جهة الأبيض: الأبيض من 24 إلى 1 • الأسود من 1 إلى 24','White-side numbering: White 24 → 1 • Black 1 → 24')+'</div>';
+    html+='<div class="bg-board-labels"><span dir="auto">'+bgText('خارج بيت الأبيض',"White’s outer board")+'</span><span dir="auto" data-board-label="black-home">'+bgText('بيت الأسود',"Black’s home")+'</span></div>';
+    html+='<div class="bg-board" role="group" aria-label="'+bgText('لوحة الطاولة، 24 خانة، بيت الأبيض أسفل اليمين','Backgammon board, 24 points, White home lower-right')+'"><div class="bg-side">';
+    html+='<div class="bg-half">'+[11,10,9,8,7,6].map(i=>pointHTML(i,false)).join('')+'</div>';
+    html+='<div class="bg-half bg-bottom">'+[12,13,14,15,16,17].map(i=>pointHTML(i,true)).join('')+'</div></div>';
     html+='<div class="bg-bar"><span class="bg-bar-label">'+bgText('الحاجز','BAR')+'</span>';
     for(const c of ['w','b']){
       html+='<span class="bg-bar-count">'+(c==='w'?'⚪':'⚫')+state.bar[c]+'</span><span class="bg-bar-stack '+(state.bar[c]>5?'bg-stack-many':'')+'" aria-hidden="true">';
@@ -353,8 +357,9 @@
       html+='</span>';
     }
     html+='</div><div class="bg-side">';
-    html+='<div class="bg-half">'+[18,19,20,21,22,23].map(i=>pointHTML(i,false)).join('')+'</div>';
-    html+='<div class="bg-half bg-bottom">'+[5,4,3,2,1,0].map(i=>pointHTML(i,true)).join('')+'</div></div></div>';
+    html+='<div class="bg-half">'+[5,4,3,2,1,0].map(i=>pointHTML(i,false)).join('')+'</div>';
+    html+='<div class="bg-half bg-bottom">'+[18,19,20,21,22,23].map(i=>pointHTML(i,true)).join('')+'</div></div></div>';
+    html+='<div class="bg-board-labels"><span dir="auto">'+bgText('خارج بيت الأسود',"Black’s outer board")+'</span><span dir="auto" data-board-label="white-home">'+bgText('بيت الأبيض',"White’s home")+'</span></div>';
     const selectedColor=state.turn;
     const selectedMoves=state.selected===null?[]:legalDestinations(state.selected);
     const canBearOff=selectedMoves.some(x=>x.to===null);

@@ -19,6 +19,34 @@ const tests=[];function test(name,fn){tests.push([name,fn])}function fresh(profi
 // Synthetic checker-conserving test positions; these deliberately replace the normal opening board.
 function board(g,color,placements,dice,bar={w:0,b:0}){const s=g.state;s.points=Array.from({length:24},()=>[]);for(const [p,c,n] of placements)s.points[p]=Array(n).fill(c);s.bar={...bar};s.off={w:0,b:0};for(const c of ['w','b'])s.off[c]=s.checkerCount-s.bar[c]-s.points.flat().filter(x=>x===c).length;s.turn=color;s.dice=[...dice];s.moves=[];s.selected=null}
 function conservation(s){for(const c of ['w','b'])assert.equal(s.points.flat().filter(x=>x===c).length+s.bar[c]+s.off[c],s.checkerCount);for(const p of s.points)assert.ok(p.every(x=>x==='w')||p.every(x=>x==='b'))}
+function renderedRows(h){
+ const markup=h.ids.get('backgammon').querySelector('.qopts').innerHTML;
+ const buttons=[...markup.matchAll(/<button\b([^>]*data-point="\d+"[^>]*)>([\s\S]*?)<\/button>/g)];
+ assert.equal(buttons.length,24);
+ return Object.fromEntries(['top','bottom'].map(row=>[row,buttons.filter(m=>/class="bg-point bg-bottom/.test(m[1])===(row==='bottom')).map(m=>({index:Number(m[1].match(/data-point="(\d+)"/)[1]),number:Number(m[2].match(/bg-point-number"[^>]*>(\d+)/)[1]),w:(m[2].match(/bg-checker bg-white/g)||[]).length,b:(m[2].match(/bg-checker bg-black/g)||[]).length}))]));
+}
+test('full opening matches standard White-side view in both languages',()=>{
+ const {h,g}=fresh('teen','window.__bgTest={render};');
+ for(const language of ['ar','en']){
+  h.ctx.FunWorldI18n={language};h.ctx.__bgTest.render();
+  const rows=renderedRows(h);
+  assert.deepEqual(rows.top.map(p=>p.number),Array.from({length:12},(_,i)=>13+i));
+  assert.deepEqual(rows.bottom.map(p=>p.number),Array.from({length:12},(_,i)=>12-i));
+  assert.deepEqual(rows.top.filter(p=>p.w||p.b).map(p=>[p.number,p.w,p.b]),[[13,5,0],[17,0,3],[19,0,5],[24,2,0]]);
+  assert.deepEqual(rows.bottom.filter(p=>p.w||p.b).map(p=>[p.number,p.w,p.b]),[[12,0,5],[8,3,0],[6,5,0],[1,0,2]]);
+  for(const p of [...rows.top,...rows.bottom])assert.equal(p.number,24-p.index);
+ }
+ conservation(g.state);
+});
+test('White-side view preserves an already-played saved position without remapping it',()=>{
+ const {h,g}=fresh('teen','window.__bgTest={render};');
+ g.state.dice=[5,1];g.move(11,16,5);
+ assert.equal(g.state.points[11].length,4);assert.equal(g.state.points[16].length,4);
+ const before=JSON.stringify(g.state);g.stop();g.start();assert.equal(JSON.stringify(g.state),before);
+ h.ctx.__bgTest.render();const rows=renderedRows(h);
+ assert.equal(rows.top.find(p=>p.number===13).w,4);assert.equal(rows.bottom.find(p=>p.number===8).w,4);
+ conservation(g.state);
+});
 for(const c of ['w','b']){const other=c==='w'?'b':'w',idx=i=>c==='w'?i:23-i;
  test(c+': mandatory bar reentry, hit, and blocking',()=>{const {g}=fresh();board(g,c,[[idx(10),c,1],[idx(0),other,1],[idx(1),other,2]],[1,2],{w:c==='w'?1:0,b:c==='b'?1:0});assert.equal(g.legalDestinations(idx(10)).length,0);assert.ok(g.barDestinations().some(m=>m.to===idx(0)&&m.d===1));assert.ok(!g.barDestinations().some(m=>m.to===idx(1)));g.move('bar',idx(0),1);assert.equal(g.state.bar[c],0);assert.equal(g.state.bar[other],1);conservation(g.state)});
  test(c+': fully blocked bar skips once',()=>{const {g}=fresh();board(g,c,[[idx(0),other,2],[idx(1),other,2]],[1,2],{w:c==='w'?1:0,b:c==='b'?1:0});g.normalizeTurn();assert.equal(g.state.turn,other);assert.equal(g.state.dice.length,0);g.normalizeTurn();assert.equal(g.state.turn,other)});
