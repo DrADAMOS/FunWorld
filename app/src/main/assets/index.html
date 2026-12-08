@@ -669,6 +669,15 @@
     backBtn.innerHTML=IC_BACK;
     let cur='home';
     const LEVELS=[1,2,3,4,5];
+    let legacySession=0;
+    function legacySettings(game,level){
+      const age=window.FunWorldAge,p=age?age.getProfile().id:'school';
+      const cfg=age?age.difficulty(game,level):null;
+      return {puzzleSize:p==='preschool'?(level<3?2:3):(level<=2?3:level<=4?4:5),
+        matchPairs:cfg?cfg.memoryPairs:[4,5,6,8,10][level-1],
+        guessQuestions:p==='preschool'?3+level:6+Math.floor((level-1)*1.5),
+        guessChoices:p==='preschool'?3:4};
+    }
     let progress={};
     try{progress=JSON.parse(localStorage.getItem('funworld_progress')||'{}')||{};}catch(e){progress={};}
     const unlocked={puzzle:Math.max(1,Math.min(5,progress.puzzle||1)),match:Math.max(1,Math.min(5,progress.match||1)),guess:Math.max(1,Math.min(5,progress.guess||1))};
@@ -696,8 +705,10 @@
       const bounds=window.FunWorldAge?window.FunWorldAge.levelBounds(game,5):{min:1,max:5};
       const l=Math.max(bounds.min,Math.min(window[game+'Level']||bounds.min,bounds.max));
       window[game+'Level']=l;
-      const desc=game==='puzzle'?['3×3','3×3 سريع','4×4','4×4 أصعب','5×5 تحدٍ كبير'][l-1]:game==='match'?[4,5,6,8,10][l-1]+' أزواج':[6,6,9,9,12][l-1]+' أسئلة';
+      const settings=legacySettings(game,l);
+      const desc=game==='puzzle'?settings.puzzleSize+'×'+settings.puzzleSize:game==='match'?settings.matchPairs+' أزواج':settings.guessQuestions+' أسئلة';
       info[game].textContent=fwLegacyTr('المستوى')+' '+l+' • '+fwLegacyTr(desc);
+      if(window.FunWorldAge)FunWorldAge.renderActivityInfo(game,l);
     }
     function selectLevel(game,level){
       const bounds=window.FunWorldAge?window.FunWorldAge.levelBounds(game,5):{min:1,max:5};
@@ -708,6 +719,8 @@
       if(game==='guess'){gsNew();say(fwLegacyTr('المستوى')+' '+level+' — '+fwLegacyTr('من الشخصية؟'));}
     }
     function go(id){
+     if(id!=='home'&&window.FunWorldAge&&!FunWorldAge.isActivityAvailable(id))id='home';
+     legacySession++;
      cur=id;
      hideWin();
      document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
@@ -750,7 +763,9 @@
             // Every card must carry its real category. Resolve it from the
             // engine registry as a fallback for legacy/dynamically-created cards.
             let cardCategory = card.dataset.cat;
-            const ageVisible = !window.FunWorldAge || !card.dataset.gameId || window.FunWorldAge.isActivityAvailable(card.dataset.gameId);
+            const gameId=card.dataset.gameId||card.dataset.go;
+            if(gameId&&!card.dataset.gameId)card.dataset.gameId=gameId;
+            const ageVisible = !window.FunWorldAge || (!!gameId&&window.FunWorldAge.isActivityAvailable(gameId));
             if (!cardCategory && card.dataset.gameId &&
                 window.FunWorld && FunWorld.registry && typeof FunWorld.registry.get === 'function') {
                 const def = FunWorld.registry.get(card.dataset.gameId);
@@ -790,9 +805,10 @@
     applyGameCategoryFilter('all');
 
     window.addEventListener('funworld:agechange',()=>{
-      if(cur==='puzzle'){const b=window.FunWorldAge.levelBounds('puzzle',5);window.puzzleLevel=Math.max(b.min,Math.min(unlocked.puzzle,b.max));renderLevels('puzzle');pzNew();}
-      if(cur==='match'){const b=window.FunWorldAge.levelBounds('match',5);window.matchLevel=Math.max(b.min,Math.min(unlocked.match,b.max));renderLevels('match');mtNew();}
-      if(cur==='guess'){const b=window.FunWorldAge.levelBounds('guess',5);window.guessLevel=Math.max(b.min,Math.min(unlocked.guess,b.max));renderLevels('guess');gsNew();}
+      if(cur!=='home'&&!FunWorldAge.isActivityAvailable(cur)){go('home');}
+      else if(cur==='puzzle'){const b=FunWorldAge.levelBounds('puzzle',5);window.puzzleLevel=Math.max(b.min,Math.min(window.puzzleLevel,b.max));renderLevels('puzzle');startLegacyAttempt('puzzle',window.puzzleLevel);pzNew();}
+      else if(cur==='match'){const b=FunWorldAge.levelBounds('match',5);window.matchLevel=Math.max(b.min,Math.min(window.matchLevel,b.max));renderLevels('match');startLegacyAttempt('match',window.matchLevel);mtNew();}
+      else if(cur==='guess'){const b=FunWorldAge.levelBounds('guess',5);window.guessLevel=Math.max(b.min,Math.min(window.guessLevel,b.max));renderLevels('guess');startLegacyAttempt('guess',window.guessLevel);gsNew();}
       applyGameCategoryFilter(activeGameCategory);
     });
 
@@ -831,18 +847,19 @@
     const pzGrid=$('pzGrid');
     let pzOrder=[],pzSel=-1,pzSolved=false,pzChar=CHARS[0]; window.puzzleLevel=1;
     function pzNew(){
+     legacySession++;
      pzChar=rnd(CHARS);pzSolved=false;pzSel=-1;
      pzGrid.classList.remove('solved');
-     const n=window.puzzleLevel<=2?3:window.puzzleLevel<=4?4:5; pzOrder=Array.from({length:n*n},(_,i)=>i);
+     const n=legacySettings('puzzle',window.puzzleLevel).puzzleSize; pzOrder=Array.from({length:n*n},(_,i)=>i);
      let tries=0;
      do{shuffle(pzOrder);tries++;}while(pzOrder.filter((v,i)=>v===i).length>1&&tries<60);
      renderPz();
     }
     function renderPz(){
      pzGrid.innerHTML='';
-     const n=window.puzzleLevel<=2?3:window.puzzleLevel<=4?4:5; pzGrid.style.gridTemplateColumns=`repeat(${n},1fr)`;
+     const n=legacySettings('puzzle',window.puzzleLevel).puzzleSize; pzGrid.style.gridTemplateColumns=`repeat(${n},1fr)`;
      pzOrder.forEach((piece,pos)=>{
-      const n=window.puzzleLevel<=2?3:window.puzzleLevel<=4?4:5; const r=Math.floor(piece/n),c=piece%n;
+      const r=Math.floor(piece/n),c=piece%n;
       const d=document.createElement('div');d.className='pz-piece';
       d.innerHTML=`<div class="pz-img" style="width:${n*100}%;height:${n*100}%;margin-top:${-r*100}%;margin-left:${-c*100}%">${charSVG(pzChar)}</div>`;
       d.addEventListener('click',()=>pzClick(pos));
@@ -868,7 +885,8 @@
      const r=pzGrid.getBoundingClientRect();
      burst(r.left+r.width/2,r.top+r.height/2,70,1.2);
      say('واو! الصورة اكتملت!');markLevelDone('puzzle',window.puzzleLevel);
-     setTimeout(()=>completeLegacyLevel('puzzle',window.puzzleLevel,'ركّبت الصورة كاملة!'),1000);
+     const token=legacySession,level=window.puzzleLevel;
+     setTimeout(()=>{if(token===legacySession&&cur==='puzzle')completeLegacyLevel('puzzle',level,'ركّبت الصورة كاملة!')},1000);
     }
      $('pzNew').addEventListener('click',()=>{sPop();pzNew();});
 
@@ -877,8 +895,9 @@
     const mtGrid=$('mtGrid');
     let pairs=4,mtOpen=[],mtLock=false,mtFound=0; window.matchLevel=1;
     function mtNew(){
+     legacySession++;
      mtFound=0;mtOpen=[];mtLock=false;mtGrid.innerHTML='';
-     pairs=window.matchLevel===1?4:window.matchLevel===2?5:window.matchLevel===3?6:window.matchLevel===4?8:10;
+     pairs=legacySettings('match',window.matchLevel).matchPairs;
      const pool=Array.from({length:pairs},(_,i)=>CHARS[i%CHARS.length]);
      shuffle([...pool,...pool]).forEach(ch=>{
       const b=document.createElement('button');b.className='mt-card';b.dataset.id=ch.id;b.dataset.name=ch.name;
@@ -893,19 +912,21 @@
      if(mtOpen.length===2){
       mtLock=true;
       const [x,y]=mtOpen;
+      const token=legacySession,level=window.matchLevel;
       if(x.dataset.id===y.dataset.id){
        setTimeout(()=>{
+        if(token!==legacySession||cur!=='match')return;
         x.classList.add('done');y.classList.add('done');
         sGood();mtFound++;mtOpen=[];mtLock=false;
         const r=x.getBoundingClientRect();
         burst(r.left+r.width/2,r.top+r.height/2,20,.7);
         say('وجدت '+x.dataset.name+'!');
-        if(mtFound===pairs){markLevelDone('match',window.matchLevel);setTimeout(()=>completeLegacyLevel('match',window.matchLevel,'وجدت كل الأزواج!'),700);}
+        if(mtFound===pairs){markLevelDone('match',level);setTimeout(()=>{if(token===legacySession&&cur==='match')completeLegacyLevel('match',level,'وجدت كل الأزواج!')},700);}
        },430);
       }else{
        sBad();
        if(window.FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(false);
-       setTimeout(()=>{x.classList.remove('open');y.classList.remove('open');mtOpen=[];mtLock=false;},820);
+       setTimeout(()=>{if(token!==legacySession)return;x.classList.remove('open');y.classList.remove('open');mtOpen=[];mtLock=false;},820);
       }
      }
     }
@@ -913,10 +934,10 @@
     /* ============ 3) من أنا؟ ============ */
     const gsNameEl=$('gsName'),gsOpts=$('gsOpts'),gsDots=$('gsDots');
     let gsList=[],gsIdx=0,gsCorrect=0; window.guessLevel=1;
-    function gsNew(){const q=window.guessLevel<=2?6:window.guessLevel<=4?9:12;gsList=shuffle(Array.from({length:q},(_,i)=>CHARS[i%CHARS.length]));gsIdx=0;gsCorrect=0;renderDots();gsQ();}
+    function gsNew(){legacySession++;const q=legacySettings('guess',window.guessLevel).guessQuestions;gsList=shuffle(Array.from({length:q},(_,i)=>CHARS[i%CHARS.length]));gsIdx=0;gsCorrect=0;renderDots();gsQ();}
     function renderDots(){
      gsDots.innerHTML='';
-     const total=window.guessLevel<=2?6:window.guessLevel<=4?9:12; for(let i=0;i<total;i++){
+     const total=gsList.length; for(let i=0;i<total;i++){
       const d=document.createElement('span');
       d.className='dot'+(i<gsIdx?' done':i===gsIdx?' cur':'');
       gsDots.appendChild(d);
@@ -925,7 +946,7 @@
     function gsQ(){
      const ch=gsList[gsIdx];
      gsNameEl.textContent=ch.name;
-     const optionCount=window.guessLevel<=2?3:4; const opts=shuffle([ch,...shuffle(CHARS.filter(c=>c.id!==ch.id)).slice(0,optionCount-1)]);
+     const optionCount=legacySettings('guess',window.guessLevel).guessChoices; const opts=shuffle([ch,...shuffle(CHARS.filter(c=>c.id!==ch.id)).slice(0,optionCount-1)]);
      gsOpts.innerHTML='';
      opts.forEach(o=>{
       const b=document.createElement('button');b.className='gs-opt';b.innerHTML=charSVG(o);
@@ -942,7 +963,8 @@
       burst(r.left+r.width/2,r.top+r.height/2,30,.9);
       flyStar(r.left+r.width/2,r.top+r.height/2);
       say('نعم! أنا '+truth.name+'! برافو!');
-      setTimeout(()=>{gsIdx++;if(gsIdx>=gsList.length){markLevelDone('guess',window.guessLevel);completeLegacyLevel('guess',window.guessLevel,'عرفت كل الشخصيات!');}else gsQ();},1050);
+      const token=legacySession,level=window.guessLevel;
+      setTimeout(()=>{if(token!==legacySession||cur!=='guess')return;gsIdx++;if(gsIdx>=gsList.length){markLevelDone('guess',level);completeLegacyLevel('guess',level,'عرفت كل الشخصيات!');}else gsQ();},1050);
      }else{
       btn.classList.add('wrong');if(window.FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);sBad();
       setTimeout(()=>btn.classList.remove('wrong'),500);

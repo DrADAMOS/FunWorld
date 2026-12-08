@@ -15,7 +15,7 @@
         col: '#B993E6',
         description: 'رتب نجومك في صف أو عمود للتغلب على حارس النجوم الفضائي',
         educationalObjective: 'التفكير الاستراتيجي والحيطة وتقدير تحركات المنافس',
-        maxLevels: 5,
+        maxLevels: 8,
         currentLevel: 1,
         gridSize: 3,
         board: [],
@@ -31,8 +31,13 @@
             this.sessionToken += 1;
             this.currentLevel = level;
             this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.challengeLevel = this.ageDifficulty && this.ageDifficulty.challengeLevel ||
+                (window.FunWorldAge && window.FunWorldAge.challengeLevel ? window.FunWorldAge.challengeLevel(this.id, level) : level);
             this.gridSize = this.ageDifficulty ? (this.ageDifficulty.board <= 3 ? 3 : 4) : (level <= 3 ? 3 : 4);
-            this.aiDepth = this.ageDifficulty ? this.ageDifficulty.strategyDepth : (level <= 2 ? 1 : level <= 4 ? 2 : 3);
+            const configuredDepth = this.ageDifficulty ? this.ageDifficulty.strategyDepth : this.challengeLevel;
+            const teenDepth = this.ageDifficulty && this.ageDifficulty.profile === 'teen' ? Math.max(3, this.challengeLevel - 3) : 1;
+            this.aiDepth = Math.max(1, Math.min(5, Math.max(configuredDepth, teenDepth)));
+            this.aiNodeBudget = 6000;
             this.board = Array(this.gridSize * this.gridSize).fill('');
             this.isPlayerTurn = true;
             this.renderLayout(container);
@@ -106,31 +111,67 @@
             const emptyIndices = this.board.map((val, i) => val === '' ? i : null).filter(val => val !== null);
             if (emptyIndices.length === 0) return;
 
-            const depth = Math.max(1, Math.min(6, Number(this.aiDepth) || 1));
-            const evaluate = (board, maximizing, d) => {
+            const depth = Math.max(1, Math.min(5, Number(this.aiDepth) || 1));
+            this.aiNodes = 0;
+            // Limited alpha-beta search: never enumerate millions of 4x4 states.
+            const size = this.gridSize;
+            const lines = [];
+            for (let r = 0; r < size; r++) {
+                lines.push(Array.from({length: size}, (_, c) => r * size + c));
+                lines.push(Array.from({length: size}, (_, c) => c * size + r));
+            }
+            lines.push(Array.from({length: size}, (_, i) => i * size + i));
+            lines.push(Array.from({length: size}, (_, i) => i * size + size - 1 - i));
+            const heuristic = board => lines.reduce((score, line) => {
+                const ai = line.filter(i => board[i] === this.aiSymbol).length;
+                const player = line.filter(i => board[i] === this.playerSymbol).length;
+                return score + (player === 0 ? Math.pow(4, ai) : 0) - (ai === 0 ? Math.pow(4, player) : 0);
+            }, 0);
+            const evaluate = (board, maximizing, d, alpha, beta) => {
+                if (this.aiNodes >= this.aiNodeBudget) return heuristic(board);
+                this.aiNodes += 1;
                 const winner = this.findWinnerOnBoard(board);
                 if (winner === this.aiSymbol) return 10000 + d;
                 if (winner === this.playerSymbol) return -10000 - d;
-                if (board.every(cell => cell !== '') || d <= 0) return 0;
+                if (board.every(cell => cell !== '')) return 0;
+                if (d <= 0) return heuristic(board);
                 const empties = board.map((v,i)=>v===''?i:null).filter(i=>i!==null);
-                if (maximizing) {
-                    let best=-Infinity;
-                    for (const i of empties) { board[i]=this.aiSymbol; best=Math.max(best,evaluate(board,false,d-1)); board[i]=''; }
-                    return best;
+                let best = maximizing ? -Infinity : Infinity;
+                for (const i of empties) {
+                    board[i] = maximizing ? this.aiSymbol : this.playerSymbol;
+                    const value = evaluate(board, !maximizing, d - 1, alpha, beta);
+                    board[i] = '';
+                    best = maximizing ? Math.max(best, value) : Math.min(best, value);
+                    if (maximizing) alpha = Math.max(alpha, best); else beta = Math.min(beta, best);
+                    if (beta <= alpha || this.aiNodes >= this.aiNodeBudget) break;
                 }
-                let best=Infinity;
-                for (const i of empties) { board[i]=this.playerSymbol; best=Math.min(best,evaluate(board,true,d-1)); board[i]=''; }
                 return best;
             };
-            let bestScore=-Infinity, bestMoves=[];
-            for (const idx of emptyIndices) {
-                this.board[idx]=this.aiSymbol;
-                const score=evaluate(this.board,false,depth-1);
-                this.board[idx]='';
-                if (score>bestScore) { bestScore=score; bestMoves=[idx]; }
-                else if (score===bestScore) bestMoves.push(idx);
+            const immediate = symbol => emptyIndices.find(idx => {
+                this.board[idx] = symbol;
+                const win = this.findWinnerOnBoard(this.board) === symbol;
+                this.board[idx] = '';
+                return win;
+            });
+            let chosen = immediate(this.aiSymbol);
+            // A one-ply preschool opponent does not foresee the player's threats.
+            if (chosen === undefined && depth >= 2) chosen = immediate(this.playerSymbol);
+            if (chosen === undefined) {
+                let bestScore = -Infinity, bestMoves = [];
+                // Share the budget fairly between root options.
+                const totalBudget = this.aiNodeBudget;
+                const perMove = Math.floor(totalBudget / emptyIndices.length);
+                for (const idx of emptyIndices) {
+                    this.aiNodeBudget = Math.min(totalBudget, this.aiNodes + perMove);
+                    this.board[idx] = this.aiSymbol;
+                    const score = depth === 1 ? 0 : evaluate(this.board, false, depth - 1, -Infinity, Infinity);
+                    this.board[idx] = '';
+                    if (score > bestScore) { bestScore = score; bestMoves = [idx]; }
+                    else if (score === bestScore) bestMoves.push(idx);
+                }
+                this.aiNodeBudget = totalBudget;
+                chosen = bestMoves[Math.floor(Math.random() * bestMoves.length)];
             }
-            const chosen=bestMoves[Math.floor(Math.random()*bestMoves.length)];
             this.makeMove(chosen, this.aiSymbol);
             if (!this.checkWinner()) {
                 this.isPlayerTurn = true;

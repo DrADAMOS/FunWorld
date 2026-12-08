@@ -1,8 +1,18 @@
 'use strict';
 (function(){
 const DECLARED_LV=6,ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const ageMax=g=>window.FunWorldAge?FunWorldAge.maxLevels(g.id,DECLARED_LV):DECLARED_LV;
-const clampLv=g=>Math.max(1,Math.min(Number(g.lv)||1,ageMax(g)));
+const bounds=g=>window.FunWorldAge?FunWorldAge.levelBounds(g.id,DECLARED_LV):{min:1,max:DECLARED_LV};
+const ageMax=g=>bounds(g).max;
+const allowed=id=>!window.FunWorldAge||FunWorldAge.isActivityAvailable(id);
+const profileId=()=>window.FunWorldAge?FunWorldAge.getProfile().id:'school';
+const clampLv=g=>Math.max(bounds(g).min,Math.min(Number(g.lv)||bounds(g).min,ageMax(g)));
+const challenge=(id,lv)=>{
+ const d=window.FunWorldAge?FunWorldAge.difficulty(id,lv):{};
+ const tier=Math.max(1,Math.min(8,Number(d.challengeLevel)||Number(d.effectiveLevel)||lv));
+ return {tier,choices:Math.max(2,Math.min(6,Number(d.choices)||4)),
+  mathMax:Math.max(5,Number(d.mathMax)||20),items:Math.max(3,Number(d.visualItems)||10),
+  memorySpan:Math.max(2,Math.min(12,Math.ceil((Number(d.memoryPairs)||5)*.6)))};
+};
 const PRAISE=['برافو!','أحسنت!','رائع!','ممتاز!','يا لك من ذكي!'];
 const ST=document.createElement('style');
 ST.textContent=`.qbox{display:table;margin:0 auto 16px;background:#fff;border:5px solid #33305A;border-radius:20px;padding:6px 22px;box-shadow:0 6px 0 #33305A;font-size:32px;font-weight:800;text-align:center;line-height:1.5;max-width:100%;word-break:break-word}
@@ -88,8 +98,8 @@ document.head.appendChild(ST);
 /* progress */
 const P={};try{Object.assign(P,JSON.parse(localStorage.getItem('funworld_p2')||'{}'));}catch(e){}
 const sv=()=>{try{localStorage.setItem('funworld_p2',JSON.stringify(P));}catch(e){}};
-const st=g=>{const s=P[g.id]||(P[g.id]={u:1,d:[]});s.u=Math.max(1,Number(s.u)||1);return s;};
-const near=(n,k,lo)=>{const s=new Set();let t=0;while(s.size<k&&t++<99){const x=n+ri(-3,3);if(x!==n&&x>=lo)s.add(x);}return[...s].map(String);};
+const st=g=>{const s=P[g.id]||(P[g.id]={u:1,d:[]});s.u=Math.max(1,Number(s.u)||1);s.d=s.d||[];s.levels=s.levels||{};return s;};
+const near=(n,k,lo)=>{const s=new Set();let t=0;const span=Math.max(3,k);while(s.size<k&&t++<99){const x=n+ri(-span,span);if(x!==n&&x>=lo)s.add(x);}for(let x=Math.max(lo,n+1);s.size<k;x++)s.add(x);return[...s].map(String);};
 const pickN=(arr,n,ex)=>shuffle(arr.filter(x=>x!==ex)).slice(0,n);
 
 /* ---------- data ---------- */
@@ -104,29 +114,33 @@ const SQR=[['أحمر','🟥'],['أزرق','🟦'],['أخضر','🟩'],['أصف�
 
 /* ---------- generators ---------- */
 const gens={
- count:lv=>{const m=3+lv*2,n=ri(Math.max(1,m-4),m),e=rnd(E);return{q:(e+' ').repeat(n).trim(),a:''+n,d:near(n,lv<3?2:3,1)};},
- math:lv=>{let a,b,r,op='+';
-  if(lv<=2){a=ri(1,lv*4);b=ri(1,lv*4);r=a+b;}
-  else if(lv===3){a=ri(3,10);b=ri(1,a);op='−';r=a-b;}
-  else if(lv===4){if(Math.random()<.5){a=ri(5,15);b=ri(1,20-a);r=a+b;}else{a=ri(8,20);b=ri(1,a);op='−';r=a-b;}}
-  else{a=ri(2,lv===5?5:9);b=ri(2,lv===5?5:9);op='×';r=a*b;}
-  return{q:`<span dir="ltr">${a} ${op} ${b} = ؟</span>`,a:''+r,d:near(r,3,0)};},
- letters:lv=>{const it=rnd(LET);
-  if(lv<=3)return{q:it[0],a:it[2],d:pickN(LET,lv<2?2:3,it).map(x=>x[2])};
-  const q=lv<6?it[2]:it[1].replace(it[0],'_');
-  return{q,a:it[0],d:pickN(LET,3,it).map(x=>x[0])};},
- odd:lv=>{const n=Math.min(6,lv+2),c=rnd(CATS),o=rnd(CATS.filter(x=>x!==c)),a=rnd(o);return{q:'من الغريب؟ 🤔',a,d:pickN(c,n-1)};},
+ count:lv=>{const d=challenge('count',lv),m=Math.min(40,d.items,d.mathMax),n=ri(Math.max(1,m-4),m),e=rnd(E);return{q:(e+' ').repeat(n).trim(),a:''+n,d:near(n,d.choices-1,1)};},
+ math:lv=>{const d=challenge('math',lv),max=Math.floor(d.mathMax);let a,b,r,op='+';
+  if(d.tier<=2){a=ri(1,Math.max(2,Math.floor(max/2)));b=ri(1,max-a);r=a+b;}
+  else if(d.tier<=4){a=ri(3,max);b=ri(1,a);op='−';r=a-b;}
+  else{const factor=Math.max(2,Math.floor(Math.sqrt(max)));a=ri(2,factor);b=ri(2,factor);
+   if(d.tier>=6&&Math.random()<.5){r=a; a*=b;op='÷';}else{op='×';r=a*b;}}
+  if(d.tier>=7){const c=ri(2,5),sum=ri(3,Math.max(3,Math.floor(max/c)));a=ri(1,sum-1);b=sum-a;r=sum*c;return{q:`<span dir="ltr">(${a} + ${b}) × ${c} = ؟</span>`,a:''+r,d:near(r,d.choices-1,0)};}
+  return{q:`<span dir="ltr">${a} ${op} ${b} = ؟</span>`,a:''+r,d:near(r,d.choices-1,0)};},
+ letters:lv=>{const d=challenge('letters',lv),it=rnd(LET);
+  if(d.tier<=2)return{q:it[0],a:it[2],d:pickN(LET,d.choices-1,it).map(x=>x[2])};
+  const q=d.tier<6?it[2]:it[1].replace(it[0],'_');
+  return{q,a:it[0],d:pickN(LET,d.choices-1,it).map(x=>x[0])};},
+ odd:lv=>{const d=challenge('odd',lv),n=Math.min(6,d.choices),c=rnd(CATS.filter(x=>x.length>=n-1)),o=rnd(CATS.filter(x=>x!==c)),a=rnd(o);return{q:'من الغريب؟ 🤔',a,d:pickN(c,n-1)};},
  pattern:lv=>{
-  if(lv===4||lv===6){const s=[];let x=ri(1,3);const k=ri(2,4);for(let i=0;i<6;i++){s.push(lv===4?x+i*k:x);if(lv===6)x*=2;}
-   const a=s.pop();return{q:s.join(' ، ')+' ، ❓',a:''+a,d:near(a,3,0)};}
-  const u=lv===1?'AB':lv===2?'ABC':lv===3?rnd(['AAB','ABB']):rnd(['ABCD','ABBA','AABB']);
-  const sy=shuffle([...SY]),seq=[];for(let i=0;i<7;i++)seq.push(sy[u.charCodeAt(i%u.length)-65]);
-  const a=seq.pop();return{q:seq.join(' ')+' ❓',a,d:pickN(SY,3,a)};},
+  const d=challenge('pattern',lv),span=d.tier<=2?4:d.tier<=4?6:8;
+  if(d.tier>=5){const s=[];let x=ri(1,3);const k=ri(2,Math.max(3,Math.min(30,Math.floor(d.mathMax/span))));for(let i=0;i<span;i++){s.push(d.tier<7?x+i*k:x);if(d.tier>=7)x*=2;}
+   const a=s.pop();return{q:s.join(' ، ')+' ، ❓',a:''+a,d:near(a,d.choices-1,0)};}
+  const u=d.tier<=1?'AB':d.tier<=2?'ABC':d.tier<=3?rnd(['AAB','ABB']):rnd(['ABCD','ABBA','AABB']);
+  const sy=shuffle([...SY]),seq=[];for(let i=0;i<span;i++)seq.push(sy[u.charCodeAt(i%u.length)-65]);
+  const a=seq.pop();return{q:seq.join(' ')+' ❓',a,d:pickN(SY,d.choices-1,a)};},
  colors:lv=>{
-  if(lv<=2){const c=rnd(COL);return{q:'أين اللون '+c[0]+'؟',a:`<span class="sw" style="background:${c[1]}"></span>`,d:pickN(COL,lv<2?2:3,c).map(x=>`<span class="sw" style="background:${x[1]}"></span>`)};}
-  if(lv<=4){const s=rnd(SHP);return{q:'أين ال'+s[0]+'؟',a:s[1],d:pickN(SHP,lv<4?2:3,s).map(x=>x[1])};}
+  const d=challenge('colors',lv);
+  if(d.tier<=2){const c=rnd(COL);return{q:'أين اللون '+c[0]+'؟',a:`<span class="sw" style="background:${c[1]}"></span>`,d:pickN(COL,d.choices-1,c).map(x=>`<span class="sw" style="background:${x[1]}"></span>`)};}
+  if(d.tier<=4){const s=rnd(SHP);return{q:'أين ال'+s[0]+'؟',a:s[1],d:pickN(SHP,d.choices-1,s).map(x=>x[1])};}
   const t=ri(0,1),A=t?SQR:CIR,B=t?CIR:SQR,i=ri(0,5),j=(i+ri(1,5))%6;
-  return{q:(t?'مربع ':'دائرة ')+A[i][0],a:A[i][1],d:lv===5?pickN([...A,...B].map(x=>x[1]),3,A[i][1]):[B[i][1],A[j][1],B[j][1]]};}
+  const a=A[i][1],pool=[B[i][1],A[j][1],B[j][1],...pickN([...A,...B].map(x=>x[1]),d.choices,a)];
+  return{q:(t?'مربع ':'دائرة ')+A[i][0],a,d:[...new Set(pool)].filter(x=>x!==a).slice(0,d.choices-1)};}
 };
 
 /* ---------- game registry ---------- */
@@ -150,12 +164,14 @@ const fwMoreTr=(s)=>{
 
 function lvls(g){
  const s=st(g),L=g.el.querySelector('.levelbar');L.innerHTML='';
- for(let l=1;l<=ageMax(g);l++){const b=document.createElement('button'),d=s.d.includes(l);
+ const range=bounds(g),unlocked=Math.max(range.min,s.u),d=challenge(g.id,g.lv);
+ for(let l=range.min;l<=range.max;l++){const b=document.createElement('button'),d=s.d.includes(l);
   b.className='level-btn'+(l===g.lv?' active':'')+(d?' done':'');
-  if(l>s.u){b.classList.add('locked');b.textContent='🔒 '+l;b.disabled=true;}
+  if(l>unlocked){b.classList.add('locked');b.textContent='🔒 '+l;b.disabled=true;}
   else{b.textContent=(d?'✓ ':'')+fwMoreTr('المستوى')+' '+l;b.onclick=()=>{sPop();g.lv=l;g.start();};}
   L.appendChild(b);}
- g.el.querySelector('.level-info').textContent=fwMoreTr('المستوى')+' '+g.lv+' • '+fwMoreTr(g.desc[g.lv-1]);
+ const detail=g.id==='count'?fwMoreTr('حتى')+' '+Math.min(40,d.items,d.mathMax):g.id==='math'||g.id==='order'?fwMoreTr('حتى')+' '+d.mathMax:g.id==='memory'?d.memorySpan+' '+fwMoreTr('ألوان'):g.id==='pattern'?fwMoreTr('أنماط')+' • '+(d.tier<=2?4:d.tier<=4?6:8):d.choices+' '+fwMoreTr('خيارات');
+ g.el.querySelector('.level-info').textContent=fwMoreTr('المستوى')+' '+g.lv+' • '+detail;
 }
 function done(g,m){
  const s=st(g);if(!s.d.includes(g.lv))s.d.push(g.lv);
@@ -190,19 +206,20 @@ function quiz(g){
    setTimeout(()=>{if(t!==tok)return;busy=false;if(i>=R)done(g,m);else nx();},900);}
   else{b.classList.add('wrong');m++;if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);sBad();setTimeout(()=>b.classList.remove('wrong'),500);}
  }
- g.start=()=>{g.lv=clampLv(g);tok++;R=g.lv<4?5:7;i=0;m=0;busy=false;lvls(g);nx();say(fwMoreTr('المستوى')+' '+g.lv+' — '+fwMoreTr('هيا نلعب!'));};
- g.stop=()=>{tok++;};
+ g.start=()=>{g.lv=clampLv(g);tok++;R=challenge(g.id,g.lv).tier<=2?4:challenge(g.id,g.lv).tier<6?5:7;i=0;m=0;busy=false;lvls(g);nx();say(fwMoreTr('المستوى')+' '+g.lv+' — '+fwMoreTr('هيا نلعب!'));};
+ g.stop=()=>{tok++;busy=true;};
 }
 function order(g){
  const bx=g.el.querySelector('.qopts'),q=g.el.querySelector('.qbox');
  let tok=0;
+ g.stop=()=>{tok++;};
  g.start=()=>{g.lv=clampLv(g);tok++;const t=tok;
-  lvls(g);const c=g.lv+2,hi=g.lv<3?10:g.lv<5?30:99,desc=g.lv>=5,s=new Set();
+  lvls(g);const d=challenge(g.id,g.lv),c=Math.min(12,Math.max(3,Math.ceil(d.items*.4))),hi=Math.max(c,Math.floor(d.mathMax)),desc=d.tier>=5,s=new Set();
   while(s.size<c)s.add(ri(1,hi));
   const nums=[...s],sorted=[...nums].sort((a,b)=>desc?b-a:a-b);let nxt=0,m=0;
   q.textContent=desc?'من الأكبر إلى الأصغر':'من الأصغر إلى الأكبر';bx.innerHTML='';
   shuffle([...nums]).forEach(v=>{const b=document.createElement('button');b.className='qopt';b.textContent=v;
-   b.onclick=()=>{if(b.classList.contains('ok'))return;
+   b.onclick=()=>{if(t!==tok||b.classList.contains('ok'))return;
     if(v===sorted[nxt]){b.classList.add('ok');nxt++;sGood();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);if(nxt===c)setTimeout(()=>{if(t===tok)done(g,m);},400);}
     else{m++;if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);sBad();b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),450);}};
    bx.appendChild(b);});
@@ -212,25 +229,26 @@ function memory(g){
  const C=['#57C84D','#E8483F','#FFD34D','#58C9E8'],F=[392,330,262,523],grid=g.el.querySelector('.smgrid');
  const pads=C.map((c,k)=>{const p=document.createElement('div');p.className='smpad';p.style.background=c;p.onclick=()=>tap(k);grid.appendChild(p);return p;});
  let seq=[],pos=0,busy=true,tok=0;
+ const target=()=>challenge(g.id,g.lv).memorySpan;
  const flash=k=>{pads[k].classList.add('lit');beep(F[k],F[k],.25,'sine',.25);setTimeout(()=>pads[k].classList.remove('lit'),300);};
- function play(){busy=true;const t=tok,gap=Math.max(380,720-g.lv*55);
+ function play(){busy=true;const t=tok,gap=Math.max(350,850-challenge(g.id,g.lv).tier*60);
   seq.forEach((k,j)=>setTimeout(()=>{if(t===tok)flash(k);},500+j*gap));
   setTimeout(()=>{if(t===tok){busy=false;pos=0;say(fwMoreTr('دورك!'));}},500+seq.length*gap);
  }
- function add(){seq.push(ri(0,3));say(fwMoreTr('الجولة')+' '+seq.length+' '+fwMoreTr('من')+' '+(g.lv+2)+' — '+fwMoreTr('شاهد!'));play();}
+ function add(){seq.push(ri(0,3));say(fwMoreTr('الجولة')+' '+seq.length+' '+fwMoreTr('من')+' '+target()+' — '+fwMoreTr('شاهد!'));play();}
  function tap(k){
   if(busy)return;flash(k);const t=tok;
   if(k===seq[pos]){pos++;if(pos===seq.length){busy=true;sGood();
-   if(seq.length>=g.lv+2){if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);setTimeout(()=>{if(t===tok)done(g,0);},500);}else setTimeout(()=>{if(t===tok)add();},800);}}
+   if(seq.length>=target()){if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);setTimeout(()=>{if(t===tok)done(g,0);},500);}else setTimeout(()=>{if(t===tok)add();},800);}}
   else{busy=true;sBad();if(FunWorld&&FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);say(fwMoreTr('حاول مرة أخرى!'));setTimeout(()=>{if(t===tok)play();},900);}
  }
- g.stop=()=>{tok++;};
+ g.stop=()=>{tok++;busy=true;pads.forEach(p=>p.classList.remove('lit'));};
  g.start=()=>{g.lv=clampLv(g);tok++;seq=[];pos=0;lvls(g);add();};
 }
 function bubbles(g){
  const ar=g.el.querySelector('.arena'),sc=g.el.querySelector('.qbox'),T=['🍎','⭐','🐟','🎈','🐥','🌸'];
  let n=0,iv=0,tgt='',tok=0,pendingDone=false;
- const goal=()=>5+g.lv*2;
+ const goal=()=>Math.min(25,challenge(g.id,g.lv).items+2);
  const paint=()=>{sc.textContent=tgt+'  '+n+' / '+goal();};
 
  g.stop=()=>{
@@ -257,7 +275,7 @@ function bubbles(g){
 b.innerHTML='<span class="bub-symbol">'+e+'</span>';
 b.style.background=bubbleColors[e]||'#8EDFF0';
   b.style.left=ri(2,80)+'%';
-  b.style.animationDuration=Math.max(2.2,4.2-g.lv*.3)+'s';
+  b.style.animationDuration=Math.max(2.2,5.2-challenge(g.id,g.lv).tier*.35)+'s';
 
   let hitDone=false;
 
@@ -350,7 +368,7 @@ b.style.background=bubbleColors[e]||'#8EDFF0';
 
   iv=setInterval(
    spawn,
-   Math.max(300,520-g.lv*35)
+   Math.max(300,680-challenge(g.id,g.lv).tier*45)
   );
 
   spawn();
@@ -389,6 +407,10 @@ GAMES.forEach((g,k)=>{
  const originalStart=g.start;
 
  g.start=()=>{
+  if(!allowed(g.id)){if(g.stop)g.stop();return;}
+  g.lv=clampLv(g);
+  st(g).levels[profileId()]=g.lv;sv();
+  if(window.FunWorldAge&&FunWorldAge.renderActivityInfo)FunWorldAge.renderActivityInfo(g.id,g.lv);
   if(FunWorld&&FunWorld.ui&&FunWorld.ui.startAttempt)
    FunWorld.ui.startAttempt(g.id,g.lv);
   originalStart();
@@ -397,6 +419,7 @@ GAMES.forEach((g,k)=>{
  const b=document.createElement('button');
  b.className='mcard mc'+(k%3+1);
  b.dataset.cat=g.cat||'brain';
+ b.dataset.gameId=g.id;
  b.style.background=g.col;
 
  b.innerHTML=
@@ -424,37 +447,38 @@ GAMES.forEach((g,k)=>{
 const og=go;
 
 go=function(id){
- og(id);
-
+ if(id!=='home'&&!allowed(id))id='home';
  const g=GAMES.find(x=>x.id===id);
-
  GAMES.forEach(x=>{
   if(x!==g&&x.stop)x.stop();
  });
-
- if(g){
+ og(id);
+ if(g&&cur===id&&allowed(id)){
   hudTitle.textContent=fwMoreTr(g.title);
-  g.lv=clampLv(g);
-  g.lv=st(g).u;
+  g.lv=st(g).levels[profileId()]||st(g).u;
   g.lv=clampLv(g);
   g.start();
  }
 };
 
-window.addEventListener('funworld:agechange',()=>{
+function refreshAge(){
+ const current=GAMES.find(x=>x.id===cur);
  GAMES.forEach(g=>{
-  const s=st(g);
-  if(g.lv>ageMax(g))g.lv=ageMax(g);
+  if(g.stop)g.stop();
+  const card=menu.querySelector('[data-game-id="'+g.id+'"]');
+  if(card){card.hidden=!allowed(g.id);card.style.display=allowed(g.id)?'':'none';}
  });
-
- const g=GAMES.find(x=>x.id===cur);
-
- if(g){
-  g.lv=clampLv(g);
-  lvls(g);
-  g.start();
+ if(current){
+  if(!allowed(current.id)){go('home');return;}
+  current.lv=st(current).levels[profileId()]||st(current).u;
+  current.lv=clampLv(current);
+  current.start();
  }
-});
+ if(typeof window.applyGameCategoryFilter==='function')window.applyGameCategoryFilter(window.activeGameCategory||'all');
+}
+window.addEventListener('funworld:agechange',refreshAge);
+// Initial card filtering must not start a game.
+GAMES.forEach(g=>{const card=menu.querySelector('[data-game-id="'+g.id+'"]');if(card){card.hidden=!allowed(g.id);card.style.display=allowed(g.id)?'':'none';}});
 
 $('againBtn').addEventListener('click',()=>{
  const g=GAMES.find(x=>x.id===cur);

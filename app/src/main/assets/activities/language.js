@@ -41,8 +41,10 @@
             this.sessionToken += 1;
             this.currentLevel = level;
             this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.challengeLevel = this.ageDifficulty && this.ageDifficulty.challengeLevel ||
+                (window.FunWorldAge && window.FunWorldAge.challengeLevel ? window.FunWorldAge.challengeLevel(this.id, level) : level);
             this.score = 0;
-            this.requiredScore = 3 + level;
+            this.requiredScore = Math.min(8, 3 + this.challengeLevel);
             this.nextQuestion(container);
         },
 
@@ -55,8 +57,9 @@
         },
 
         nextQuestion: function (container) {
+            this.questionAnswered = false;
             const item = this.letterData[Math.floor(Math.random() * this.letterData.length)];
-            const optionCount = this.ageDifficulty ? this.ageDifficulty.choices : 4;
+            const optionCount = Math.max(2, Math.min(6, this.ageDifficulty ? this.ageDifficulty.choices : 4));
             // Keep choices visually unique: different Arabic letters must not point to the same artwork.
             // This prevents duplicate cards such as two apples in the same question.
             const uniquePool = this.letterData.filter(x => x[0] !== item[0] && !this.letterData.some(y => y[0] !== x[0] && y[2] === x[2] && y[0] === item[0]));
@@ -84,6 +87,7 @@
 
         renderLayout: function (container) {
             const { item, options } = this.currentQuestion;
+            const letterFirst = this.challengeLevel <= 2;
 
             container.innerHTML = `
                 <style>
@@ -149,15 +153,15 @@
                     .alf-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #33305A; }
                 </style>
                 <div class="alf-card">
-                    <div>${this.currentLevel <= 2 ? item[0] : FunWorld.art.picture(item[2], item[1])}</div>
+                    <div>${letterFirst ? item[0] : FunWorld.art.picture(item[2], item[1])}</div>
                     <div style="font-size:16px;color:#33305A;font-weight:700;margin-top:4px;">
-                        ${this.currentLevel <= 2 ? 'اختر الصورة التي يبدأ اسمها بهذا الحرف' : 'اختر الحرف المناسب للصورة'}
+                        ${letterFirst ? 'اختر الصورة التي يبدأ اسمها بهذا الحرف' : 'اختر الحرف المناسب للصورة'}
                     </div>
                 </div>
                 <div class="alf-opts">
                     ${options.map(o => `
                         <button class="alf-btn" data-letter="${o[0]}" aria-label="${o[1]}">
-                            ${this.currentLevel <= 2 ? FunWorld.art.picture(o[2], o[1]) : o[0]}
+                            ${letterFirst ? FunWorld.art.picture(o[2], o[1]) : o[0]}
                         </button>
                     `).join('')}
                 </div>
@@ -165,10 +169,11 @@
 
             container.querySelector('.alf-opts').onclick = (e) => {
                 const btn = e.target.closest('.alf-btn');
-                if (!btn) return;
+                if (!btn || this.questionAnswered) return;
                 const letter = btn.dataset.letter;
 
                 if (letter === item[0]) {
+                    this.questionAnswered = true;
                     FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
                     this.score += 1;
                     if (this.score >= this.requiredScore) {
@@ -209,21 +214,25 @@
         col: '#FF6B6B',
         description: 'رتب الحروف لبناء الكلمة الصحيحة',
         educationalObjective: 'التهجئة والتركيب اللغوي وزيادة الحصيلة اللغوية',
-        maxLevels: 5,
+        maxLevels: 8,
         currentLevel: 1,
         vocabulary: [
-            { word: 'قمر', icon: '🌙' }, { word: 'شمس', icon: '☀️' },
-            { word: 'كتاب', icon: '📖' }, { word: 'تفاحة', icon: '🍎' },
-            { word: 'سمكة', icon: '🐟' }, { word: 'سيارة', icon: '🚗' },
-            { word: 'مدرسة', icon: '🏫' }, { word: 'حاسوب', icon: '💻' },
-            { word: 'مكتبة', icon: '📚' }, { word: 'مستشفى', icon: '🏥' },
-            { word: 'مغامرة', icon: '🧭' }, { word: 'رياضيات', icon: '➗' },
-            { word: 'جغرافيا', icon: '🌍' }, { word: 'برمجة', icon: '💻' },
-            { word: 'معلومات', icon: 'ℹ️' }, { word: 'مستقبل', icon: '🚀' },
-            { word: 'ابتكار', icon: '💡' }, { word: 'تكنولوجيا', icon: '⚙️' },
-            { word: 'استراتيجية', icon: '♟️' }, { word: 'مسؤولية', icon: '🎯' },
-            { word: 'احتمالات', icon: '🎲' }, { word: 'معادلات', icon: '🧮' },
-            { word: 'خوارزمية', icon: '🧠' }
+            { word: 'قمر', icon: '🌙', clue: 'يضيء في السماء ليلاً' }, { word: 'شمس', icon: '☀️', clue: 'تمنح الأرض الضوء والدفء' },
+            { word: 'كتاب', icon: '📖', clue: 'نقرأ صفحاته' }, { word: 'تفاحة', icon: '🍎', clue: 'فاكهة حمراء أو خضراء' },
+            { word: 'سمكة', icon: '🐟', clue: 'حيوان يسبح وله زعانف' }, { word: 'سيارة', icon: '🚗', clue: 'مركبة بأربع عجلات' },
+            { word: 'مدرسة', icon: '🏫', clue: 'مكان يتعلم فيه التلاميذ' }, { word: 'حاسوب', icon: '💻', clue: 'جهاز إلكتروني يعالج البيانات' },
+            { word: 'مكتبة', icon: '📚', clue: 'مكان يضم الكتب للقراءة والاستعارة' }, { word: 'مستشفى', icon: '🏥', clue: 'مكان يعالج فيه الأطباء المرضى' },
+            { word: 'مغامرة', icon: '🧭', clue: 'تجربة جديدة فيها اكتشاف وتشويق' }, { word: 'رياضيات', icon: '➗', clue: 'علم الأعداد والأشكال والحساب' },
+            { word: 'جغرافيا', icon: '🌍', clue: 'علم يدرس الأرض وأماكنها' }, { word: 'برمجة', icon: '💻', clue: 'كتابة تعليمات ينفذها الحاسوب' },
+            { word: 'معلومات', icon: 'ℹ️', clue: 'حقائق تساعدنا على المعرفة' }, { word: 'مستقبل', icon: '🚀', clue: 'الزمن الذي لم يأت بعد' },
+            { word: 'ابتكار', icon: '💡', clue: 'إيجاد فكرة أو حل جديد' }, { word: 'تكنولوجيا', icon: '⚙️', clue: 'تطبيق المعرفة لصنع الأدوات والأنظمة الحديثة' },
+            { word: 'استراتيجية', icon: '♟️', clue: 'خطة مدروسة لتحقيق هدف بعيد' }, { word: 'مسؤولية', icon: '🎯', clue: 'الالتزام بالواجب وتحمل نتائج الأفعال' },
+            { word: 'احتمالات', icon: '🎲', clue: 'فرص وقوع الأحداث الممكنة' }, { word: 'معادلات', icon: '🧮', clue: 'عبارات رياضية يتساوى فيها طرفان' },
+            { word: 'خوارزمية', icon: '🧠', clue: 'خطوات مرتبة لحل مسألة أو تنفيذ مهمة' },
+            { word: 'استكشاف', icon: '🧭', clue: 'البحث في أماكن أو أفكار غير معروفة' },
+            { word: 'استنتاج', icon: '🔍', clue: 'الوصول إلى نتيجة من الأدلة' },
+            { word: 'إلكترونيات', icon: '💻', clue: 'مجال يهتم بالدارات والأجهزة الكهربائية الدقيقة' },
+            { word: 'كهرومغناطيسية', icon: '⚡', clue: 'ظواهر تربط الكهرباء بالمجالات المغناطيسية' }
         ],
         currentWord: null,
         userLetters: [],
@@ -235,12 +244,18 @@
             this.sessionToken += 1;
             this.currentLevel = level;
             this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.challengeLevel = this.ageDifficulty && this.ageDifficulty.challengeLevel ||
+                (window.FunWorldAge && window.FunWorldAge.challengeLevel ? window.FunWorldAge.challengeLevel(this.id, level) : level);
             this.userLetters = [];
-            const maxLen = window.FunWorldAge ? window.FunWorldAge.getProfile().language.wordLength : 10;
-            const minLen = level <= 2 ? 3 : level <= 4 ? 4 : 5;
-            const eligible = this.vocabulary.filter(v => v.word.length >= minLen && v.word.length <= maxLen);
-            const pool = eligible.length ? eligible : this.vocabulary.filter(v => v.word.length <= maxLen);
-            this.currentWord = pool[(level - 1) % pool.length] || this.vocabulary[0];
+            const tier = Math.max(1, Math.min(8, this.challengeLevel));
+            const profile = this.ageDifficulty && this.ageDifficulty.profile;
+            this.minWordLength = profile === 'preschool' ? (tier === 1 ? 3 : 4) : profile === 'teen' ? Math.min(10, tier + 1) : Math.min(7, tier + 2);
+            const profileMax = this.ageDifficulty && this.ageDifficulty.wordLength || (window.FunWorldAge ? window.FunWorldAge.getProfile().language.wordLength : 12);
+            this.maxWordLength = Math.min(profileMax, profile === 'preschool' ? (tier === 1 ? 3 : 4) : this.minWordLength + 2);
+            const eligible = this.vocabulary.filter(v => v.word.length >= this.minWordLength && v.word.length <= this.maxWordLength);
+            this.wordPool = eligible.length ? eligible : this.vocabulary.filter(v => v.word.length <= this.maxWordLength);
+            this.currentWord = this.wordPool[(tier - 1) % this.wordPool.length] || this.vocabulary[0];
+            this.distractorCount = profile === 'preschool' ? 0 : profile === 'teen' ? Math.min(4, Math.max(2, tier - 3)) : Math.min(2, Math.max(0, tier - 3));
             this.renderLayout(container);
         },
 
@@ -255,7 +270,12 @@
         renderLayout: function (container) {
             const { word, icon } = this.currentWord;
             const letters = word.split('');
-            const shuffled = [...letters].sort(() => Math.random() - 0.5);
+            const extras = [...'أبتثجحخدذرزسشصضطظعغفقكلمنهوي'].filter(l => !letters.includes(l))
+                .sort(() => Math.random() - 0.5).slice(0, this.distractorCount);
+            const shuffled = [...letters, ...extras].sort(() => Math.random() - 0.5);
+            if (shuffled.join('') === word) shuffled.reverse();
+            this.letterOptions = shuffled;
+            const showClue = this.ageDifficulty && this.ageDifficulty.profile !== 'preschool';
 
             container.innerHTML = `
                 <style>
@@ -274,6 +294,7 @@
                         justify-content: center;
                         gap: 8px;
                         margin-bottom: 20px;
+                        flex-wrap: wrap;
                         direction: rtl;
                     }
                     .wc-slot {
@@ -313,7 +334,8 @@
                     .wc-rune.used { opacity: 0.3; pointer-events: none; }
                 </style>
                 <div class="wc-target">
-                    <div>${FunWorld.art.picture(icon, word)}</div>
+                    <div>${FunWorld.art.picture(icon, showClue ? this.currentWord.clue : word)}</div>
+                    <div style="font-size:18px;font-weight:700;">${showClue ? this.currentWord.clue : word}</div>
                 </div>
                 <div class="wc-slots">
                     ${letters.map((_, i) => `<div class="wc-slot" id="wc-slot-${i}">?</div>`).join('')}
@@ -331,6 +353,7 @@
         },
 
         handleRuneClick: function (rune) {
+            if (rune.classList.contains('used') || this.userLetters.length >= this.currentWord.word.length) return;
             const char = rune.dataset.char;
             const expected = this.currentWord.word[this.userLetters.length];
 

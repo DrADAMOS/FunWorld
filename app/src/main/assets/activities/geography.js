@@ -1,8 +1,7 @@
 /**
  * FunWorld Geography Module
- * - World Explorer (Interactive globe map, continents, landmarks, and flags)
+ * - World Explorer: age-scaled continents, countries, capitals and landmarks.
  */
-
 'use strict';
 
 (function () {
@@ -14,17 +13,47 @@
         icon: '🌍',
         col: '#45C4B0',
         description: 'سافر عبر خريطة العالم التفاعلية واكتشف القارات والمعالم',
-        educationalObjective: 'التعرف على القارات والمحيطات وأعلام الدول والمعالم البارزة',
-        maxLevels: 5,
+        educationalObjective: 'التعرف على القارات والمحيطات وعواصم الدول والمعالم البارزة',
+        maxLevels: 8,
         currentLevel: 1,
         continents: [
-            { id: 'asia', name: 'آسيا', icon: '🌏', color: '#FFD34D' },
-            { id: 'africa', name: 'أفريقيا', icon: '🦁', color: '#FF6B6B' },
-            { id: 'europe', name: 'أوروبا', icon: '🏰', color: '#58C9E8' },
-            { id: 'north-america', name: 'أمريكا الشمالية', icon: '🗽', color: '#B993E6' },
-            { id: 'south-america', name: 'أمريكا الجنوبية', icon: '🌎', color: '#B993E6' },
-            { id: 'oceania', name: 'أوقيانوسيا', icon: '🦘', color: '#7ED957' },
-            { id: 'antarctica', name: 'القارة القطبية الجنوبية', icon: '🧊', color: '#7DD7EA' }
+            { id: 'asia', name: 'آسيا', icon: '🌏' },
+            { id: 'africa', name: 'أفريقيا', icon: '🦁' },
+            { id: 'europe', name: 'أوروبا', icon: '🏰' },
+            { id: 'north-america', name: 'أمريكا الشمالية', icon: '🗽' },
+            { id: 'south-america', name: 'أمريكا الجنوبية', icon: '🌎' },
+            { id: 'oceania', name: 'أوقيانوسيا', icon: '🦘' },
+            { id: 'antarctica', name: 'القارة القطبية الجنوبية', icon: '🧊' }
+        ],
+        countries: [
+            { id: 'saudi', name: 'السعودية', capital: 'الرياض', continent: 'asia', icon: '🇸🇦' },
+            { id: 'egypt', name: 'مصر', capital: 'القاهرة', continent: 'africa', icon: '🇪🇬' },
+            { id: 'morocco', name: 'المغرب', capital: 'الرباط', continent: 'africa', icon: '🇲🇦' },
+            { id: 'algeria', name: 'الجزائر', capital: 'الجزائر العاصمة', continent: 'africa', icon: '🇩🇿' },
+            { id: 'france', name: 'فرنسا', capital: 'باريس', continent: 'europe', icon: '🇫🇷' },
+            { id: 'italy', name: 'إيطاليا', capital: 'روما', continent: 'europe', icon: '🇮🇹' },
+            { id: 'germany', name: 'ألمانيا', capital: 'برلين', continent: 'europe', icon: '🇩🇪' },
+            { id: 'uk', name: 'المملكة المتحدة', capital: 'لندن', continent: 'europe', icon: '🇬🇧' },
+            { id: 'japan', name: 'اليابان', capital: 'طوكيو', continent: 'asia', icon: '🇯🇵' },
+            { id: 'china', name: 'الصين', capital: 'بكين', continent: 'asia', icon: '🇨🇳' },
+            { id: 'india', name: 'الهند', capital: 'نيودلهي', continent: 'asia', icon: '🇮🇳' },
+            { id: 'australia', name: 'أستراليا', capital: 'كانبرا', continent: 'oceania', icon: '🇦🇺' },
+            { id: 'brazil', name: 'البرازيل', capital: 'برازيليا', continent: 'south-america', icon: '🇧🇷' },
+            { id: 'argentina', name: 'الأرجنتين', capital: 'بوينس آيرس', continent: 'south-america', icon: '🇦🇷' },
+            { id: 'canada', name: 'كندا', capital: 'أوتاوا', continent: 'north-america', icon: '🇨🇦' },
+            { id: 'mexico', name: 'المكسيك', capital: 'مكسيكو سيتي', continent: 'north-america', icon: '🇲🇽' }
+        ],
+        landmarks: [
+            ['برج إيفل', 'france'], ['أهرامات الجيزة', 'egypt'], ['تاج محل', 'india'],
+            ['سور الصين العظيم', 'china'], ['الكولوسيوم', 'italy'], ['جبل فوجي', 'japan'],
+            ['دار أوبرا سيدني', 'australia'], ['ساعة بيغ بن', 'uk']
+        ],
+        oceans: [
+            { id: 'pacific', name: 'المحيط الهادئ', icon: '🌊', clue: 'ما أكبر محيط على الأرض؟' },
+            { id: 'atlantic', name: 'المحيط الأطلسي', icon: '🌊', clue: 'أي محيط يفصل الأمريكتين عن أوروبا وأفريقيا؟' },
+            { id: 'indian', name: 'المحيط الهندي', icon: '🌊', clue: 'أي محيط يقع جنوب الهند؟' },
+            { id: 'arctic', name: 'المحيط المتجمد الشمالي', icon: '🧊', clue: 'أي محيط يحيط بالقطب الشمالي؟' },
+            { id: 'southern', name: 'المحيط الجنوبي', icon: '🧊', clue: 'أي محيط يحيط بالقارة القطبية الجنوبية؟' }
         ],
         targetItem: null,
         score: 0,
@@ -37,8 +66,13 @@
             this.sessionToken += 1;
             this.currentLevel = level;
             this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.challengeLevel = this.ageDifficulty && this.ageDifficulty.challengeLevel ||
+                (window.FunWorldAge && window.FunWorldAge.challengeLevel ? window.FunWorldAge.challengeLevel(this.id, level) : level);
+            const tier = Math.max(1, Math.min(8, this.challengeLevel));
             this.score = 0;
-            this.requiredScore = 3 + level;
+            this.requiredScore = this.ageDifficulty && this.ageDifficulty.profile === 'preschool' ? Math.min(4, 2 + tier) : Math.min(10, 3 + tier);
+            this.buildQuestionPool();
+            this.questionDeck = [];
             this.nextTarget(container);
         },
 
@@ -50,8 +84,36 @@
             this.sessionToken += 1;
         },
 
+        buildQuestionPool: function () {
+            const profile = this.ageDifficulty && this.ageDifficulty.profile;
+            const tier = Math.max(1, Math.min(8, this.challengeLevel));
+            const continents = profile === 'preschool' && tier === 1 ? this.continents.slice(0, 3) : this.continents;
+            const countries = this.countries.map(c => ({ id: c.id, name: c.name, icon: c.icon }));
+            const capitals = this.countries.map(c => ({ id: 'capital-' + c.id, name: c.capital, icon: '🏙️' }));
+            this.questionPool = [];
+            if (profile === 'preschool' || tier <= 2) {
+                this.questionPool = continents.map(c => ({ type: 'continent', prompt: 'اعثر على قارة: ' + c.name, answer: c, pool: continents }));
+            } else if (tier <= 4) {
+                this.questionPool = this.countries.map(c => ({ type: 'country-continent', prompt: 'في أي قارة تقع ' + c.name + '؟', answer: this.continents.find(x => x.id === c.continent), pool: this.continents }));
+            } else {
+                this.questionPool = this.countries.map(c => ({ type: 'capital', prompt: 'ما عاصمة ' + c.name + '؟', answer: capitals.find(x => x.id === 'capital-' + c.id), pool: capitals }));
+                this.questionPool.push(...this.landmarks.map(([name, country]) => ({ type: 'landmark', prompt: 'في أي دولة يوجد ' + name + '؟', answer: countries.find(x => x.id === country), pool: countries })));
+                if (tier >= 7) {
+                    this.questionPool.push(...this.oceans.map(o => ({ type: 'ocean', prompt: o.clue, answer: o, pool: this.oceans })));
+                }
+            }
+        },
+
         nextTarget: function (container) {
-            this.targetItem = this.continents[Math.floor(Math.random() * this.continents.length)];
+            this.questionAnswered = false;
+            if (!this.questionDeck.length) {
+                this.questionDeck = [...this.questionPool].sort(() => Math.random() - 0.5);
+            }
+            this.currentQuestion = this.questionDeck.pop();
+            this.targetItem = this.currentQuestion.answer;
+            const count = Math.max(2, Math.min(6, this.ageDifficulty ? this.ageDifficulty.geographyChoices || this.ageDifficulty.choices : 4));
+            const distractors = this.currentQuestion.pool.filter(c => c.id !== this.targetItem.id).sort(() => Math.random() - 0.5);
+            this.options = [this.targetItem, ...distractors.slice(0, count - 1)].sort(() => Math.random() - 0.5);
             this.renderLayout(container);
         },
 
@@ -97,38 +159,34 @@
                     .geo-tile-icon { font-size: 36px; }
                 </style>
                 <div class="geo-target-card">
-                    اعثر على قارة: <span style="color:#FF6B6B;">${this.targetItem.name}</span>
+                    <span style="color:#FF6B6B;">${this.currentQuestion.prompt}</span>
+                    <div style="font-size:16px;margin-top:6px;">${this.score}/${this.requiredScore}</div>
                 </div>
                 <div class="geo-map" id="geo-map">
-                    ${(() => {
-                        const count = this.ageDifficulty ? this.ageDifficulty.choices : 4;
-                        const pool = this.continents.filter(c => c.id !== this.targetItem.id).sort(() => Math.random() - 0.5);
-                        const opts = [this.targetItem, ...pool.slice(0, Math.max(2, count - 1))].sort(() => Math.random() - 0.5);
-                        return opts.map(c => `<div class="geo-tile" data-id="${c.id}"><div class="geo-tile-icon">${c.icon}</div><div>${c.name}</div></div>`).join('');
-                    })()}
+                    ${this.options.map(c => `<div class="geo-tile" data-id="${c.id}"><div class="geo-tile-icon">${c.icon}</div><div>${c.name}</div></div>`).join('')}
                 </div>
             `;
 
             container.querySelector('#geo-map').onclick = (e) => {
                 const tile = e.target.closest('.geo-tile');
-                if (!tile) return;
-                const id = tile.dataset.id;
-
-                if (id === this.targetItem.id) {
-                    FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
+                if (!tile || this.questionAnswered) return;
+                if (tile.dataset.id === this.targetItem.id) {
+                    this.questionAnswered = true;
+                    FunWorld.sounds.correct();
+                    if (FunWorld.ui && FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(true);
                     this.score += 1;
-                    if (this.score >= this.requiredScore) {
-                        const token = this.sessionToken;
-                        this.timeoutId = setTimeout(() => {
-                            if (token !== this.sessionToken) return;
+                    const token = this.sessionToken;
+                    this.timeoutId = setTimeout(() => {
+                        if (token !== this.sessionToken) return;
+                        if (this.score >= this.requiredScore) {
                             FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'استكشفت خريطة العالم بنجاح!');
-                        }, 400);
-                    } else {
-                        const token = this.sessionToken;
-                        this.timeoutId = setTimeout(() => { if (token !== this.sessionToken) return; this.nextTarget(container); }, 500);
-                    }
+                        } else {
+                            this.nextTarget(container);
+                        }
+                    }, this.score >= this.requiredScore ? 400 : 500);
                 } else {
-                    FunWorld.sounds.wrong();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(false);
+                    FunWorld.sounds.wrong();
+                    if (FunWorld.ui && FunWorld.ui.recordAnswer) FunWorld.ui.recordAnswer(false);
                     tile.style.borderColor = '#FF6B6B';
                 }
             };

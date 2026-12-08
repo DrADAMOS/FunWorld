@@ -19,7 +19,7 @@
         col: '#FFD34D',
         description: 'اجمع مجوهرات الأرقام للوصول إلى المستهدف المطلوب',
         educationalObjective: 'تطوير الجمع الذهني وفهم مرادفات الأعداد والعمليات الحسابية',
-        maxLevels: 5,
+        maxLevels: 8,
         currentLevel: 1,
         targetSum: 10,
         score: 0,
@@ -34,13 +34,16 @@
             this.score = 0;
             this.selectedGems = [];
             const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
-            const profile = window.FunWorldAge ? window.FunWorldAge.getProfile() : null;
-            const baseTarget = level <= 2 ? 10 : level <= 4 ? 20 : 50;
-            const ageCap = ageCfg ? ageCfg.mathMax : baseTarget;
-            const scale = profile && profile.id === 'teen' ? (level <= 3 ? 100 : level <= 5 ? 1000 : 5000) :
-                          profile && profile.id === 'school' ? (level <= 2 ? 20 : level <= 3 ? 50 : level <= 4 ? 100 : 250) : 10;
-            this.targetSum = Math.max(5, Math.min(ageCap, scale));
-            this.requiredMatches = 4 + level;
+            this.ageDifficulty = ageCfg;
+            this.challengeLevel = ageCfg && ageCfg.challengeLevel ||
+                (window.FunWorldAge && window.FunWorldAge.challengeLevel ? window.FunWorldAge.challengeLevel(this.id, level) : level);
+            const tier = Math.max(1, Math.min(8, this.challengeLevel));
+            const profile = ageCfg && ageCfg.profile;
+            const scale = profile === 'teen' ? [100, 100, 100, 100, 100, 250, 1000, 5000][tier - 1] :
+                profile === 'preschool' ? 10 : [10, 20, 50, 100, 250, 500, 750, 1000][tier - 1];
+            this.targetSum = Math.max(5, Math.min(ageCfg ? ageCfg.mathMax : scale, scale));
+            this.requiredMatches = profile === 'preschool' ? Math.min(4, 2 + tier) : Math.min(9, 3 + tier);
+            this.totalCells = profile === 'preschool' ? (tier === 1 ? 6 : 8) : (tier >= 5 ? 16 : 12);
 
             this.renderLayout(container);
             this.generateGrid();
@@ -58,7 +61,7 @@
                 <style>
                     .tq-grid {
                         display: grid;
-                        grid-template-columns: repeat(4, 1fr);
+                        grid-template-columns: repeat(${this.totalCells <= 8 ? 3 : 4}, 1fr);
                         gap: 10px;
                         max-width: 360px;
                         margin: 0 auto 18px;
@@ -116,7 +119,7 @@
             const gridEl = document.getElementById('tq-grid');
             if (!gridEl) return;
 
-            const totalCells = 12;
+            const totalCells = this.totalCells || 12;
             this.gems = [];
 
             for (let i = 0; i < totalCells; i++) {
@@ -251,7 +254,7 @@
         col: '#45C4B0',
         description: 'رتب الأرقام تصاعدياً لبناء جسر السماء',
         educationalObjective: 'فهم التسلسل العددي ومقارنة الأعداد',
-        maxLevels: 5,
+        maxLevels: 8,
         currentLevel: 1,
         sequence: [],
         userOrder: [],
@@ -262,7 +265,10 @@
             this.currentLevel = level;
             this.userOrder = [];
             const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
-            this.ageMax = ageCfg ? ageCfg.mathMax : level * 12 + 5;
+            this.ageDifficulty = ageCfg;
+            this.challengeLevel = ageCfg && ageCfg.challengeLevel ||
+                (window.FunWorldAge && window.FunWorldAge.challengeLevel ? window.FunWorldAge.challengeLevel(this.id, level) : level);
+            this.ageMax = ageCfg ? ageCfg.mathMax : this.challengeLevel * 12 + 5;
             this.generateNumbers();
             this.renderLayout(container);
         },
@@ -275,15 +281,24 @@
         },
 
         generateNumbers: function () {
-            const count = 3 + this.currentLevel;
+            const tier = Math.max(1, Math.min(8, this.challengeLevel || this.currentLevel));
+            const profile = this.ageDifficulty && this.ageDifficulty.profile;
+            const cap = profile === 'preschool' ? 10 : profile === 'teen' ?
+                [100, 100, 100, 100, 100, 500, 2000, 10000][tier - 1] :
+                [10, 20, 50, 100, 250, 500, 750, 1000][tier - 1];
+            const max = Math.max(3, Math.min(this.ageMax || cap, cap));
+            const requestedCount = this.ageDifficulty && this.ageDifficulty.sequenceLength || 2 + tier;
+            const count = Math.min(max, profile === 'preschool' ? Math.min(4, requestedCount) : Math.min(10, requestedCount));
+            this.numberMax = max;
             const set = new Set();
             const min = 1;
-            const max = Math.max(this.currentLevel * 12 + 5, Math.min(this.ageMax || (this.currentLevel * 12 + 5), this.currentLevel <= 3 ? 30 : this.currentLevel <= 5 ? 200 : 1000));
 
-            while (set.size < count) {
+            // Bounded sampling also remains safe with a deterministic/random stub.
+            for (let attempts = 0; set.size < count && attempts < count * 20; attempts++) {
                 const val = Math.floor(Math.random() * (max - min + 1)) + min;
                 set.add(val);
             }
+            for (let val = min; set.size < count; val++) set.add(val);
 
             this.sequence = Array.from(set).sort((a, b) => a - b);
         },

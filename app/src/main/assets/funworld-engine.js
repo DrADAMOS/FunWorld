@@ -53,7 +53,7 @@ window.FunWorld = (function () {
                         const act = this.getActivityData(id);
                         act.unlockedLevel = Math.max(act.unlockedLevel || 1, p1[id]);
                         if (Array.isArray(p1[id + 'Done'])) {
-                            p1[id + 'Done'].forEach(l => { act.stars[l - 1] = Math.max(act.stars[l - 1] || 0, 3); });
+                            p1[id + 'Done'].forEach(l => { if (typeof act.stars[l - 1] !== 'number') act.stars[l - 1] = 3; });
                         }
                     }
                 });
@@ -65,7 +65,7 @@ window.FunWorld = (function () {
                         const act = this.getActivityData(id);
                         if (p2[id].u) act.unlockedLevel = Math.max(act.unlockedLevel || 1, p2[id].u);
                         if (Array.isArray(p2[id].d)) {
-                            p2[id].d.forEach(l => { act.stars[l - 1] = Math.max(act.stars[l - 1] || 0, 3); });
+                            p2[id].d.forEach(l => { if (typeof act.stars[l - 1] !== 'number') act.stars[l - 1] = 3; });
                         }
                     }
                 });
@@ -76,7 +76,7 @@ window.FunWorld = (function () {
                     const act = this.getActivityData('sudoku');
                     act.unlockedLevel = Math.max(act.unlockedLevel || 1, p3.u);
                     if (Array.isArray(p3.d)) {
-                        p3.d.forEach(l => { act.stars[l - 1] = Math.max(act.stars[l - 1] || 0, 3); });
+                        p3.d.forEach(l => { if (typeof act.stars[l - 1] !== 'number') act.stars[l - 1] = 3; });
                     }
                 }
 
@@ -86,7 +86,7 @@ window.FunWorld = (function () {
                     const act = this.getActivityData('chess');
                     act.unlockedLevel = Math.max(act.unlockedLevel || 1, p4.u);
                     if (Array.isArray(p4.d)) {
-                        p4.d.forEach(l => { act.stars[l - 1] = Math.max(act.stars[l - 1] || 0, 3); });
+                        p4.d.forEach(l => { if (typeof act.stars[l - 1] !== 'number') act.stars[l - 1] = 3; });
                     }
                 }
 
@@ -480,9 +480,13 @@ window.FunWorld = (function () {
                     btn.onclick = () => {
                         sounds.tap();
                         if (actDef && actDef.startLevel) {
+                            if (window.FunWorldAge && !FunWorldAge.isActivityAvailable(gameId)) return;
+                            if (actDef.stop) actDef.stop();
+                            actDef._fwSelectedLevel = l;
                             this.startAttempt(gameId, l);
                             actDef.startLevel(l, document.querySelector(`#${gameId} .qopts`));
                             this.renderLevelBar(gameId, container);
+                            if (window.FunWorldAge) FunWorldAge.renderActivityInfo(gameId, l);
                         }
                     };
                 }
@@ -499,22 +503,28 @@ window.FunWorld = (function () {
     window.addEventListener('funworld:agechange', () => {
         const act = ui.currentActivity;
         if (!act) return;
+        if (window.FunWorldAge && !FunWorldAge.isActivityAvailable(act.id)) {
+            if (typeof go === 'function') go('home');
+            return;
+        }
         const sec = document.getElementById(act.id);
         if (!sec) return;
         const data = progression.getActivityData(act.id);
         const declaredMax = act.maxLevels || 5;
         const ageMax = window.FunWorldAge ? window.FunWorldAge.maxLevels(act.id, declaredMax) : declaredMax;
         const bounds = window.FunWorldAge ? window.FunWorldAge.levelBounds(act.id, declaredMax) : {min:1,max:ageMax};
-        const level = Math.max(bounds.min, Math.min(Number(data.unlockedLevel) || 1, bounds.max));
+        const selected = Number(act._fwSelectedLevel || act.currentLevel) || 1;
+        const level = Math.max(bounds.min, Math.min(selected, Math.max(Number(data.unlockedLevel) || 1, bounds.min), bounds.max));
         act._fwSelectedLevel = level;
         const levelbar = sec.querySelector('.levelbar');
-        if (levelbar) ui.renderLevelBar(act.id, levelbar);
         try { if (act.stop) act.stop(); } catch (e) {}
         const qopts = sec.querySelector('.qopts');
         if (act.startLevel && qopts) {
             ui.startAttempt(act.id, level);
             act.startLevel(level, qopts);
         }
+        if (levelbar) ui.renderLevelBar(act.id, levelbar);
+        if (window.FunWorldAge) FunWorldAge.renderActivityInfo(act.id, level);
     });
 
     function localizeActivityMeta(act) {
@@ -534,6 +544,7 @@ window.FunWorld = (function () {
     /* ==========================================================================
        6. INTEGRATION INITIALIZER
        ========================================================================== */
+    let integrationBound = false;
     function initEngineIntegration() {
         const main = document.querySelector('main');
         const menu = document.querySelector('.menu');
@@ -583,6 +594,11 @@ window.FunWorld = (function () {
             }
         });
 
+        if (integrationBound) {
+            if (window.FunWorldAge) FunWorldAge.refreshCatalog();
+            return;
+        }
+        integrationBound = true;
         function refreshAgeVisibility(){
             const age=window.FunWorldAge;
             if(!age) return;
@@ -603,12 +619,15 @@ window.FunWorld = (function () {
         if (typeof go === 'function') {
             const baseGo = go;
             go = function (id) {
+                if (id !== 'home' && window.FunWorldAge && !FunWorldAge.isActivityAvailable(id)) {
+                    return go('home');
+                }
                 // Stop active engine activity if leaving
                 if (ui.currentActivity && ui.currentActivity.stop) {
                     try { ui.currentActivity.stop(); } catch (e) {}
                 }
 
-                if (ui.currentActivity && ui.currentActivity.id !== id) {
+                if (currentAttempt && (currentAttempt.activityId !== id || id === 'home')) {
                     discardAttempt();
                 }
 
@@ -632,11 +651,13 @@ window.FunWorld = (function () {
                         // even when the same device previously unlocked higher levels.
                         const lvl = Math.max(bounds.min, Math.min(Number(actData.unlockedLevel) || 1, ageMax));
 
-                        if (levelbar) ui.renderLevelBar(id, levelbar);
+                        actDef._fwSelectedLevel = lvl;
                         if (actDef.startLevel && qopts) {
                             ui.startAttempt(id, lvl);
                             actDef.startLevel(lvl, qopts);
                         }
+                        if (levelbar) ui.renderLevelBar(id, levelbar);
+                        if (window.FunWorldAge) FunWorldAge.renderActivityInfo(id, lvl);
                     }
 
                     if (typeof say === 'function') {

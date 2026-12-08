@@ -19,7 +19,7 @@
         col: '#58C9E8',
         description: 'قُد المركبة عبر المتاهة للوصول إلى النجمة',
         educationalObjective: 'التخطيط المكاني والتفكير التتابعي ومهارات توجيه الاتجاهات',
-        maxLevels: 5,
+        maxLevels: 8,
         currentLevel: 1,
         gridSize: 7,
         maze: [],
@@ -31,12 +31,18 @@
             this.stop();
             this.currentLevel = level;
             const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
-            const requestedGrid = ageCfg ? ageCfg.logicGrid : 5 + level * 2;
+            this.ageDifficulty = ageCfg;
+            this.challengeLevel = ageCfg && ageCfg.challengeLevel ||
+                (window.FunWorldAge && window.FunWorldAge.challengeLevel ? window.FunWorldAge.challengeLevel(this.id, level) : level);
+            const profile = ageCfg && ageCfg.profile;
+            const tier = Math.max(1, Math.min(8, this.challengeLevel));
+            const baseGrid = profile === 'preschool' ? 3 : tier >= 7 ? 9 : tier >= 4 ? 7 : 5;
+            const requestedGrid = profile === 'preschool' ? 3 : Math.max(baseGrid, ageCfg ? ageCfg.logicGrid : baseGrid);
             // Maze generation moves in 2-cell steps, so the grid must stay odd.
-            // This guarantees the goal belongs to the generated maze graph.
+            // Keep a reachable goal and a readable board (at most 9x9).
             this.gridSize = Math.max(
                 3,
-                requestedGrid % 2 === 0 ? requestedGrid + 1 : requestedGrid
+                Math.min(9, requestedGrid % 2 === 0 ? requestedGrid + 1 : requestedGrid)
             );
             this.playerPos = { r: 0, c: 0 };
             this.goalPos = { r: this.gridSize - 1, c: this.gridSize - 1 };
@@ -229,6 +235,9 @@
             this.stop();
             this.currentLevel = level;
             this.ageDifficulty = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
+            this.challengeLevel = this.ageDifficulty && this.ageDifficulty.challengeLevel ||
+                (window.FunWorldAge && window.FunWorldAge.challengeLevel ? window.FunWorldAge.challengeLevel(this.id, level) : level);
+            this.answered = false;
             this.generatePattern();
             this.renderLayout(container);
         },
@@ -243,38 +252,40 @@
         generatePattern: function () {
             const symbols = ['🔴', '🔵', '🟡', '🟢', '🟣', '⭐', '💎', '🍀'];
             const profile = this.ageDifficulty && this.ageDifficulty.profile;
-            const complexity = this.ageDifficulty
-                ? Math.max(1, Math.round(this.ageDifficulty.logicGrid / 3))
-                : Math.max(1, this.currentLevel);
+            const tier = Math.max(1, Math.min(8, this.challengeLevel || this.currentLevel));
+            const optionCount = Math.max(2, Math.min(6, this.ageDifficulty ? this.ageDifficulty.choices : 4));
 
             // Preschool keeps patterns purely visual and short.
-            if (profile === 'preschool' || this.currentLevel <= 2) {
-                const s1 = symbols[Math.floor(Math.random() * 4)];
-                const s2 = symbols[4 + Math.floor(Math.random() * 4)];
-                const repeatCount = profile === 'preschool' ? 2 : 3;
-                this.sequence = Array.from({length: repeatCount * 2 + 1}, (_, i) =>
-                    i === repeatCount * 2 ? '?' : (i % 2 === 0 ? s1 : s2)
-                );
-                this.answer = s2;
-                this.options = [s2, s1, symbols[2], symbols[5]].sort(() => Math.random() - 0.5);
+            if (profile === 'preschool' || (!profile && tier <= 2)) {
+                const shuffled = [...symbols].sort(() => Math.random() - 0.5);
+                const cycle = tier === 1 ? shuffled.slice(0, 2) : [shuffled[0], shuffled[1], shuffled[1]];
+                const visibleCount = tier === 1 ? 4 : 5;
+                this.patternType = tier === 1 ? 'alternating-symbols' : 'repeating-symbols';
+                this.sequence = Array.from({length: visibleCount}, (_, i) => cycle[i % cycle.length]);
+                // The missing index, not the last visible index, determines the answer.
+                this.answer = cycle[visibleCount % cycle.length];
+                this.sequence.push('?');
+                this.options = [this.answer, ...shuffled.filter(s => s !== this.answer).slice(0, optionCount - 1)]
+                    .sort(() => Math.random() - 0.5);
                 return;
             }
 
-            // Older profiles progress from arithmetic sequences to alternating rules.
-            const start = Math.floor(Math.random() * Math.max(10, complexity * 4)) + 1;
-            const step = Math.max(1, this.currentLevel - (profile === 'school' ? 1 : 0));
-            const length = this.currentLevel >= 7 ? 6 : 5;
-            const seq = Array.from({length}, (_, i) => i === length - 1 ? '?' : start + step * i);
-            this.answer = '' + (start + step * (length - 1));
-            this.sequence = seq.map(x => '' + x);
-            const ansNum = parseInt(this.answer, 10);
-            const distractorGap = Math.max(1, Math.min(5, complexity));
-            this.options = [
-                '' + ansNum,
-                '' + (ansNum + distractorGap),
-                '' + Math.max(0, ansNum - distractorGap),
-                '' + (ansNum + distractorGap * 2)
-            ].sort(() => Math.random() - 0.5);
+            // Shared school/teen levels use genuinely different sequence rules.
+            const start = Math.floor(Math.random() * tier * 5) + 1;
+            const step = Math.max(1, tier - 1);
+            const length = tier >= 7 ? 7 : tier >= 5 ? 6 : 5;
+            this.patternType = tier >= 7 ? 'growing-steps' : tier >= 5 ? 'alternating-steps' : 'arithmetic';
+            const seq = [start];
+            for (let i = 1; i < length; i++) {
+                const increment = tier >= 7 ? step + (i - 1) * 2 : tier >= 5 ? step * (i % 2 === 1 ? 1 : 2) : step;
+                seq.push(seq[i - 1] + increment);
+            }
+            const ansNum = seq.pop();
+            this.answer = String(ansNum);
+            this.sequence = [...seq.map(String), '?'];
+            const offsets = [0, 1, -1, step, -step, step * 2, step * 2 + 1, 2];
+            this.options = [...new Set(offsets.map(n => String(Math.max(0, ansNum + n))))]
+                .slice(0, optionCount).sort(() => Math.random() - 0.5);
         },
 
         renderLayout: function (container) {
@@ -336,10 +347,11 @@
 
             container.querySelector('.pt-opts').onclick = (e) => {
                 const opt = e.target.closest('.pt-opt');
-                if (!opt) return;
+                if (!opt || this.answered) return;
                 const val = opt.dataset.val;
 
                 if (val === this.answer) {
+                    this.answered = true;
                     FunWorld.sounds.correct();if(FunWorld.ui&&FunWorld.ui.recordAnswer)FunWorld.ui.recordAnswer(true);
                     this.timeoutId = setTimeout(() => {
                         FunWorld.ui.showVictoryModal(this.id, this.currentLevel, 3, 'فككت رمز النمط بنجاح!');

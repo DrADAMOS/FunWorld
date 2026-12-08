@@ -183,7 +183,7 @@
     const cls='fw-picture';
     if(path && !path.startsWith('fallback:')){
       const alt=esc(label||token);
-      return '<img class="'+cls+'" loading="lazy" decoding="async" alt="'+alt+'" src="'+ROOT+path+'.webp" onerror="this.replaceWith(FunWorld.art.fallback('+JSON.stringify(token)+','+JSON.stringify(label||token)+'))">';
+      return '<img class="'+cls+'" loading="lazy" decoding="async" alt="'+alt+'" src="'+ROOT+path+'.webp" onerror="this.outerHTML=FunWorld.art.fallback('+esc(JSON.stringify(token))+','+esc(JSON.stringify(label||token))+')">';
     }
     const fallbackId=path&&path.startsWith('fallback:')?path.slice(9):token;
     return fallback(fallbackId,label);

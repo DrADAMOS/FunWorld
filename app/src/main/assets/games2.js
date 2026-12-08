@@ -12,6 +12,31 @@
     const STORAGE_KEY_CHESS = 'funworld_p4_chess';
 
     let gameSessionId = 0; // Token to invalidate stale AI callbacks/timers
+    const ageBounds = id => window.FunWorldAge ? FunWorldAge.levelBounds(id, 8) : { min: 1, max: 8 };
+    const available = id => !window.FunWorldAge || FunWorldAge.isActivityAvailable(id);
+    const profileId = () => window.FunWorldAge ? FunWorldAge.getProfile().id : 'school';
+    const clampLevel = (id, level) => Math.max(ageBounds(id).min, Math.min(Number(level) || ageBounds(id).min, ageBounds(id).max));
+    const ageDifficulty = (id, level) => window.FunWorldAge ? FunWorldAge.difficulty(id, level) : { challengeLevel: level, strategyDepth: 2, hints: 3 };
+    function prepareProgress(data, id) {
+        data.u = Math.max(1, Number(data.u) || 1);
+        data.d = Array.isArray(data.d) ? data.d : [];
+        data.savedPuzzles = data.savedPuzzles || {};
+        data.lastLevels = data.lastLevels || {};
+        // Preserve a legacy high-level puzzle even when a younger profile opens first.
+        if (data.savedPuzzle) {
+            const lv = Number(data.savedPuzzle.lv) || 1;
+            const b = ageBounds(id);
+            const owner = lv >= b.min && lv <= b.max ? profileId() : lv >= 6 ? 'teen' : 'school';
+            data.savedPuzzles[owner] = data.savedPuzzles[owner] || {};
+            if (!data.savedPuzzles[owner][lv]) data.savedPuzzles[owner][lv] = data.savedPuzzle;
+            if (!data.lastLevels[owner]) data.lastLevels[owner] = lv;
+            delete data.savedPuzzle;
+        }
+        return data;
+    }
+    function savedSlot(game, owner = profileId()) {
+        return game.pData.savedPuzzles[owner] || (game.pData.savedPuzzles[owner] = {});
+    }
 
     function loadProgress(key) {
         try {
@@ -93,6 +118,8 @@
     function initCategoryTabs() {
         const catTabs = document.getElementById('catTabs');
         if (!catTabs) return;
+        // The main page owns filtering; a second listener can reveal forbidden cards.
+        if (typeof window.applyGameCategoryFilter === 'function') return;
         catTabs.addEventListener('click', (e) => {
             const btn = e.target.closest('.cat-tab');
             if (!btn) return;
@@ -102,7 +129,7 @@
             const cat = btn.dataset.cat;
             document.querySelectorAll('.menu .mcard').forEach(card => {
                 const cardCat = card.dataset.cat || 'brain';
-                if (cat === 'all' || cardCat === cat) {
+                if (available(card.dataset.gameId) && (cat === 'all' || cardCat === cat)) {
                     card.style.display = 'flex';
                 } else {
                     card.style.display = 'none';
@@ -260,6 +287,8 @@
         hintsLeft: 3,
         timerIv: null,
         seconds: 0,
+        activeProfileId: null,
+        activeLevel: null,
 
         getN() {
             return this.lv <= 3 ? 4 : this.lv <= 5 ? 6 : 9;
@@ -269,17 +298,20 @@
         },
         getCluesCount() {
             const counts = [10, 8, 6, 22, 18, 42, 34, 28];
-            return counts[this.lv - 1];
+            const tier = ageDifficulty(this.id, this.lv).challengeLevel || this.lv;
+            return Math.max(this.getN(), Math.min(this.getN() ** 2 - 2, counts[this.lv - 1] + Math.round((4 - tier) / 2)));
         },
 
-        start() {
-            this.pData = loadProgress(STORAGE_KEY_SUDOKU);
-            if (!this.pData.u) this.pData.u = 1;
-            if (!this.pData.d) this.pData.d = [];
-
+        start(selectInitial = false) {
+            if (!available(this.id)) { this.stop(); return; }
+            this.stop();
+            this.pData = prepareProgress(loadProgress(STORAGE_KEY_SUDOKU), this.id);
+            this.lv = clampLevel(this.id, selectInitial ? this.pData.lastLevels[profileId()] || this.pData.u : this.lv);
+            this.pData.lastLevels[profileId()] = this.lv;
+            saveProgress(STORAGE_KEY_SUDOKU, this.pData);
             this.renderLevels();
-
-            if (this.pData.savedPuzzle && this.pData.savedPuzzle.lv === this.lv && this.pData.savedPuzzle.boardState.includes(0)) {
+            const sp = savedSlot(this)[this.lv];
+            if (sp && sp.boardState.length === this.getN() ** 2 && sp.boardState.includes(0)) {
                 this.resumeSavedPuzzle();
             } else {
                 this.initNewPuzzle();
@@ -295,10 +327,12 @@
         },
 
         persistActivePuzzle() {
-            if (!this.pData) return;
+            if (!this.pData || !this.activeProfileId || !this.activeLevel) return;
+            prepareProgress(this.pData, this.id);
+            const slots = savedSlot(this, this.activeProfileId);
             if (this.boardState && this.boardState.includes(0)) {
-                this.pData.savedPuzzle = {
-                    lv: this.lv,
+                slots[this.activeLevel] = {
+                    lv: this.activeLevel,
                     boardState: [...this.boardState],
                     solutionState: [...this.solutionState],
                     givenState: [...this.givenState],
@@ -307,7 +341,7 @@
                     hintsLeft: this.hintsLeft
                 };
             } else {
-                delete this.pData.savedPuzzle;
+                delete slots[this.activeLevel];
             }
             saveProgress(STORAGE_KEY_SUDOKU, this.pData);
         },
@@ -317,7 +351,9 @@
                 clearInterval(this.timerIv);
                 this.timerIv = null;
             }
-            const sp = this.pData.savedPuzzle;
+            const sp = savedSlot(this)[this.lv];
+            this.activeProfileId = profileId();
+            this.activeLevel = this.lv;
             this.lv = sp.lv;
             this.boardState = [...sp.boardState];
             this.solutionState = [...sp.solutionState];
@@ -338,11 +374,12 @@
             const bar = this.el.querySelector('.levelbar');
             const info = this.el.querySelector('.level-info');
             bar.innerHTML = '';
-            for (let l = 1; l <= 8; l++) {
+            const bounds = ageBounds(this.id), unlocked = Math.max(bounds.min, this.pData.u);
+            for (let l = bounds.min; l <= bounds.max; l++) {
                 const btn = document.createElement('button');
                 const isDone = this.pData.d.includes(l);
                 btn.className = 'level-btn' + (l === this.lv ? ' active' : '') + (isDone ? ' done' : '');
-                if (l > this.pData.u) {
+                if (l > unlocked) {
                     btn.classList.add('locked');
                     btn.textContent = '🔒 ' + l;
                     btn.disabled = true;
@@ -350,19 +387,26 @@
                     btn.textContent = (isDone ? '✓ ' : '') + 'المستوى ' + l;
                     btn.onclick = () => {
                         if (typeof sPop === 'function') sPop();
+                        this.stop(); // Save the old board before selecting the next level.
                         this.lv = l;
-                        this.renderLevels();
-                        this.initNewPuzzle();
+                        this.start();
                     };
                 }
                 bar.appendChild(btn);
             }
             info.textContent = 'السودوكو • المستوى ' + this.lv + ' (' + (this.getN() + ' × ' + this.getN()) + ') • ' + this.desc[this.lv - 1];
+            if (window.FunWorldAge && FunWorldAge.renderActivityInfo) FunWorldAge.renderActivityInfo(this.id, this.lv);
         },
 
         initNewPuzzle() {
+            if (!available(this.id)) return;
             this.stop();
-            delete this.pData.savedPuzzle;
+            this.lv = clampLevel(this.id, this.lv);
+            this.pData = prepareProgress(this.pData, this.id);
+            this.activeProfileId = profileId();
+            this.activeLevel = this.lv;
+            this.pData.lastLevels[profileId()] = this.lv;
+            delete savedSlot(this)[this.lv];
             saveProgress(STORAGE_KEY_SUDOKU, this.pData);
 
             const N = this.getN();
@@ -377,9 +421,11 @@
             this.history = [];
             this.selectedCell = -1;
             this.pencilMode = false;
-            this.hintsLeft = 3;
+            this.hintsLeft = Math.max(1, Math.min(5, Number(ageDifficulty(this.id, this.lv).hints) || 3));
             this.seconds = 0;
 
+            this.persistActivePuzzle();
+            this.renderLevels();
             this.renderUI();
             this.startTimer();
             if (typeof say === 'function') say('المستوى ' + this.lv + ' — امْلأ المربعات بالأرقام!');
@@ -639,9 +685,9 @@
 
             // Win achieved!
             this.stop();
-            delete this.pData.savedPuzzle;
+            delete savedSlot(this)[this.lv];
             if (!this.pData.d.includes(this.lv)) this.pData.d.push(this.lv);
-            if (this.lv < 8) this.pData.u = Math.max(this.pData.u, this.lv + 1);
+            if (this.lv < ageBounds(this.id).max) this.pData.u = Math.max(this.pData.u, this.lv + 1);
             saveProgress(STORAGE_KEY_SUDOKU, this.pData);
             this.renderLevels();
 
@@ -1003,6 +1049,9 @@
     function getBestMoveAI(board, engine, state, depth, sessionId, callback) {
         setTimeout(() => {
             if (sessionId !== gameSessionId) return;
+            depth = Math.max(1, Math.min(3, depth));
+            const deadline = Date.now() + 180;
+            let nodes = 0;
 
             const aiColor = state.turn;
             const legalMoves = engine.getLegalMoves(board, aiColor, state);
@@ -1032,6 +1081,7 @@
             }
 
             function minimax(b, st, d, alpha, beta) {
+                if (d === 0 || ++nodes > 10000 || Date.now() >= deadline) return evaluate(b);
                 const moves = engine.getLegalMoves(b, st.turn, st);
                 if (moves.length === 0) {
                     if (engine.isInCheck(b, st.turn)) {
@@ -1067,6 +1117,7 @@
             let bestValue = -Infinity;
 
             for (const m of legalMoves) {
+                if (Date.now() >= deadline) break;
                 const { nextB, nextState } = engine.applyMove(board, m, 'Q', state);
                 const val = minimax(nextB, nextState, Math.max(0, depth - 1), -Infinity, Infinity);
                 if (val > bestValue) {
@@ -1140,24 +1191,47 @@
         aiColor: 'b',
         gameOver: false,
         promoMove: null,
+        activeProfileId: null,
+        activeLevel: null,
 
         getVariant() {
-            return (this.lv === 3 || this.lv === 4) ? 'mini' : 'standard';
+            return this.lv <= 4 ? 'mini' : 'standard';
         },
 
-        start() {
-            this.pData = loadProgress(STORAGE_KEY_CHESS);
-            if (!this.pData.u) this.pData.u = 1;
-            if (!this.pData.d) this.pData.d = [];
+        getAiDepth() {
+            const d = ageDifficulty(this.id, this.lv);
+            return d.challengeLevel >= 7 && d.strategyDepth >= 3 ? 3 : 2;
+        },
 
+        start(selectInitial = false) {
+            if (!available(this.id)) { this.stop(); return; }
+            this.stop();
+            this.pData = prepareProgress(loadProgress(STORAGE_KEY_CHESS), this.id);
+            this.lv = clampLevel(this.id, selectInitial ? this.pData.lastLevels[profileId()] || this.pData.u : this.lv);
+            this.pData.lastLevels[profileId()] = this.lv;
             this.renderLevels();
-            this.initNewGame();
+            this.initNewGame(true);
         },
 
         stop() {
             gameSessionId++; // Invalidate stale AI callbacks
             this.isAiBusy = false;
             this.clearPromotionModal();
+            this.persistActiveGame();
+        },
+
+        persistActiveGame() {
+            if (!this.activeProfileId || !this.activeLevel || !this.board.length) return;
+            prepareProgress(this.pData, this.id);
+            const slots = savedSlot(this, this.activeProfileId);
+            if (this.gameOver) delete slots[this.activeLevel];
+            else slots[this.activeLevel] = {
+                lv: this.activeLevel, board: this.board.map(row => [...row]), turn: this.turn,
+                castling: { ...this.castling }, enPassant: this.enPassant,
+                capturedPieces: { w: [...this.capturedPieces.w], b: [...this.capturedPieces.b] },
+                lastMove: this.lastMove, gameMode: this.gameMode, puzzleIdx: this.puzzleIdx
+            };
+            saveProgress(STORAGE_KEY_CHESS, this.pData);
         },
 
         clearPromotionModal() {
@@ -1169,11 +1243,12 @@
             const bar = this.el.querySelector('.levelbar');
             const info = this.el.querySelector('.level-info');
             bar.innerHTML = '';
-            for (let l = 1; l <= 8; l++) {
+            const bounds = ageBounds(this.id), unlocked = Math.max(bounds.min, this.pData.u);
+            for (let l = bounds.min; l <= bounds.max; l++) {
                 const btn = document.createElement('button');
                 const isDone = this.pData.d.includes(l);
                 btn.className = 'level-btn' + (l === this.lv ? ' active' : '') + (isDone ? ' done' : '');
-                if (l > this.pData.u) {
+                if (l > unlocked) {
                     btn.classList.add('locked');
                     btn.textContent = '🔒 ' + l;
                     btn.disabled = true;
@@ -1181,9 +1256,9 @@
                     btn.textContent = (isDone ? '✓ ' : '') + 'المستوى ' + l;
                     btn.onclick = () => {
                         if (typeof sPop === 'function') sPop();
+                        this.stop();
                         this.lv = l;
-                        this.renderLevels();
-                        this.initNewGame();
+                        this.start();
                     };
                 }
                 bar.appendChild(btn);
@@ -1194,10 +1269,18 @@
             } else {
                 info.textContent = 'الشطرنج • المستوى ' + this.lv + ' • ' + this.desc[this.lv - 1];
             }
+            if (window.FunWorldAge && FunWorldAge.renderActivityInfo) FunWorldAge.renderActivityInfo(this.id, this.lv);
         },
 
-        initNewGame() {
+        initNewGame(resume = false) {
+            if (!available(this.id)) return;
             this.stop();
+            this.lv = clampLevel(this.id, this.lv);
+            this.pData = prepareProgress(this.pData, this.id);
+            const sp = resume ? savedSlot(this)[this.lv] : null;
+            this.activeProfileId = profileId();
+            this.activeLevel = this.lv;
+            this.pData.lastLevels[profileId()] = this.lv;
             this.gameOver = false;
             const variant = this.getVariant();
             this.engine = createChessEngine(variant);
@@ -1222,9 +1305,34 @@
             } else {
                 this.board = this.engine.getInitialBoard();
             }
+            if (this.lv <= 2) {
+                // Small legal learning positions, not a full board labeled "easy".
+                this.board = Array.from({ length: 5 }, () => Array(5).fill(null));
+                for (const color of ['w', 'b']) {
+                    const back = color === 'w' ? 4 : 0, front = color === 'w' ? 3 : 1;
+                    this.board[back][4] = color + 'K';
+                    this.board[front][0] = color + 'P';
+                    this.board[front][1] = color + 'P';
+                    this.board[back][1] = color + (this.lv === 1 ? 'N' : 'R');
+                    if (this.lv === 2) this.board[back][2] = color + 'Q';
+                }
+            }
+            if (sp && sp.board && sp.board.length === this.engine.R_COUNT && sp.board.every(row => row.length === this.engine.C_COUNT)) {
+                this.board = sp.board.map(row => [...row]);
+                this.turn = sp.turn;
+                this.castling = { ...sp.castling };
+                this.enPassant = sp.enPassant || null;
+                this.capturedPieces = sp.capturedPieces || { w: [], b: [] };
+                this.lastMove = sp.lastMove || null;
+                this.gameMode = sp.gameMode || 'ai';
+                this.puzzleIdx = sp.puzzleIdx || 0;
+            }
 
+            this.persistActiveGame();
+            this.renderLevels();
             this.renderUI();
             this.updateStatus();
+            if (this.gameMode === 'ai' && this.turn === this.aiColor && !this.gameOver) this.triggerAiMove();
         },
 
         renderUI() {
@@ -1456,6 +1564,7 @@
             if (typeof sGood === 'function') sGood();
             this.renderUI();
             this.updateStatus();
+            this.persistActiveGame();
 
             // HARDENED MATE-IN-1 PUZZLE FLOW (Levels 5 & 6)
             if (this.lv === 5 || this.lv === 6) {
@@ -1501,7 +1610,7 @@
             const statusBanner = this.el.querySelector('#chsStatus');
             if (statusBanner) statusBanner.textContent = 'بو يفكر... 💭';
 
-            const depth = this.lv <= 2 ? 2 : this.lv <= 4 ? 3 : 4;
+            const depth = this.getAiDepth();
             const currentSession = gameSessionId;
 
             getBestMoveAI(this.board, this.engine, { turn: this.turn, castling: this.castling, enPassant: this.enPassant }, depth, currentSession, (aiMove) => {
@@ -1537,6 +1646,7 @@
             this.legalDestinations = [];
             this.renderUI();
             this.updateStatus();
+            this.persistActiveGame();
         },
 
         showPromotionDialog(color) {
@@ -1576,7 +1686,7 @@
             this.stop();
             if (winnerColor === 'w') {
                 if (!this.pData.d.includes(this.lv)) this.pData.d.push(this.lv);
-                if (this.lv < 8) this.pData.u = Math.max(this.pData.u, this.lv + 1);
+                if (this.lv < ageBounds(this.id).max) this.pData.u = Math.max(this.pData.u, this.lv + 1);
                 saveProgress(STORAGE_KEY_CHESS, this.pData);
                 this.renderLevels();
 
@@ -1736,6 +1846,7 @@
             const b = document.createElement('button');
             b.className = 'mcard mc' + (idx % 3 + 1);
             b.dataset.cat = g.cat;
+            b.dataset.gameId = g.id;
             b.style.background = g.col;
             b.innerHTML = '<span class="micon" style="font-size:34px">' + g.icon + '</span><span class="mtxt"><b>' + g.title + '</b><small>' + g.sub + '</small></span>';
             b.onclick = () => {
@@ -1751,6 +1862,7 @@
         if (typeof go === 'function') {
             const previousGo = go;
             go = function (id) {
+                if (id !== 'home' && !available(id)) id = 'home';
                 gameSessionId++; // Invalidate stale AI sessions and timers
 
                 GAMES2.forEach(x => {
@@ -1760,10 +1872,10 @@
                 previousGo(id);
 
                 const g = GAMES2.find(x => x.id === id);
-                if (g) {
+                if (g && cur === id && available(id)) {
                     const hudTitle = document.getElementById('hudTitle');
                     if (hudTitle) hudTitle.textContent = g.title;
-                    if (g.start) g.start();
+                    if (g.start) g.start(true);
                 }
 
                 setTimeout(checkGuideCollision, 50);
@@ -1774,6 +1886,24 @@
             gameSessionId++;
             GAMES2.forEach(x => { if (x.stop) x.stop(); });
         });
+
+        window.addEventListener('funworld:agechange', () => {
+            const current = GAMES2.find(g => g.id === cur);
+            GAMES2.forEach(g => g.stop());
+            if (current) {
+                if (!available(current.id)) go('home');
+                else current.start(true);
+            }
+            if (window.FunWorldAge && FunWorldAge.refreshCatalog) FunWorldAge.refreshCatalog();
+        });
+        document.getElementById('againBtn')?.addEventListener('click', () => {
+            const current = GAMES2.find(g => g.id === cur);
+            if (current && available(current.id)) {
+                if (current.id === 'sudoku') current.initNewPuzzle();
+                else current.initNewGame();
+            }
+        });
+        if (window.FunWorldAge && FunWorldAge.refreshCatalog) FunWorldAge.refreshCatalog();
 
         if (isTestMode) {
             setTimeout(runDeveloperSelfTests, 300);

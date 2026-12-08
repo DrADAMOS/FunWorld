@@ -29,8 +29,13 @@
             this.sessionToken += 1;
             this.currentLevel = level;
             const ageCfg = window.FunWorldAge ? window.FunWorldAge.difficulty(this.id, level) : null;
-            const profilePairs = ageCfg && ageCfg.memoryPairs ? ageCfg.memoryPairs : level + 2;
-            this.totalPairs = Math.max(2, profilePairs);
+            this.ageDifficulty = ageCfg;
+            this.challengeLevel = ageCfg && ageCfg.challengeLevel ||
+                (window.FunWorldAge && window.FunWorldAge.challengeLevel ? window.FunWorldAge.challengeLevel(this.id, level) : level);
+            const profilePairs = ageCfg && ageCfg.memoryPairs ? ageCfg.memoryPairs : this.challengeLevel + 2;
+            const profile = ageCfg && ageCfg.profile;
+            const pairCap = profile === 'preschool' ? 5 : profile === 'school' ? 10 : 12;
+            this.totalPairs = Math.max(2, Math.min(pairCap, profilePairs));
             this.matchedPairs = 0;
             this.flippedCards = [];
             this.generateCards();

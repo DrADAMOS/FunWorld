@@ -2,6 +2,10 @@
 (function(){
   /* FunWorld Backgammon — local 2-player board game */
   const ID='backgammon', STORAGE='funworld_backgammon_v1';
+  const available=()=>!window.FunWorldAge||FunWorldAge.isActivityAvailable(ID);
+  const profileId=()=>window.FunWorldAge?FunWorldAge.getProfile().id:'school';
+  const checkerCount=()=>state.checkerCount||15;
+  let activeProfile=null,active=false;
 
   const STYLE=`
     #backgammon .bg-wrap{width:min(96vw,760px);margin:auto}
@@ -40,17 +44,43 @@
     const s=document.createElement('style');s.id='fw-backgammon-style';s.textContent=STYLE;document.head.appendChild(s);
   }
 
-  const state={points:[],bar:{w:0,b:0},off:{w:0,b:0},turn:'w',dice:[],moves:[],selected:null,level:1};
-  function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(e){}}
-  function load(){try{const x=JSON.parse(localStorage.getItem(STORAGE)||'null');if(x&&Array.isArray(x.points)&&x.points.length===24)Object.assign(state,x)}catch(e){}}
+  const state={points:[],bar:{w:0,b:0},off:{w:0,b:0},turn:'w',dice:[],moves:[],selected:null,level:1,checkerCount:15};
+  function save(){
+    if(!activeProfile||!state.points.length)return;
+    try{
+      const data=JSON.parse(localStorage.getItem(STORAGE)||'{}');
+      const profiles=data.profiles||{};
+      if(data.points&&!profiles.teen)profiles.teen={...data,checkerCount:15};
+      profiles[activeProfile]=JSON.parse(JSON.stringify(state));
+      localStorage.setItem(STORAGE,JSON.stringify({profiles}));
+    }catch(e){}
+  }
+  function load(){
+    state.points=[];
+    try{
+      const data=JSON.parse(localStorage.getItem(STORAGE)||'{}');
+      const x=data.profiles?.[activeProfile]||(activeProfile==='teen'&&data.points?data:null);
+      const count=activeProfile==='school'?7:15;
+      if(x&&Array.isArray(x.points)&&x.points.length===24&&(x.checkerCount||15)===count)Object.assign(state,x,{checkerCount:count});
+    }catch(e){}
+  }
   function reset(){
+    if(!available())return;
+    if(!activeProfile)activeProfile=profileId();
+    state.checkerCount=activeProfile==='school'?7:15;
     state.points=Array.from({length:24},()=>[]);
-    state.points[0]=Array(2).fill('w'); state.points[11]=Array(5).fill('w'); state.points[16]=Array(3).fill('w'); state.points[18]=Array(5).fill('w');
-    state.points[23]=Array(2).fill('b'); state.points[12]=Array(5).fill('b'); state.points[7]=Array(3).fill('b'); state.points[5]=Array(5).fill('b');
+    if(state.checkerCount===7){
+      // Short race starts nearer home; the normal hit/bar/bear-off rules remain.
+      state.points[11]=Array(2).fill('w');state.points[16]=Array(2).fill('w');state.points[18]=Array(3).fill('w');
+      state.points[12]=Array(2).fill('b');state.points[7]=Array(2).fill('b');state.points[5]=Array(3).fill('b');
+    }else{
+      state.points[0]=Array(2).fill('w'); state.points[11]=Array(5).fill('w'); state.points[16]=Array(3).fill('w'); state.points[18]=Array(5).fill('w');
+      state.points[23]=Array(2).fill('b'); state.points[12]=Array(5).fill('b'); state.points[7]=Array(3).fill('b'); state.points[5]=Array(5).fill('b');
+    }
     state.bar={w:0,b:0};state.off={w:0,b:0};state.turn='w';state.dice=[];state.moves=[];state.selected=null;save();
   }
   function roll(){
-    if(state.dice.length)return;
+    if(!active||!available()||state.dice.length||state.off[state.turn]>=checkerCount())return;
     const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
     state.dice=a===b?[a,a,a,a]:[a,b];
     state.moves=[];
@@ -73,7 +103,7 @@
     if(to<0||to>23)return false;
     const p=state.points[to];return p.length===0||p[0]===color||p.length===1;
   }
-  function legalDestinations(from){
+  function rawDestinations(from){
     const color=state.turn;
     if(state.bar[color]>0)return [];
     if(!state.points[from]?.includes(color))return [];
@@ -102,7 +132,7 @@
         const occupied=(color==='w'?[18,19,20,21,22,23]:[0,1,2,3,4,5])
           .filter(i=>state.points[i]?.includes(color));
         if(!occupied.length)continue;
-        const furthest=color==='w'?Math.max(...occupied):Math.min(...occupied);
+        const furthest=color==='w'?Math.min(...occupied):Math.max(...occupied);
         if(from===furthest)out.push({to:null,d});
       }
     }
@@ -111,7 +141,7 @@
 
   function hasAnyLegalMove(){
     const color=state.turn;
-    if(state.off[color]>=15)return false;
+    if(state.off[color]>=checkerCount())return false;
     if(state.bar[color]>0)return barDestinations().length>0;
     return state.points.some((p,i)=>p.includes(color)&&legalDestinations(i).length>0);
   }
@@ -120,28 +150,13 @@
   // one die can be played, the higher die has priority as in standard rules.
   function normalizeTurn(){
     const color=state.turn;
-    if(state.off[color]>=15)return;
+    if(state.off[color]>=checkerCount())return;
     if(!state.dice.length)return;
-
-    // If both dice cannot be used at once, but only one is playable,
-    // discard the lower die when the higher die is available.
-    if(state.dice.length===2 && state.dice[0]!==state.dice[1]){
-      const hi=Math.max(...state.dice),lo=Math.min(...state.dice);
-      const hiPlayable=state.bar[color]>0
-        ? barDestinations().some(x=>x.d===hi)
-        : state.points.some((p,i)=>p.includes(color)&&legalDestinations(i).some(x=>x.d===hi));
-      const loPlayable=state.bar[color]>0
-        ? barDestinations().some(x=>x.d===lo)
-        : state.points.some((p,i)=>p.includes(color)&&legalDestinations(i).some(x=>x.d===lo));
-      if(hiPlayable && !loPlayable)state.dice=[hi];
-      else if(!hiPlayable && !loPlayable){state.dice=[];state.selected=null;state.turn=color==='w'?'b':'w';}
-    }
-
-    if(state.dice.length && !hasAnyLegalMove()){
+    if(!hasAnyLegalMove()){
       state.dice=[];state.selected=null;state.turn=color==='w'?'b':'w';
     }
   }
-  function barDestinations(){
+  function rawBarDestinations(){
     const color=state.turn, out=[];
     for(const d of [...new Set(state.dice)]){
       const to=color==='w'?d-1:24-d;
@@ -149,10 +164,48 @@
     }
     return out;
   }
+  // Choose only moves that consume the maximum possible dice; when only one
+  // non-double die can be used, the higher die is compulsory.
+  let optionsKey='',optionsCache=[];
+  function turnOptions(){
+    const key=JSON.stringify([state.points,state.bar,state.off,state.turn,state.dice,checkerCount()]);
+    if(key===optionsKey)return optionsCache;
+    const color=state.turn;
+    function walk(){
+      if(!state.dice.length||state.off[color]>=checkerCount())return [[]];
+      const opts=state.bar[color]>0?rawBarDestinations().map(x=>({...x,from:'bar'})):
+        state.points.flatMap((p,i)=>p.includes(color)?rawDestinations(i).map(x=>({...x,from:i})):[]);
+      if(!opts.length)return [[]];
+      const sequences=[];
+      for(const m of opts){
+        const points=state.points.map(p=>[...p]),bar={...state.bar},off={...state.off},dice=[...state.dice];
+        if(m.from==='bar')state.bar[color]--;else state.points[m.from].pop();
+        if(m.to===null)state.off[color]++;
+        else{
+          if(state.points[m.to].length===1&&state.points[m.to][0]!==color){state.bar[state.points[m.to][0]]++;state.points[m.to]=[];}
+          state.points[m.to].push(color);
+        }
+        consumeDie(m.d);
+        for(const tail of walk())sequences.push([m,...tail]);
+        state.points=points;state.bar=bar;state.off=off;state.dice=dice;
+      }
+      const max=Math.max(...sequences.map(s=>s.length));
+      return sequences.filter(s=>s.length===max);
+    }
+    let sequences=walk();
+    if(sequences[0]?.length===1&&state.dice.length===2&&state.dice[0]!==state.dice[1]){
+      const hi=Math.max(...sequences.map(s=>s[0].d));sequences=sequences.filter(s=>s[0].d===hi);
+    }
+    optionsKey=key;optionsCache=sequences.filter(s=>s.length).map(s=>s[0]);
+    return optionsCache;
+  }
+  function legalDestinations(from){return turnOptions().filter(x=>x.from===from);}
+  function barDestinations(){return turnOptions().filter(x=>x.from==='bar');}
   function consumeDie(d){
     const i=state.dice.indexOf(d);if(i>=0)state.dice.splice(i,1);
   }
   function move(from,to,d){
+    if(!active||!available())return;
     const color=state.turn;
     if(from==='bar'){
       if(state.bar[color]<=0)return;
@@ -182,14 +235,13 @@
     render();
   }
   function finishTurnIfNeeded(){
-    if(state.off[state.turn]>=15){state.dice=[];state.moves=[];state.selected=null;return}
+    if(state.off[state.turn]>=checkerCount()){state.dice=[];state.moves=[];state.selected=null;return}
     state.selected=null;
-    normalizeTurn();
     if(!state.dice.length){
       state.turn=state.turn==='w'?'b':'w';
       state.moves=[];
       // The new player starts with no dice, ready to roll.
-    }
+    }else normalizeTurn();
   }
   function pointHTML(i,bottom){
     const arr=state.points[i], selected=state.selected===i;
@@ -206,12 +258,14 @@
   function refreshText(){
     const info=screen?.querySelector('.level-info');
     const instr=screen?.querySelector('.instr');
-    if(info)info.textContent=bgText('طاولة الزهر','Backgammon');
+    const short=profileId()==='school';
+    const title=short?bgText('طاولة قصيرة — 7 قطع','Short Backgammon — 7 checkers'):bgText('طاولة الزهر الكاملة — 15 قطعة','Full Backgammon — 15 checkers');
+    if(info)info.textContent=title;
     if(instr)instr.textContent=bgText('حرّك القطع حسب النرد، اضرب القطعة المفردة، وأخرج كل قطعك أولاً.','Move your checkers using the dice, hit single checkers, and bear off all your checkers first.');
     const card=menu?.querySelector('[data-game-id="'+ID+'"]');
     if(card){
       const title=card.querySelector('.mtxt b'),desc=card.querySelector('.mtxt small');
-      if(title)title.textContent=bgText('طاولة الزهر','Backgammon');
+      if(title)title.textContent=short?bgText('طاولة قصيرة','Short Backgammon'):bgText('طاولة الزهر','Backgammon');
       if(desc)desc.textContent=bgText('لعبة استراتيجية للاعبين','Two-player strategy game');
     }
   }
@@ -219,13 +273,13 @@
     const el=document.getElementById(ID);if(!el)return;
     refreshText();
     const diceText=state.dice.length?state.dice.join(' • '):'—';
-    const canRoll=!state.dice.length&&state.off[state.turn]<15;
+    const canRoll=!state.dice.length&&state.off[state.turn]<checkerCount();
     const remaining=state.dice.length;
     const moveHint=remaining
       ? bgText('القطع المضيئة هي النقلات المتاحة','Highlighted points are legal moves')
       : '';
     const winnerAr=state.turn==='w'?'الأبيض':'الأسود',winnerEn=state.turn==='w'?'White':'Black';
-    const status=state.off[state.turn]>=15
+    const status=state.off[state.turn]>=checkerCount()
       ?'🏆 '+bgText(winnerAr+' فاز!',winnerEn+' wins!')
       :bgText('الدور: '+(state.turn==='w'?'⚪ الأبيض':'⚫ الأسود')+(state.dice.length?' — اختر قطعة ثم مكانها':' — ارمِ النرد'),
               'Turn: '+(state.turn==='w'?'⚪ White':'⚫ Black')+(state.dice.length?' — choose a checker then destination':' — roll the dice'));
@@ -248,7 +302,7 @@
     const canBearOff=selectedMoves.some(x=>x.to===null);
     const offLabel=bgText('إخراج','Bear off');
     html+='<div class="bg-off">';
-    html+='<span>'+bgText('⚪ خارج: ','⚪ Off: ')+state.off.w+'/15</span><span>'+bgText('⚫ خارج: ','⚫ Off: ')+state.off.b+'/15</span>';
+    html+='<span>'+bgText('⚪ خارج: ','⚪ Off: ')+state.off.w+'/'+checkerCount()+'</span><span>'+bgText('⚫ خارج: ','⚫ Off: ')+state.off.b+'/'+checkerCount()+'</span>';
     if(state.selected!==null&&canBearOff){
       html+='<button class="bg-off-btn destination" data-off="'+selectedColor+'">'+offLabel+' 🎯</button>';
     }
@@ -276,6 +330,7 @@
     },{passive:false});
   }
   function tapPoint(i){
+    if(!active||!available())return;
     const color=state.turn;
     if(!state.dice.length)return;
 
@@ -310,11 +365,14 @@
     render();
   }
   function start(){
+    if(!available()){stop();return;}
+    stop();activeProfile=profileId();active=true;
     installStyle();load();
     if(!state.points.length)reset();
+    if(window.FunWorldAge&&FunWorldAge.renderActivityInfo)FunWorldAge.renderActivityInfo(ID,1);
     render();
   }
-  function stop(){save()}
+  function stop(){save();active=false;state.selected=null;}
 
   const screen=document.createElement('section');
   screen.className='screen';screen.id=ID;
@@ -324,18 +382,27 @@
   if(menu&&!menu.querySelector('[data-game-id="'+ID+'"]')){
     const b=document.createElement('button');b.className='mcard mc3';b.dataset.gameId=ID;b.dataset.cat='board';b.style.background='#D99A63';
     b.innerHTML='<span class="micon">🎲</span><span class="mtxt"><b></b><small></small></span>';
-    b.onclick=()=>{if(typeof sPop==='function')sPop();if(typeof go==='function')go(ID);start()};menu.appendChild(b);
+    b.onclick=()=>{if(typeof sPop==='function')sPop();if(typeof go==='function')go(ID)};menu.appendChild(b);
+  }
+  if(typeof go==='function'){
+    const previousGo=go;
+    go=function(id){
+      if(id!=='home'&&window.FunWorldAge&&!FunWorldAge.isActivityAvailable(id))id='home';
+      stop();previousGo(id);
+      if(id===ID&&cur===ID&&available())start();
+    };
   }
   function refreshAge(){
     const card=menu?.querySelector('[data-game-id="'+ID+'"]');
     const visible=!window.FunWorldAge||window.FunWorldAge.isActivityAvailable(ID);
     if(card){card.hidden=!visible;card.style.display=visible?'':'none'}
-    const active=document.querySelector('.screen.active')?.id;
-    if(active===ID&&!visible&&typeof go==='function')go('home');
+    const current=document.querySelector('.screen.active')?.id;
+    stop();refreshText();
+    if(current===ID){if(!visible&&typeof go==='function')go('home');else start();}
   }
   window.addEventListener('funworld:agechange',refreshAge);
-  window.addEventListener('funworld-language-change',()=>{refreshText();render()});
+  window.addEventListener('funworld-language-change',()=>{refreshText();if(active)render()});
   refreshText();
   refreshAge();
-  window.FunWorldBackgammon={start,stop,reset,roll,state};
+  window.FunWorldBackgammon={start,stop,reset,roll,state,legalDestinations,barDestinations,move,normalizeTurn,finishTurnIfNeeded};
 })();
