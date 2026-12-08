@@ -50,6 +50,21 @@ test('White-side view preserves an already-played saved position without remappi
 for(const c of ['w','b']){const other=c==='w'?'b':'w',idx=i=>c==='w'?i:23-i;
  test(c+': mandatory bar reentry, hit, and blocking',()=>{const {g}=fresh();board(g,c,[[idx(10),c,1],[idx(0),other,1],[idx(1),other,2]],[1,2],{w:c==='w'?1:0,b:c==='b'?1:0});assert.equal(g.legalDestinations(idx(10)).length,0);assert.ok(g.barDestinations().some(m=>m.to===idx(0)&&m.d===1));assert.ok(!g.barDestinations().some(m=>m.to===idx(1)));g.move('bar',idx(0),1);assert.equal(g.state.bar[c],0);assert.equal(g.state.bar[other],1);conservation(g.state)});
  test(c+': fully blocked bar skips once',()=>{const {g}=fresh();board(g,c,[[idx(0),other,2],[idx(1),other,2]],[1,2],{w:c==='w'?1:0,b:c==='b'?1:0});g.normalizeTurn();assert.equal(g.state.turn,other);assert.equal(g.state.dice.length,0);g.normalizeTurn();assert.equal(g.state.turn,other)});
+ test(c+': restored blocked roll passes once and persists without moving checkers',()=>{
+  for(const profile of ['school','teen'])for(const onBar of [true,false]){
+   const {h,g}=fresh(profile),bar={w:0,b:0};if(onBar)bar[c]=1;
+   const placements=onBar?[[idx(0),other,2],[idx(1),other,2]]:[[idx(0),c,1],[idx(1),other,2],[idx(2),other,2]];
+   board(g,c,placements,[1,2],bar);
+   const position=JSON.stringify({points:g.state.points,bar:g.state.bar,off:g.state.off});
+   g.stop();g.start();
+   assert.equal(g.state.turn,other);assert.equal(g.state.dice.length,0);assert.equal(g.state.selected,null);
+   assert.equal(JSON.stringify({points:g.state.points,bar:g.state.bar,off:g.state.off}),position);
+   const saved=JSON.parse(h.storage.get('funworld_backgammon_v1')).profiles[profile];
+   assert.equal(saved.turn,other);assert.equal(saved.dice.length,0);
+   g.stop();g.start();assert.equal(g.state.turn,other);assert.equal(g.state.dice.length,0);
+   conservation(g.state);
+  }
+ });
  test(c+': doubles use all four and change turn only once',()=>{const {g}=fresh();board(g,c,[[idx(6),c,1],[idx(23),other,1]],[2,2,2,2]);for(let n=0;n<4;n++){g.move(idx(6+n*2),idx(8+n*2),2);assert.equal(g.state.turn,n===3?other:c);assert.equal(g.state.dice.length,3-n);conservation(g.state)}g.move(idx(12),idx(14),2);g.normalizeTurn();assert.equal(g.state.turn,other)});
  test(c+': higher die compulsory when only one of two usable',()=>{const {g}=fresh();board(g,c,[[idx(10),c,1],[idx(13),other,2]],[1,2]);assert.ok(g.legalDestinations(idx(10)).length);assert.ok(g.legalDestinations(idx(10)).every(m=>m.d===2));g.move(idx(10),idx(11),1);assert.equal(g.state.points[idx(10)].length,1);g.move(idx(10),idx(12),2);assert.equal(g.state.turn,other);assert.equal(g.state.dice.length,0)});
  test(c+': maximize dice, reject move stranding remaining die',()=>{const {g}=fresh();board(g,c,[[idx(6),c,1],[idx(19),c,1],[idx(20),c,1],[idx(0),other,2],[idx(13),other,2],[idx(15),other,2]],[1,6]);assert.ok(!g.legalDestinations(idx(6)).some(m=>m.d===1));const first=g.legalDestinations(idx(6)).find(m=>m.d===6);assert.ok(first);g.move(first.from,first.to,first.d);assert.equal(g.state.turn,c);assert.equal(g.state.dice.length,1);const second=g.legalDestinations(idx(19)).find(m=>m.d===1);assert.ok(second);g.move(second.from,second.to,second.d);assert.equal(g.state.turn,other);conservation(g.state)});

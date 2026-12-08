@@ -438,6 +438,11 @@
     document.body?.classList?.add('fw-backgammon-active');
     installStyle();load();
     if(!state.points.length)reset();
+    // Older/imported saves may contain a rolled turn that has no legal move.
+    // Apply the same forced-pass rule as a fresh roll, without changing pieces.
+    const restoredTurn=state.turn;
+    normalizeTurn();
+    if(state.turn!==restoredTurn)save();
     if(window.FunWorldAge&&FunWorldAge.renderActivityInfo)FunWorldAge.renderActivityInfo(ID,1);
     render();
     // The menu may have scrolled its body to a low card on a short screen.
