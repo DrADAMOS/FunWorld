@@ -1,7 +1,6 @@
 package com.example.funworld
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -10,9 +9,10 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebResourceRequest
-import android.window.OnBackInvokedDispatcher
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -44,11 +44,11 @@ class MainActivity : Activity() {
         setContentView(web)
         if (savedInstanceState == null) web.loadUrl("file:///android_asset/index.html") else web.restoreState(savedInstanceState)
 
-        if (Build.VERSION.SDK_INT >= 33) {
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(
-                OnBackInvokedDispatcher.PRIORITY_DEFAULT
-            ) { handleBack() }
-        }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleBack()
+            }
+        })
     }
 
     @Suppress("DEPRECATION")
@@ -105,8 +105,4 @@ class MainActivity : Activity() {
         }
     }
 
-    @Deprecated("Used below API 33")
-    override fun onBackPressed() {
-        handleBack()
-    }
 }
