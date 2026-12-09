@@ -1,0 +1,1757 @@
+[
+  {
+    "id": "puzzle",
+    "status": "PASS",
+    "launch": {
+      "cur": "puzzle",
+      "active": "puzzle",
+      "section": true,
+      "buttons": 2,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 3×3\nTap two pieces to swap them\nAnother character"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "Another character",
+      "answer": null,
+      "overlay": false,
+      "active": "puzzle",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 3×3\nTap two pieces to swap them\nAnother character"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "match",
+    "status": "PASS",
+    "launch": {
+      "cur": "match",
+      "active": "match",
+      "section": true,
+      "buttons": 9,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 4 أزواج\nFlip the cards and find each character twice\n؟\n؟\n؟\n؟\n؟\n؟\n؟\n؟"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "؟",
+      "answer": null,
+      "overlay": false,
+      "active": "match",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 4 أزواج\nFlip the cards and find each character twice\n؟\n؟\n؟\n؟\n؟\n؟\n؟\n؟"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "guess",
+    "status": "PASS",
+    "launch": {
+      "cur": "guess",
+      "active": "guess",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 6 أسئلة\nRead the name and choose the correct picture\nDaisy"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "",
+      "answer": null,
+      "overlay": false,
+      "active": "guess",
+      "text": "⭐⭐☆\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 6 أسئلة\nRead the name and choose the correct picture\nDaisy"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "world-explorer",
+    "status": "NOT TESTED",
+    "launch": {
+      "cur": "world-explorer",
+      "active": "world-explorer",
+      "section": true,
+      "buttons": 1,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nالتعرف على القارات والمحيطات وعواصم الدول والمعالم البارزة\nاعثر على قارة: أوقيانوسيا\n0/5\n🗽\nNorth America\n🌎\nSouth America\n🦘\nOceania\n🌏\nAsia"
+    },
+    "interaction": {
+      "clicked": false,
+      "reason": "no enabled gameplay button",
+      "answer": null
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "alphabet-safari",
+    "status": "FAIL",
+    "launch": {
+      "cur": "alphabet-safari",
+      "active": "alphabet-safari",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nالتعرف على شكل الحرف العربي والنطق والصور المرتبطة\nأ\nاختر الصورة التي يبدأ اسمها بهذا الحرف"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "",
+      "answer": null,
+      "overlay": false,
+      "active": "alphabet-safari",
+      "text": "⭐⭐☆\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nالتعرف على شكل الحرف العربي والنطق والصور المرتبطة\nأ\nاختر الصورة التي يبدأ اسمها بهذا الحرف"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "word-crafter",
+    "status": "NOT TESTED",
+    "launch": {
+      "cur": "word-crafter",
+      "active": "word-crafter",
+      "section": true,
+      "buttons": 1,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nالتهجئة والتركيب اللغوي وزيادة الحصيلة اللغوية\nفاكهة حمراء أو خضراء\n?\n?\n?\n?\n?\nة\nا\nت\nف\nح"
+    },
+    "interaction": {
+      "clicked": false,
+      "reason": "no enabled gameplay button",
+      "answer": null
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "maze-explorer",
+    "status": "PASS",
+    "launch": {
+      "cur": "maze-explorer",
+      "active": "maze-explorer",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nالتخطيط المكاني والتفكير التتابعي ومهارات توجيه الاتجاهات\n🤖\n⭐\n⬆️\n⬅️\n➡️\n⬇️"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "⬆️",
+      "answer": null,
+      "overlay": false,
+      "active": "maze-explorer",
+      "text": "⭐⭐☆\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nالتخطيط المكاني والتفكير التتابعي ومهارات توجيه الاتجاهات\n🤖\n⭐\n⬆️\n⬅️\n➡️\n⬇️"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "pattern-detective",
+    "status": "NOT TESTED",
+    "launch": {
+      "cur": "pattern-detective",
+      "active": "pattern-detective",
+      "section": true,
+      "buttons": 1,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nإدراك العلاقات التسلسلية والأنماط البصرية والحسابية\n10\n11\n12\n13\n?\n16\n13\n15\n14"
+    },
+    "interaction": {
+      "clicked": false,
+      "reason": "no enabled gameplay button",
+      "answer": "14"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "ten-quest",
+    "status": "NOT TESTED",
+    "launch": {
+      "cur": "ten-quest",
+      "active": "ten-quest",
+      "section": true,
+      "buttons": 1,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nتطوير الجمع الذهني وفهم مرادفات الأعداد والعمليات الحسابية\nالهدف: تكوين المجموع 20\n✨ 0/5\n1\n19\n14\n11\n11\n3\n9\n18\n17\n2\n6\n9"
+    },
+    "interaction": {
+      "clicked": false,
+      "reason": "no enabled gameplay button",
+      "answer": 20
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "num-builder",
+    "status": "NOT TESTED",
+    "launch": {
+      "cur": "num-builder",
+      "active": "num-builder",
+      "section": true,
+      "buttons": 1,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nفهم التسلسل العددي ومقارنة الأعداد\n?\n?\n?\n?\n8\n15\n18\n10"
+    },
+    "interaction": {
+      "clicked": false,
+      "reason": "no enabled gameplay button",
+      "answer": null
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "memory-expedition",
+    "status": "FAIL",
+    "launch": {
+      "cur": "memory-expedition",
+      "active": "memory-expedition",
+      "section": true,
+      "buttons": 1,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nتعزيز الذاكرة البصرية القصيرة المدى وقوة الملاحظة والتركيز\n❓\n❓\n❓\n❓\n❓\n❓\n❓\n❓"
+    },
+    "interaction": {
+      "clicked": false,
+      "reason": "no enabled gameplay button",
+      "answer": null
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "cosmic-ttt",
+    "status": "NOT TESTED",
+    "launch": {
+      "cur": "cosmic-ttt",
+      "active": "cosmic-ttt",
+      "section": true,
+      "buttons": 1,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nالتفكير الاستراتيجي والحيطة وتقدير تحركات المنافس"
+    },
+    "interaction": {
+      "clicked": false,
+      "reason": "no enabled gameplay button",
+      "answer": null
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "clock-master",
+    "status": "PASS",
+    "launch": {
+      "cur": "clock-master",
+      "active": "clock-master",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nقراءة الساعة العقربية والرقيمة وحساب الوقت\nTrain departure time 🚂\n11:40\n+1 hour\n+5 minutes\nConfirm time ⏱️"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "+1 hour",
+      "answer": null,
+      "overlay": false,
+      "active": "clock-master",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nقراءة الساعة العقربية والرقيمة وحساب الوقت\nTrain departure time 🚂\n11:40\n+1 hour\n+5 minutes\nConfirm time ⏱️"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_math_factory",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_math_factory",
+      "active": "fw_math_factory",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nحلّ المسألة وشغّل الآلة\nComplete the factory order\n3 + 11 = ؟\nChoose the correct answer\n7\n14\n16"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "14",
+      "answer": 14,
+      "overlay": true,
+      "active": "fw_math_factory",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nحلّ المسألة وشغّل الآلة\nComplete the factory order\n3 + 11 = ؟\nChoose the correct answer\n7\n14\n16"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_letter_catcher",
+    "status": "FAIL",
+    "launch": {
+      "cur": "fw_letter_catcher",
+      "active": "fw_letter_catcher",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاكتشف الحرف الناقص في بداية الكلمة\nما الحرف الناقص في بداية الكلمة؟\n⬅ ـus\nB\nA\nT"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "B",
+      "answer": null,
+      "overlay": true,
+      "active": "fw_letter_catcher",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاكتشف الحرف الناقص في بداية الكلمة\nما الحرف الناقص في بداية الكلمة؟\n⬅ ـus\nB\nA\nT"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "fw_shape_builder",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_shape_builder",
+      "active": "fw_shape_builder",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nMatch the target shape\nBuild a copy of"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "",
+      "answer": null,
+      "overlay": false,
+      "active": "fw_shape_builder",
+      "text": "⭐⭐☆\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nMatch the target shape\nBuild a copy of"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_spot_difference",
+    "status": "FAIL",
+    "launch": {
+      "cur": "fw_spot_difference",
+      "active": "fw_spot_difference",
+      "section": true,
+      "buttons": 33,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاعثر على الاختلاف الوحيد\nWhere is the difference?\nCompare the two boards\n↔"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "",
+      "answer": null,
+      "overlay": false,
+      "active": "fw_spot_difference",
+      "text": "⭐⭐☆\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاعثر على الاختلاف الوحيد\nWhere is the difference?\nCompare the two boards\n↔"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "fw_color_detective",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_color_detective",
+      "active": "fw_color_detective",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nطابق الاسم مع اللون\nFind the color\nTurquoise"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "",
+      "answer": null,
+      "overlay": true,
+      "active": "fw_color_detective",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nطابق الاسم مع اللون\nFind the color\nTurquoise"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_world_explorer_2",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_world_explorer_2",
+      "active": "fw_world_explorer_2",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاربط الدولة بالمعلومة الصحيحة\n🇦🇺\nWhich continent is أستراليا in?\nNorth America\nAsia\nOceania"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "Oceania",
+      "answer": "أوقيانوسيا",
+      "overlay": true,
+      "active": "fw_world_explorer_2",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاربط الدولة بالمعلومة الصحيحة\n🇦🇺\nWhich continent is أستراليا in?\nNorth America\nAsia\nOceania"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_water_cycle",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_water_cycle",
+      "active": "fw_water_cycle",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nOrder the stages of the water cycle\nOrder the water cycle\nTap the stages in the correct order\n💧 تجمّع\n☀️ تبخّر\n🌧️ هطول\n☁️ تكاثف"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "💧 تجمّع",
+      "answer": null,
+      "overlay": false,
+      "active": "fw_water_cycle",
+      "text": "⭐⭐☆\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nOrder the stages of the water cycle\nOrder the water cycle\nTap the stages in the correct order\n💧 تجمّع\n☀️ تبخّر\n🌧️ هطول\n☁️ تكاثف"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_royal_checkers",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_royal_checkers",
+      "active": "fw_royal_checkers",
+      "section": true,
+      "buttons": 37,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nMove the pieces and jump over the opponent — capture mandatory jumps and become a king\n6×6 board\nYour turn — White\n⚫\n⚫\n⚫\n⚪\n⚪\n⚪"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "",
+      "answer": null,
+      "overlay": false,
+      "active": "fw_royal_checkers",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nMove the pieces and jump over the opponent — capture mandatory jumps and become a king\n6×6 board\nYour turn — White\n⚫\n⚫\n⚫\n⚪\n⚪\n⚪"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_math_bakery",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_math_bakery",
+      "active": "fw_math_bakery",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاجمع المكونات للوصول إلى الرقم المطلوب\n🥖 6 + 4 = ?\nChoose the correct number of pieces\n9\n8\n10"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "10",
+      "answer": 10,
+      "overlay": true,
+      "active": "fw_math_bakery",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاجمع المكونات للوصول إلى الرقم المطلوب\n🥖 6 + 4 = ?\nChoose the correct number of pieces\n9\n8\n10"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_number_train",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_number_train",
+      "active": "fw_number_train",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nأكمل العربة المفقودة\n🚂\n6 → 9 → ❓ → 15 → 18\nWhat number is missing?\n12\n9\n21"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "12",
+      "answer": 12,
+      "overlay": true,
+      "active": "fw_number_train",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nأكمل العربة المفقودة\n🚂\n6 → 9 → ❓ → 15 → 18\nWhat number is missing?\n12\n9\n21"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_equation_builder",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_equation_builder",
+      "active": "fw_equation_builder",
+      "section": true,
+      "buttons": 6,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nرتّب قطع المعادلة\nArrange the pieces to make the equation\n؟\n+\n4\n13\n=\n17"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "+",
+      "answer": "13|+|4|=|17",
+      "overlay": false,
+      "active": "fw_equation_builder",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nرتّب قطع المعادلة\nArrange the pieces to make the equation\n+\n+\n4\n13\n=\n17"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_logic_locks",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_logic_locks",
+      "active": "fw_logic_locks",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nDeduce the lock code from the clues\n🔐\nDiscover the code order\nالدليل: 2 قبل 5 • 5 قبل 4\n542\n254\n365"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "254",
+      "answer": "254",
+      "overlay": true,
+      "active": "fw_logic_locks",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nDeduce the lock code from the clues\n🔐\nDiscover the code order\nالدليل: 2 قبل 5 • 5 قبل 4\n542\n254\n365"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_word_detective",
+    "status": "FAIL",
+    "launch": {
+      "cur": "fw_word_detective",
+      "active": "fw_word_detective",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاكتشف الكلمة من الصورة\nـpple\nاكتشف الكلمة من الصورة\napple\nbook\nmoon"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "apple",
+      "answer": "apple",
+      "overlay": true,
+      "active": "fw_word_detective",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاكتشف الكلمة من الصورة\nـpple\nاكتشف الكلمة من الصورة\napple\nbook\nmoon"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "fw_sentence_builder",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_sentence_builder",
+      "active": "fw_sentence_builder",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nرتّب الكلمات لتكوين جملة\nArrange the words\n…\nThe cat\nmilk\ndrinks"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "The cat",
+      "answer": "The cat|drinks|milk",
+      "overlay": false,
+      "active": "fw_sentence_builder",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nرتّب الكلمات لتكوين جملة\nArrange the words\nThe cat\nThe cat\nmilk\ndrinks"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_sound_letter",
+    "status": "FAIL",
+    "launch": {
+      "cur": "fw_sound_letter",
+      "active": "fw_sound_letter",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاستخرج الحرف الأول من الصورة\nما الحرف الذي تبدأ به الصورة؟\nB\nP\nA"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "A",
+      "answer": "A",
+      "overlay": true,
+      "active": "fw_sound_letter",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاستخرج الحرف الأول من الصورة\nما الحرف الذي تبدأ به الصورة؟\nB\nP\nA"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "fw_energy_lab",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_energy_lab",
+      "active": "fw_energy_lab",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nصل المصدر بالمخرج المناسب\n💨 → ? → 🔋\nWhat is the intermediate device?\nwind turbine\nsolar panel\nwater turbine"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "wind turbine",
+      "answer": "توربين رياح",
+      "overlay": true,
+      "active": "fw_energy_lab",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nصل المصدر بالمخرج المناسب\n💨 → ? → 🔋\nWhat is the intermediate device?\nwind turbine\nsolar panel\nwater turbine"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_eco_builder",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_eco_builder",
+      "active": "fw_eco_builder",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاختر السلوك الذي يحافظ على الموارد\n🚰\nWhich choice helps the environment?\nUse single-use plastic\nTurn off the tap while brushing\nLeave the water running"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "Turn off the tap while brushing",
+      "answer": "إغلاق الصنبور أثناء تنظيف الأسنان",
+      "overlay": true,
+      "active": "fw_eco_builder",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاختر السلوك الذي يحافظ على الموارد\n🚰\nWhich choice helps the environment?\nUse single-use plastic\nTurn off the tap while brushing\nLeave the water running"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_science_sorter",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_science_sorter",
+      "active": "fw_science_sorter",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nصنّف المادة حسب حالتها\n🧪 ثلج\nWhat state is it in?\nLiquid\nSolid\nGas"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "Solid",
+      "answer": "صلب",
+      "overlay": true,
+      "active": "fw_science_sorter",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nصنّف المادة حسب حالتها\n🧪 ثلج\nWhat state is it in?\nLiquid\nSolid\nGas"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_map_explorer",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_map_explorer",
+      "active": "fw_map_explorer",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاكتشف الدولة والقارة والعاصمة\n🇯🇵\nما الدولة التي عاصمتها طوكيو؟\nAustralia\nFrance\nJapan"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "Japan",
+      "answer": "اليابان",
+      "overlay": true,
+      "active": "fw_map_explorer",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاكتشف الدولة والقارة والعاصمة\n🇯🇵\nما الدولة التي عاصمتها طوكيو؟\nAustralia\nFrance\nJapan"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_culture_quest",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_culture_quest",
+      "active": "fw_culture_quest",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاربط المكان بمعلومة موثقة\n🇪🇬\nWhich fact is linked to مصر?\nTaj Mahal\nPyramids of Giza\nEiffel Tower"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "Pyramids of Giza",
+      "answer": "الأهرامات في الجيزة",
+      "overlay": true,
+      "active": "fw_culture_quest",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاربط المكان بمعلومة موثقة\n🇪🇬\nWhich fact is linked to مصر?\nTaj Mahal\nPyramids of Giza\nEiffel Tower"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_pipe_flow",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_pipe_flow",
+      "active": "fw_pipe_flow",
+      "section": true,
+      "buttons": 17,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nRotate the pieces until water reaches the end\n💧 → 🚰\nTap the pieces to rotate them and connect the water to the tap\n╶\n─\n─\n└\n└\n┐\n─\n│\n└\n└\n─\n│\n┌\n│\n┐\n╷"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "╷",
+      "answer": null,
+      "overlay": false,
+      "active": "fw_pipe_flow",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nRotate the pieces until water reaches the end\n💧 → 🚰\nTap the pieces to rotate them and connect the water to the tap\n╷\n─\n─\n└\n└\n┐\n─\n│\n└\n└\n─\n│\n┌\n│\n┐\n╷"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_shadow_match",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_shadow_match",
+      "active": "fw_shadow_match",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاختر الشكل الذي يطابق الظل\n🔦\nWhich shape has the same shadow?\n■\n◆\n▲"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "■",
+      "answer": "■",
+      "overlay": true,
+      "active": "fw_shadow_match",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nاختر الشكل الذي يطابق الظل\n🔦\nWhich shape has the same shadow?\n■\n◆\n▲"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_tangram_studio",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_tangram_studio",
+      "active": "fw_tangram_studio",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nBuild the target with the correct shapes\nالهدف: House\nكوّن الهدف باختيار القطع بالترتيب\n?\n?"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "◆",
+      "answer": "▲■",
+      "overlay": false,
+      "active": "fw_tangram_studio",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nBuild the target with the correct shapes\nالهدف: House\nكوّن الهدف باختيار القطع بالترتيب\n◆\n?"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_pixel_artist",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_pixel_artist",
+      "active": "fw_pixel_artist",
+      "section": true,
+      "buttons": 17,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nلوّن الشبكة لتطابق النمط\nالنمط المطلوب\nانسخ النمط في الشبكة أدناه"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "",
+      "answer": null,
+      "overlay": false,
+      "active": "fw_pixel_artist",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nلوّن الشبكة لتطابق النمط\nالنمط المطلوب\nانسخ النمط في الشبكة أدناه"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_rhythm_memory",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_rhythm_memory",
+      "active": "fw_rhythm_memory",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nListen to the rhythm and repeat it\n🥁\nWatch the rhythm, then press the buttons in the same order\n●\n🥁\nWatch the rhythm, then press the buttons in the same order\n●\n🥁\nWatch the rhythm, then press the buttons in the same order\n●\n🥁\nWatch the rhythm, then press the buttons in the same order\n●\n🔵\n🟢\n🟡\n🟣"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "🔵",
+      "answer": null,
+      "overlay": false,
+      "active": "fw_rhythm_memory",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nListen to the rhythm and repeat it\n🥁\nWatch the rhythm, then press the buttons in the same order\n●\n🥁\nWatch the rhythm, then press the buttons in the same order\n●\n🥁\nWatch the rhythm, then press the buttons in the same order\n●\n🥁\nWatch the rhythm, then press the buttons in the same order\n●\n🔵\n🟢\n🟡\n🟣"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_traffic_controller",
+    "status": "NOT TESTED",
+    "launch": {
+      "cur": "fw_traffic_controller",
+      "active": "fw_traffic_controller",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nStop the vehicles in the correct order\n🚦\nشاهد ترتيب الإشارات وتذكّره\n🔴 → 🟢 → 🔵 → 🟡"
+    },
+    "interaction": {
+      "clicked": false,
+      "reason": "no enabled gameplay button",
+      "answer": [
+        0,
+        1,
+        3,
+        2
+      ]
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_bridge_builder",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_bridge_builder",
+      "active": "fw_bridge_builder",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nChoose the pieces that carry the load\n🌉\nالحمولة تحتاج إلى 2 دعامات. كم قطعة تختار؟\n3 🧱\n2 🧱\n1 🧱"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "2 🧱",
+      "answer": 2,
+      "overlay": true,
+      "active": "fw_bridge_builder",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nChoose the pieces that carry the load\n🌉\nالحمولة تحتاج إلى 2 دعامات. كم قطعة تختار؟\n3 🧱\n2 🧱\n1 🧱"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_magnet_lab",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_magnet_lab",
+      "active": "fw_magnet_lab",
+      "section": true,
+      "buttons": 3,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nDiscover which materials the magnet attracts\n🧲 مسمار حديد\nDoes the magnet attract this object?\nNo\nYes"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "Yes",
+      "answer": "نعم",
+      "overlay": true,
+      "active": "fw_magnet_lab",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nDiscover which materials the magnet attracts\n🧲 مسمار حديد\nDoes the magnet attract this object?\nNo\nYes"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_waterworks",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_waterworks",
+      "active": "fw_waterworks",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nSolve the water path from the source to the house\n💧 → 🏠\nاختر المسار الذي يصل الماء من المصدر إلى البيت دون انقطاع\nالمسار 1\nالمسار 2\nالمسار 3"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "المسار 1",
+      "answer": 0,
+      "overlay": true,
+      "active": "fw_waterworks",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nSolve the water path from the source to the house\n💧 → 🏠\nاختر المسار الذي يصل الماء من المصدر إلى البيت دون انقطاع\nالمسار 1\nالمسار 2\nالمسار 3"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_space_landing",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_space_landing",
+      "active": "fw_space_landing",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nSet the fuel and speed for a safe landing\n🚀 🌕\nيوجد 16 وحدات وقود في الخزان، وتحتاج المركبة إلى 1 وحدات إضافية للهبوط. كم وحدة تحتاج في المجموع؟\n22\n17\n19"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "17",
+      "answer": 17,
+      "overlay": true,
+      "active": "fw_space_landing",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nSet the fuel and speed for a safe landing\n🚀 🌕\nيوجد 16 وحدات وقود في الخزان، وتحتاج المركبة إلى 1 وحدات إضافية للهبوط. كم وحدة تحتاج في المجموع؟\n22\n17\n19"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_roman_numbers",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_roman_numbers",
+      "active": "fw_roman_numbers",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nConvert the number to Roman numerals\n🏛️ 5\nWhat is the Roman numeral?\nXL\nV\nXXX"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "V",
+      "answer": "V",
+      "overlay": true,
+      "active": "fw_roman_numbers",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nConvert the number to Roman numerals\n🏛️ 5\nWhat is the Roman numeral?\nXL\nV\nXXX"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_connect_four",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_connect_four",
+      "active": "fw_connect_four",
+      "section": true,
+      "buttons": 31,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nGet four in a row before the opponent\nاضغط عموداً لإسقاط القطعة 🔴"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "",
+      "answer": null,
+      "overlay": false,
+      "active": "fw_connect_four",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nGet four in a row before the opponent\nاضغط عموداً لإسقاط القطعة 🔴\n🔴\n🟡"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_color_mixer",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_color_mixer",
+      "active": "fw_color_mixer",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nMix the two colors to reach the target\n \nماذا ينتج من مزج أزرق + أصفر؟\nSky blue\nOrange\nGreen"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "Green",
+      "answer": "أخضر",
+      "overlay": true,
+      "active": "fw_color_mixer",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nMix the two colors to reach the target\n \nماذا ينتج من مزج أزرق + أصفر؟\nSky blue\nOrange\nGreen"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_animal_habitat",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_animal_habitat",
+      "active": "fw_animal_habitat",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nChoose the animal’s habitat\nWhere does البطريق usually live?\nsavanna\npolar regions\nocean"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "polar regions",
+      "answer": "المناطق القطبية",
+      "overlay": true,
+      "active": "fw_animal_habitat",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nChoose the animal’s habitat\nWhere does البطريق usually live?\nsavanna\npolar regions\nocean"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_food_chain",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_food_chain",
+      "active": "fw_food_chain",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nرتّب الكائنات من المنتج إلى المستهلك\nرتّب السلسلة: المنتج → المستهلك الأول → المستهلك الثاني\n…\nنبات\nأرنب\nثعلب"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "نبات",
+      "answer": "generic_tree→rabbit→fox",
+      "overlay": false,
+      "active": "fw_food_chain",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nرتّب الكائنات من المنتج إلى المستهلك\nرتّب السلسلة: المنتج → المستهلك الأول → المستهلك الثاني\nنبات\nنبات\nأرنب\nثعلب"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_solar_system",
+    "status": "FAIL",
+    "launch": {
+      "cur": "fw_solar_system",
+      "active": "fw_solar_system",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nOrder the planets from the Sun outward\nOrder the planets from nearest to farthest from the Sun\n…\nVenus\nEarth\nMars\nMercury"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "Venus",
+      "answer": "عطارد|الزهرة|الأرض|المريخ",
+      "overlay": false,
+      "active": "fw_solar_system",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nOrder the planets from the Sun outward\nOrder the planets from nearest to farthest from the Sun\nVenus\nVenus\nEarth\nMars\nMercury"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "fw_clock_workshop",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_clock_workshop",
+      "active": "fw_clock_workshop",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nRead the time and choose the correct answer\n12\n3\n6\n9\nWhat time does the clock show?\n2:00\n1:30\n1:00"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "1:00",
+      "answer": "1:00",
+      "overlay": true,
+      "active": "fw_clock_workshop",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nRead the time and choose the correct answer\n12\n3\n6\n9\nWhat time does the clock show?\n2:00\n1:30\n1:00"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_money_match",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_money_match",
+      "active": "fw_money_match",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nAdd the coins to reach the total\nمعك 2 قطعة وتضيف 13 قطع. كم يصبح مجموعك؟\n15\n25\n13"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "15",
+      "answer": 15,
+      "overlay": true,
+      "active": "fw_money_match",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nAdd the coins to reach the total\nمعك 2 قطعة وتضيف 13 قطع. كم يصبح مجموعك؟\n15\n25\n13"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_fraction_pizza",
+    "status": "PASS",
+    "launch": {
+      "cur": "fw_fraction_pizza",
+      "active": "fw_fraction_pizza",
+      "section": true,
+      "buttons": 9,
+      "text": "⭐⭐⭐\n✓ Level 1\n✓ Level 2\n✓ Level 3\n✓ Level 4\n✓ Level 5\nAges 6–13 · Growing challenge · Level 5\nFind the colored fraction\n2 من 6 أجزاء ملوّنة. ما الكسر؟\n4/6\n2/8\n2/5\n2/6"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "2/6",
+      "answer": "2/6",
+      "overlay": true,
+      "active": "fw_fraction_pizza",
+      "text": "⭐⭐⭐\n✓ Level 1\n✓ Level 2\n✓ Level 3\n✓ Level 4\n✓ Level 5\nAges 6–13 · Growing challenge · Level 5\nFind the colored fraction\n2 من 6 أجزاء ملوّنة. ما الكسر؟\n4/6\n2/8\n2/5\n2/6"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "fw_measure_lab",
+    "status": "FAIL",
+    "launch": {
+      "cur": "fw_measure_lab",
+      "active": "fw_measure_lab",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nChoose the correct unit of measurement\nWhat is the correct unit for “طول قلم”?\nkm\ncm\nkg"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "cm",
+      "answer": "سم",
+      "overlay": true,
+      "active": "fw_measure_lab",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nChoose the correct unit of measurement\nWhat is the correct unit for “طول قلم”?\nkm\ncm\nkg"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "fw_direction_navigator",
+    "status": "FAIL",
+    "launch": {
+      "cur": "fw_direction_navigator",
+      "active": "fw_direction_navigator",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nFollow the correct direction to reach the target\nانظر إلى الخريطة: من البوصلة إلى النجمة. في أي اتجاه تقع النجمة؟\nEast\nSouth\nNorth"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "North",
+      "answer": "شمال",
+      "overlay": true,
+      "active": "fw_direction_navigator",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nFollow the correct direction to reach the target\nانظر إلى الخريطة: من البوصلة إلى النجمة. في أي اتجاه تقع النجمة؟\nEast\nSouth\nNorth"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "fw_find_intruder",
+    "status": "FAIL",
+    "launch": {
+      "cur": "fw_find_intruder",
+      "active": "fw_find_intruder",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nFind the item that does not belong\nWhich item is different?"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "🥕",
+      "answer": "🥕",
+      "overlay": true,
+      "active": "fw_find_intruder",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nFind the item that does not belong\nWhich item is different?"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "fw_animal_facts",
+    "status": "FAIL",
+    "launch": {
+      "cur": "fw_animal_facts",
+      "active": "fw_animal_facts",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nMatch the animal with its sound\nWhat common sound is associated with cat?\nmoo\nmeow\nneigh"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "meow",
+      "answer": "meow",
+      "overlay": true,
+      "active": "fw_animal_facts",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nMatch the animal with its sound\nWhat common sound is associated with cat?\nmoo\nmeow\nneigh"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "fw_pattern_orchestra",
+    "status": "FAIL",
+    "launch": {
+      "cur": "fw_pattern_orchestra",
+      "active": "fw_pattern_orchestra",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nComplete the musical pattern\n      \n?\nWhich instrument completes the pattern?"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "🥁",
+      "answer": "🥁",
+      "overlay": true,
+      "active": "fw_pattern_orchestra",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nComplete the musical pattern\n      \n?\nWhich instrument completes the pattern?"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "count",
+    "status": "PASS",
+    "launch": {
+      "cur": "count",
+      "active": "count",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • حتى 6\nCount and choose the correct number\n🐥\n🐥\n4\n2\n5\n1"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "4",
+      "answer": null,
+      "overlay": false,
+      "active": "count",
+      "text": "⭐⭐☆\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • حتى 6\nCount and choose the correct number\n🐥\n🐥\n4\n2\n5\n1"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "math",
+    "status": "PASS",
+    "launch": {
+      "cur": "math",
+      "active": "math",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • حتى 20\nCalculate and choose the result\n7 + 7 = ؟\n14\n12\n17\n15"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "14",
+      "answer": null,
+      "overlay": false,
+      "active": "math",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • حتى 20\nCalculate and choose the result\n7 + 7 = ؟\n14\n12\n17\n15"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "letters",
+    "status": "FAIL",
+    "launch": {
+      "cur": "letters",
+      "active": "letters",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 4 خيارات\nMatch the letter to the picture\nم"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "",
+      "answer": null,
+      "overlay": false,
+      "active": "letters",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 4 خيارات\nMatch the letter to the picture\nم"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "odd",
+    "status": "FAIL",
+    "launch": {
+      "cur": "odd",
+      "active": "odd",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 4 خيارات\nTap the odd picture\nWhich one is"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "",
+      "answer": null,
+      "overlay": false,
+      "active": "odd",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 4 خيارات\nTap the odd picture\nWhich one is"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "pattern",
+    "status": "FAIL",
+    "launch": {
+      "cur": "pattern",
+      "active": "pattern",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • أنماط • 4\nChoose what completes the pattern\n⭐"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "⭐",
+      "answer": null,
+      "overlay": false,
+      "active": "pattern",
+      "text": "⭐⭐☆\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • أنماط • 4\nChoose what completes the pattern\n⭐"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND",
+      "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    ]
+  },
+  {
+    "id": "colors",
+    "status": "PASS",
+    "launch": {
+      "cur": "colors",
+      "active": "colors",
+      "section": true,
+      "buttons": 5,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 4 خيارات\nChoose the correct answer\nأين اللون أزرق؟"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "",
+      "answer": null,
+      "overlay": false,
+      "active": "colors",
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 4 خيارات\nChoose the correct answer\nأين اللون أزرق؟"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "order",
+    "status": "PASS",
+    "launch": {
+      "cur": "order",
+      "active": "order",
+      "section": true,
+      "buttons": 4,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • حتى 20\nPress the numbers in the requested order\nFrom smallest to largest\n17\n18\n8"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "17",
+      "answer": null,
+      "overlay": false,
+      "active": "order",
+      "text": "⭐⭐☆\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • حتى 20\nPress the numbers in the requested order\nFrom smallest to largest\n17\n18\n8"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "memory",
+    "status": "NOT TESTED",
+    "launch": {
+      "cur": "memory",
+      "active": "memory",
+      "section": true,
+      "buttons": 1,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 3 Colors\nWatch the colors, then repeat them in the same order"
+    },
+    "interaction": {
+      "clicked": false,
+      "reason": "no enabled gameplay button",
+      "answer": null
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "bubbles",
+    "status": "NOT TESTED",
+    "launch": {
+      "cur": "bubbles",
+      "active": "bubbles",
+      "section": true,
+      "buttons": 1,
+      "text": "⭐⭐⭐\nLevel 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nLevel 1 • 4 خيارات\nPop the bubbles carrying the requested picture\n🐟 0 / 8\n🐥\n🐟\n🌸"
+    },
+    "interaction": {
+      "clicked": false,
+      "reason": "no enabled gameplay button",
+      "answer": null
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "sudoku",
+    "status": "PASS",
+    "launch": {
+      "cur": "sudoku",
+      "active": "sudoku",
+      "section": true,
+      "buttons": 8,
+      "text": "المستوى 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nالسودوكو • المستوى 1 (4 × 4) • 4×4 سهل (4 أرقام)\nFill the grid so numbers do not repeat in rows, columns, or boxes\n4\n1\n3\n3\n1\n1\n3\n2\n4\n1\n3\n✏️ ملاحظات\n↩️ تراجع\n🔄 New\n💡 تلميح (5)\n00:00\n1\n2\n3\n4\n🗑️"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "✏️ ملاحظات",
+      "answer": null,
+      "overlay": false,
+      "active": "sudoku",
+      "text": "المستوى 1\n🔒 2\n🔒 3\n🔒 4\n🔒 5\nAges 6–13 · Growing challenge · Level 1\nالسودوكو • المستوى 1 (4 × 4) • 4×4 سهل (4 أرقام)\nFill the grid so numbers do not repeat in rows, columns, or boxes\n4\n1\n3\n3\n1\n1\n3\n2\n4\n1\n3\n✏️ ملاحظات: مفعل\n↩️ تراجع\n🔄 New\n💡 تلميح (5)\n00:01\n1\n2\n3\n4\n🗑️"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "chess",
+    "status": "PASS",
+    "launch": {
+      "cur": "chess",
+      "active": "chess",
+      "section": true,
+      "buttons": 6,
+      "text": "المستوى 1\nالمستوى 2\nالمستوى 3\nالمستوى 4\nAges 6–13 · Growing challenge · Level 4\nالشطرنج • المستوى 4 • شطرنج مصغر 5×5 (تحدٍّ)\nMove your pieces, protect your king, and checkmate the opponent!\nWhite turn\n🤖 ضد بو\n↩️ تراجع\n🔄 Reset"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "🤖 ضد بو",
+      "answer": null,
+      "overlay": false,
+      "active": "chess",
+      "text": "المستوى 1\nالمستوى 2\nالمستوى 3\nالمستوى 4\nAges 6–13 · Growing challenge · Level 4\nالشطرنج • المستوى 4 • شطرنج مصغر 5×5 (تحدٍّ)\nMove your pieces, protect your king, and checkmate the opponent!\nWhite turn\n👥 لاعبان\n↩️ تراجع\n🔄 Reset"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  },
+  {
+    "id": "backgammon",
+    "status": "PASS",
+    "launch": {
+      "cur": "backgammon",
+      "active": "backgammon",
+      "section": true,
+      "buttons": 26,
+      "text": "Ages 6–13 · Growing challenge · Level 1\nShort Backgammon — 7 checkers\nMove your checkers using the dice, hit single checkers, and bear off all your checkers first.\n🔄 New Game\n🎲 Roll Dice\n🎲 —\nTurn: ⚪ White — roll the dice\nTwo players on this device. Roll the dice to begin the turn.\nWhite-side numbering: White 24 → 1 • Black 1 → 24\nWhite’s outer board\nBlack’s home\n13\n2\n14\n15\n16\n17\n2\n18\n12\n2\n11\n10\n9\n8\n2\n7\nBAR\n⚪0\n⚫0\n19\n3\n20\n21\n22\n23\n24\n6\n3\n5\n4\n3\n2\n1\nBlack’s outer board\nWhite’s home\n⚪ Off: 0/7\n⚫ O"
+    },
+    "interaction": {
+      "clicked": true,
+      "label": "🔄 New Game",
+      "answer": null,
+      "overlay": false,
+      "active": "backgammon",
+      "text": "Ages 6–13 · Growing challenge · Level 1\nShort Backgammon — 7 checkers\nMove your checkers using the dice, hit single checkers, and bear off all your checkers first.\n🔄 New Game\n🎲 Roll Dice\n🎲 —\nTurn: ⚪ White — roll the dice\nTwo players on this device. Roll the dice to begin the turn.\nWhite-side numbering: White 24 → 1 • Black 1 → 24\nWhite’s outer board\nBlack’s home\n13\n2\n14\n15\n16\n17\n2\n18\n12\n2\n11\n10\n9\n8\n2\n7\nBAR\n⚪0\n⚫0\n19\n3\n20\n21\n22\n23\n24\n6\n3\n5\n4\n3\n2\n1\nBlack’s outer board\nWhite’s home\n⚪ Off: 0/7\n⚫ O"
+    },
+    "restartBack": {
+      "restart": true,
+      "backActive": true,
+      "home": "home"
+    },
+    "errors": []
+  }
+]

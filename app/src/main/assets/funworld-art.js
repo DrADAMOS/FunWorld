@@ -94,6 +94,12 @@
     '🐳':'fallback:whale','whale':'fallback:whale','🌵':'fallback:cactus','cactus':'fallback:cactus','📘':'fallback:book_blue','book_blue':'fallback:book_blue','📕':'fallback:book_red','book_red':'fallback:book_red'
   };
 
+  const missingRasterPaths = new Set([
+    'animals/cat','animals/dog','animals/bear','characters/robot','characters/moon','characters/sun',
+    'music/drum','music/guitar','music/trumpet','music/piano','shapes/circle','shapes/square',
+    'shapes/triangle','shapes/star','tools/ruler','tools/compass','plants/flower'
+  ]);
+
   const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
   const colors={fox:'#E97832',bear:'#8A5A3B',dog:'#B98B5A',cat:'#8D8D8D',penguin:'#33415C',
     fish:'#45A9C7',whale:'#4B7DBA',frog:'#62B85A',mouse:'#9B8E9A',tiger:'#E6A43A',
@@ -181,11 +187,11 @@
     const token=String(id??'');
     const path=map[token]||map[token.trim()];
     const cls='fw-picture';
-    if(path && !path.startsWith('fallback:')){
+    if(path && !path.startsWith('fallback:') && !missingRasterPaths.has(path)){
       const alt=esc(label||token);
       return '<img class="'+cls+'" loading="lazy" decoding="async" alt="'+alt+'" src="'+ROOT+path+'.webp" onerror="this.outerHTML=FunWorld.art.fallback('+esc(JSON.stringify(token))+','+esc(JSON.stringify(label||token))+')">';
     }
-    const fallbackId=path&&path.startsWith('fallback:')?path.slice(9):token;
+    const fallbackId=path&&path.startsWith('fallback:')?path.slice(9):missingRasterPaths.has(path)?token:path||token;
     return fallback(fallbackId,label);
   }
 
