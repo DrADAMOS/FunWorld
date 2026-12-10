@@ -29,6 +29,12 @@ jobs:
         run: node scripts/age-progression-test.js
       - name: Backgammon rules and save-state suite
         run: node tests/backgammon-rules.test.js
+      - name: Art asset fallback and prompt suite
+        run: node tests/art-assets.test.js
+      - name: Phase 4 completion and rejection evidence suite
+        run: node tests/phase4-evidence.test.js
+      - name: Phase 4 structural validation (CI mode)
+        run: node scripts/validate-phase4.js --ci
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:

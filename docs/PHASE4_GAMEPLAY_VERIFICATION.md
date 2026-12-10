@@ -83,9 +83,10 @@ All 15 historical artwork failures now have PASS retests. The six previously fai
 
 ## Regression Results
 
-- `node scripts/validate-phase4.js`: passed; 69 unique checklist rows match all 69 JSON records and strict PASS evidence.
+- `node scripts/validate-phase4.js --ci`: CI structural mode; validates all 69 unique checklist rows, JSON records, statuses, mandatory metadata, completion/rejection rules, and 7-screenshot `artifacts/phase4/<id>/run-.../` evidence path references without requiring local binary screenshots on disk.
+- `node scripts/validate-phase4.js --local` (also default when no flag is given): Local evidence mode; performs every CI structural check and verifies that every referenced file under `artifacts/phase4/` exists on disk and is non-empty.
 - `node tests/art-assets.test.js`: passed artwork alias, translation-safe choice, and eight-symbol Pattern regressions.
-- `node tests/phase4-evidence.test.js`: passed 10 completion/rejection evidence assertions, including Backgammon terminal-state validation and Cosmic Tic-Tac-Toe draw rejection.
+- `node tests/phase4-evidence.test.js`: passed completion/rejection evidence assertions and `--ci`/`--local` validator mode regressions, including Backgammon terminal-state validation and Cosmic Tic-Tac-Toe draw rejection.
 - `node --check` passed for all seven modified JavaScript files.
 - `scripts/age-progression-test.js`: passed all five progression assertions.
 - `scripts/chess-engine-test.js`: passed all 55 chess-legality assertions.
