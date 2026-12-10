@@ -1,0 +1,165 @@
+[
+  {
+    "id": "alphabet-safari",
+    "failures": [
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      }
+    ]
+  },
+  {
+    "id": "memory-expedition",
+    "failures": []
+  },
+  {
+    "id": "fw_letter_catcher",
+    "failures": [
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      }
+    ]
+  },
+  {
+    "id": "fw_spot_difference",
+    "failures": [
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      },
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      },
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      }
+    ]
+  },
+  {
+    "id": "fw_word_detective",
+    "failures": [
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      }
+    ]
+  },
+  {
+    "id": "fw_sound_letter",
+    "failures": [
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      }
+    ]
+  },
+  {
+    "id": "fw_solar_system",
+    "failures": [
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      }
+    ]
+  },
+  {
+    "id": "fw_measure_lab",
+    "failures": [
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      }
+    ]
+  },
+  {
+    "id": "fw_direction_navigator",
+    "failures": [
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      },
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      }
+    ]
+  },
+  {
+    "id": "fw_find_intruder",
+    "failures": [
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      }
+    ]
+  },
+  {
+    "id": "fw_animal_facts",
+    "failures": [
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      }
+    ]
+  },
+  {
+    "id": "fw_pattern_orchestra",
+    "failures": [
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      },
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      },
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      }
+    ]
+  },
+  {
+    "id": "letters",
+    "failures": [
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      }
+    ]
+  },
+  {
+    "id": "odd",
+    "failures": [
+      {
+        "errorText": "net::ERR_FILE_NOT_FOUND",
+        "canceled": false,
+        "type": "Image"
+      }
+    ]
+  },
+  {
+    "id": "pattern",
+    "failures": []
+  }
+]

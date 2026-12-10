@@ -182,7 +182,7 @@ Recommended development environment:
 - Windows
 - Android Studio
 - JDK 21
-- Android SDK
+- Android SDK (compileSdk 37; minSdk 28; targetSdk 37)
 - Gradle wrapper included with the project
 - Node.js for JavaScript syntax validation
 - ADB for physical-device testing
@@ -210,13 +210,16 @@ app\build\outputs\apk\debug\app-debug.apk
 The activity JavaScript files can be checked with Node.js:
 
 ```powershell
-node --check activities/g1-original.js
-node --check activities/g2-original.js
-node --check activities/g3-original.js
-node --check activities/g4-original.js
-node --check funworld-engine.js
-node --check more.js
-node --check games2.js
+node --check app/src/main/assets/activities/g1-original.js
+node --check app/src/main/assets/activities/g2-original.js
+node --check app/src/main/assets/activities/g3-original.js
+node --check app/src/main/assets/activities/g4-original.js
+node --check app/src/main/assets/funworld-engine.js
+node --check app/src/main/assets/more.js
+node --check app/src/main/assets/games2.js
+
+# Validate every bundled JavaScript asset
+Get-ChildItem -Path app/src/main/assets -Filter *.js -Recurse | ForEach-Object { node --check $_.FullName }
 ```
 
 ## 📱 Physical Android Device

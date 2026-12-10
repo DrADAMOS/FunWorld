@@ -187,13 +187,13 @@ function quiz(g){
  let R=5,i=0,m=0,busy=false,tok=0;
  function dots(){dt.innerHTML='';for(let k=0;k<R;k++){const d=document.createElement('span');d.className='dot'+(k<i?' done':k===i?' cur':'');dt.appendChild(d);}}
  function nx(){
-  const r=gens[g.id](g.lv);r.q=fwMoreTr(r.q);r.a=fwMoreTr(r.a);r.d=(r.d||[]).map(fwMoreTr);
-  const visual=x=>{const s=String(x);const artIds=new Set(['dog','cat','rabbit','lion','elephant','cow','horse','apple','banana','grapes','orange','car','bicycle','plane','rocket','flower','generic_tree','olive_tree','palm_tree','circle','square','triangle','star']);return ['count','letters','odd','pattern','colors'].includes(g.id)&&(artIds.has(s)||/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(s))?FunWorld.art.picture(s,s):s;};
+  const r=gens[g.id](g.lv);r.q=fwMoreTr(r.q);
+  const visual=x=>['count','letters','odd','pattern','colors'].includes(g.id)?FunWorld.art.renderChoice(x,fwMoreTr):fwMoreTr(String(x));
   if(g.id==='count'){
    const items=String(r.q).trim().split(/\s+/).filter(Boolean);
    q.innerHTML='<div class="count-items">'+items.map(x=>'<span class="count-item">'+x+'</span>').join('')+'</div>';
   }else{
-   q.innerHTML=(g.id==='letters'||g.id==='odd'||g.id==='pattern')?String(r.q).replace(/([^\\s]+)/g,m=>/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(m)?FunWorld.art.picture(m,m):m):r.q;
+   q.innerHTML=(g.id==='letters'||g.id==='odd'||g.id==='pattern')?FunWorld.art.renderTextSequence(r.q):r.q;
   }
   o.innerHTML='';dots();
   const seen=new Set([r.a]),ds=r.d.filter(x=>!seen.has(x)&&seen.add(x));

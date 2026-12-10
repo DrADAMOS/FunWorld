@@ -3,12 +3,17 @@ on:
   push:
     branches:
       - main
+      - age-v3-hardening
+      - 'audit/**'
+      - 'fix/**'
   pull_request:
     branches:
       - main
+      - age-v3-hardening
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: JavaScript syntax
@@ -18,12 +23,24 @@ jobs:
         run: node scripts/chess-engine-test.js
       - name: Chess AI smoke test
         run: node scripts/chess-ai-test.js
+      - name: Age profile regression suite
+        run: node tests/age-system.test.js
       - name: Age progression regression test
         run: node scripts/age-progression-test.js
-      - name: Gradle tests and debug build
+      - name: Backgammon rules and save-state suite
+        run: node tests/backgammon-rules.test.js
+      - name: Art asset fallback and prompt suite
+        run: node tests/art-assets.test.js
+      - name: Phase 4 completion and rejection evidence suite
+        run: node tests/phase4-evidence.test.js
+      - name: Phase 4 structural validation (CI mode)
+        run: node scripts/validate-phase4.js --ci
+      - name: Set up JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      - run: chmod +x gradlew
-      - run: ./gradlew testDebugUnitTest assembleDebug
+      - name: Validate Android unit tests and debug build
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug
