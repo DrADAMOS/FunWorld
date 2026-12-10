@@ -37,7 +37,7 @@
     '✏️':'objects/pencil','✏':'objects/pencil','pencil':'objects/pencil',
     '🪑':'objects/chair','chair':'objects/chair',
     '🪵':'objects/table','table':'objects/table',
-    '🔑':'tools/key','key':'tools/key',
+    '🔑':'objects/key','key':'objects/key',
     '🚪':'tools/door','door':'tools/door',
     '🚗':'vehicles/car','car':'vehicles/car',
     '🚲':'vehicles/bicycle','bicycle':'vehicles/bicycle',
@@ -82,15 +82,18 @@
     '🍐':'fallback:pear','pear':'fallback:pear','🍒':'fallback:cherry','cherry':'fallback:cherry',
     '🍓':'fallback:strawberry','strawberry':'fallback:strawberry','🍉':'fallback:watermelon','watermelon':'fallback:watermelon',
     '🥕':'fallback:carrot','carrot':'fallback:carrot','🥖':'fallback:bread','bread':'fallback:bread',
-    '🥝':'fallback:kiwi','kiwi':'fallback:kiwi','🚀':'vehicles/rocket','rocket':'vehicles/rocket',
+    '🥝':'fallback:kiwi','kiwi':'fallback:kiwi','🚀':'fallback:rocket','rocket':'fallback:rocket',
     '🚌':'fallback:bus','bus':'fallback:bus',
     '🧪':'fallback:flask','flask':'fallback:flask','🎨':'fallback:palette','palette':'fallback:palette',
     '🧑':'fallback:person','person':'fallback:person','🦗':'fallback:cricket','cricket':'fallback:cricket','🐺':'fallback:wolf','wolf':'fallback:wolf',
     '🛒':'fallback:cart','cart':'fallback:cart','📏':'tools/ruler','ruler':'tools/ruler','🧭':'tools/compass','compass':'tools/compass',
     '🥁':'music/drum','drum':'music/drum','🎺':'music/trumpet','trumpet':'music/trumpet','🎸':'music/guitar','guitar':'music/guitar',
     '🎻':'fallback:violin','violin':'fallback:violin','🎹':'music/piano','piano':'music/piano','❓':'fallback:question','question':'fallback:question',
-    '🔺':'shapes/triangle','triangle':'shapes/triangle','🔵':'shapes/circle','circle':'shapes/circle','🟢':'fallback:green_circle','green_circle':'fallback:green_circle',
-    '🏠':'objects/house','house':'objects/house','🤖':'characters/robot','robot':'characters/robot','✈️':'vehicles/plane','plane':'vehicles/plane',
+    '🔺':'shapes/triangle','triangle':'shapes/triangle','🔵':'fallback:blue_circle','circle':'shapes/circle',
+    '🔴':'fallback:red_circle','🟡':'fallback:yellow_circle','🟢':'fallback:green_circle','green_circle':'fallback:green_circle',
+    '🟣':'fallback:purple_circle','🟠':'fallback:orange_circle','⭐':'fallback:star','star':'fallback:star',
+    '❤️':'fallback:heart',
+    '🏠':'objects/house','house':'objects/house','🤖':'characters/robot','robot':'characters/robot','✈️':'fallback:plane','plane':'fallback:plane',
     '🐳':'fallback:whale','whale':'fallback:whale','🌵':'fallback:cactus','cactus':'fallback:cactus','📘':'fallback:book_blue','book_blue':'fallback:book_blue','📕':'fallback:book_red','book_red':'fallback:book_red'
   };
 
@@ -109,7 +112,7 @@
     sunflower:'#FFD34D',grass:'#7ED957',leaf:'#63B35A',wheat:'#E5B94C',corn:'#F2C94C',
     apple:'#E8483F',grapes:'#7B4BB7',banana:'#FFD34D',orange:'#FF9F43',pear:'#A9C66B',cherry:'#E8483F',strawberry:'#E8483F',watermelon:'#7ED957',
     carrot:'#F28C28',pizza:'#FF9F43',bread:'#D7A66A',kiwi:'#7AAE3B',ball:'#45C4B0',
-    rocket:'#9B7BFF',bus:'#FFD34D',flask:'#58C9E8',palette:'#FF8FB1',person:'#D7A66A',cricket:'#7ED957',wolf:'#777777',cart:'#9B7BFF',ruler:'#58C9E8',compass:'#45C4B0',drum:'#D7A66A',trumpet:'#FFD34D',guitar:'#D7A66A',violin:'#8A5A3B',piano:'#33305A',question:'#9B7BFF',triangle:'#E8483F',circle:'#58C9E8',green_circle:'#62B85A',robot:'#9B7BFF',plane:'#58C9E8',cactus:'#62B85A',book_blue:'#58C9E8',book_red:'#E8483F',train:'#E8483F',ambulance:'#FFFFFF',taxi:'#FFD34D',
+    rocket:'#9B7BFF',bus:'#FFD34D',flask:'#58C9E8',palette:'#FF8FB1',person:'#D7A66A',cricket:'#7ED957',wolf:'#777777',cart:'#9B7BFF',ruler:'#58C9E8',compass:'#45C4B0',drum:'#D7A66A',trumpet:'#FFD34D',guitar:'#D7A66A',violin:'#8A5A3B',piano:'#33305A',question:'#9B7BFF',triangle:'#E8483F',circle:'#58C9E8',green_circle:'#62B85A',red_circle:'#E8483F',yellow_circle:'#FFD34D',blue_circle:'#2E86D6',purple_circle:'#9B7BFF',orange_circle:'#FF9F43',heart:'#E8483F',robot:'#9B7BFF',plane:'#58C9E8',cactus:'#62B85A',book_blue:'#58C9E8',book_red:'#E8483F',train:'#E8483F',ambulance:'#FFFFFF',taxi:'#FFD34D',
     ship:'#58C9E8',traffic:'#E8483F',cart:'#9B7BFF',compass:'#45C4B0',ruler:'#58C9E8',
     microscope:'#9B7BFF',magnifier:'#33305A',book2:'#58C9E8',computer:'#58C9E8',
     hospital:'#FFFFFF',school:'#FFD34D',castle:'#9B7BFF',factory:'#9B7BFF'};
@@ -171,7 +174,8 @@
     if(k==='question') body='<circle cx="50" cy="50" r="32" fill="#9B7BFF" stroke="#33305A" stroke-width="4"/><text x="50" y="67" text-anchor="middle" font-size="48" font-weight="900" fill="#FFF">?</text>';
     if(k==='triangle') body='<path d="M50 15L84 78H16Z" fill="#E8483F" stroke="#33305A" stroke-width="4"/>';
     if(k==='circle') body='<circle cx="50" cy="50" r="30" fill="#58C9E8" stroke="#33305A" stroke-width="4"/>';
-    if(k==='green_circle') body='<circle cx="50" cy="50" r="30" fill="#62B85A" stroke="#33305A" stroke-width="4"/>';
+    if(['red_circle','yellow_circle','blue_circle','green_circle','purple_circle','orange_circle'].includes(k)) body='<circle cx="50" cy="50" r="30" fill="'+c+'" stroke="#33305A" stroke-width="4"/>';
+    if(k==='heart') body='<path d="M50 84 17 52Q7 39 18 27 31 14 50 34 69 14 82 27 93 39 83 52Z" fill="'+c+'" stroke="#33305A" stroke-width="4" stroke-linejoin="round"/>';
     if(k==='robot') body='<rect x="25" y="30" width="50" height="42" rx="10" fill="#9B7BFF" stroke="#33305A" stroke-width="4"/><circle cx="40" cy="50" r="5" fill="#FFF"/><circle cx="60" cy="50" r="5" fill="#FFF"/><path d="M42 61h16M50 30V20" stroke="#33305A" stroke-width="4" stroke-linecap="round"/>';
     if(k==='plane') body='<path d="M15 48h28L52 18h10L58 48h25l4 6-29 4v20H50V59l-31-5z" fill="#58C9E8" stroke="#33305A" stroke-width="4" stroke-linejoin="round"/>';
     if(k==='cactus') body='<path d="M43 78V35q0-12 9-12t9 12v10h8v-8q0-7 7-7t7 7v17q0 9-9 9H61v15zM43 51H31v-8q0-7-7-7t-7 7v15q0 9 9 9h17z" fill="#62B85A" stroke="#33305A" stroke-width="4"/>';
@@ -195,7 +199,22 @@
     return fallback(fallbackId,label);
   }
 
-  const api={picture,fallback,resolve:(id)=>map[String(id??'')]||null,catalog:Object.values(map)};
+  function isIllustrationToken(token){
+    return !!map[token]||/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/u.test(token);
+  }
+
+  function renderChoice(value,translate){
+    const token=String(value??'');
+    return isIllustrationToken(token)?picture(token,token):
+      (typeof translate==='function'?translate(token):token);
+  }
+
+  function renderTextSequence(value){
+    return String(value??'').replace(/\S+/gu,token=>
+      isIllustrationToken(token)?picture(token,token):token);
+  }
+
+  const api={picture,fallback,renderChoice,renderTextSequence,resolve:(id)=>map[String(id??'')]||null,catalog:Object.values(map)};
   FunWorld.art=api;
   document.documentElement.classList.add('funworld-art-ready');
 })();

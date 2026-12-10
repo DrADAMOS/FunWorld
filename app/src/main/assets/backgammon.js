@@ -5,6 +5,7 @@
   const available=()=>!window.FunWorldAge||FunWorldAge.isActivityAvailable(ID);
   const profileId=()=>window.FunWorldAge?FunWorldAge.getProfile().id:'school';
   const checkerCount=()=>state.checkerCount||15;
+  const signal=name=>{if(typeof window.dispatchEvent==='function'&&typeof Event==='function')window.dispatchEvent(new Event(name))};
   let activeProfile=null,active=false;
 
   const STYLE=`
@@ -64,7 +65,7 @@
     const s=document.createElement('style');s.id='fw-backgammon-style';s.textContent=STYLE;document.head.appendChild(s);
   }
 
-  const state={points:[],bar:{w:0,b:0},off:{w:0,b:0},turn:'w',dice:[],moves:[],selected:null,level:1,checkerCount:15};
+  const state={points:[],bar:{w:0,b:0},off:{w:0,b:0},turn:'w',dice:[],moves:[],selected:null,level:1,checkerCount:15,mode:'2p',aiDifficulty:2};
   function savedData(){
     try{const x=JSON.parse(localStorage.getItem(STORAGE)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(e){return {}}
   }
@@ -93,11 +94,12 @@
   }
   function load(){
     state.points=[];
+    state.mode='2p';state.aiDifficulty=2;
     try{
       const data=savedData();
       const x=data.profiles?.[activeProfile]||(activeProfile==='teen'&&data.points?data:null);
       const count=activeProfile==='school'?7:15;
-      if(validSave(x,count))Object.assign(state,{points:x.points.map(p=>[...p]),bar:{...x.bar},off:{...x.off},turn:x.turn,dice:[...x.dice],moves:[],selected:null,level:1,checkerCount:count});
+      if(validSave(x,count))Object.assign(state,{points:x.points.map(p=>[...p]),bar:{...x.bar},off:{...x.off},turn:x.turn,dice:[...x.dice],moves:[],selected:null,level:1,checkerCount:count,mode:x.mode==='ai'?'ai':'2p',aiDifficulty:[1,2,3].includes(x.aiDifficulty)?x.aiDifficulty:2});
     }catch(e){}
   }
   function reset(){
@@ -113,7 +115,7 @@
       state.points[0]=Array(2).fill('w'); state.points[11]=Array(5).fill('w'); state.points[16]=Array(3).fill('w'); state.points[18]=Array(5).fill('w');
       state.points[23]=Array(2).fill('b'); state.points[12]=Array(5).fill('b'); state.points[7]=Array(3).fill('b'); state.points[5]=Array(5).fill('b');
     }
-    state.bar={w:0,b:0};state.off={w:0,b:0};state.turn='w';state.dice=[];state.moves=[];state.selected=null;save();
+    state.bar={w:0,b:0};state.off={w:0,b:0};state.turn='w';state.dice=[];state.moves=[];state.selected=null;save();signal('funworld:backgammon-reset');
   }
   function roll(){
     if(!active||!available()||state.dice.length||state.off[state.turn]>=checkerCount())return;
@@ -395,6 +397,7 @@
       focusAction==='roll'&&!canRoll?el.querySelector('.bg-point.movable,.bg-point.destination'):
       focusAction?el.querySelector('[data-act="'+focusAction+'"]'):null;
     nextFocus?.focus?.({preventScroll:true});
+    signal('funworld:backgammon-rendered');
   }
   function tapPoint(i){
     if(!active||!available())return;
@@ -450,7 +453,7 @@
     if(document.body)document.body.scrollTop=0;
     window.scrollTo?.(0,0);
   }
-  function stop(){save();active=false;state.selected=null;document.body?.classList?.remove('fw-backgammon-active');}
+  function stop(){save();active=false;state.selected=null;document.body?.classList?.remove('fw-backgammon-active');signal('funworld:backgammon-stop');}
 
   const screen=document.createElement('section');
   screen.className='screen';screen.id=ID;
@@ -482,5 +485,5 @@
   window.addEventListener('funworld-language-change',()=>{refreshText();if(active)render()});
   refreshText();
   refreshAge();
-  window.FunWorldBackgammon={start,stop,reset,roll,state,legalDestinations,barDestinations,move,normalizeTurn,finishTurnIfNeeded};
+  window.FunWorldBackgammon={start,stop,reset,roll,state,legalDestinations,barDestinations,move,normalizeTurn,finishTurnIfNeeded,save,render};
 })();

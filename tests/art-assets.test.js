@@ -23,4 +23,29 @@ const apple = window.FunWorld.art.picture('apple', 'Apple');
 assert.match(apple, /<img/);
 assert.match(apple, /art\/fruits\/apple\.webp/);
 
-console.log('Art asset fallback: 4 assertions passed.');
+const art = window.FunWorld.art;
+assert.equal(art.resolve('rocket'), 'fallback:rocket');
+const rocket = art.picture('rocket', 'Rocket');
+assert.match(rocket, /<svg/);
+assert.doesNotMatch(rocket, /<img/);
+assert.equal(art.resolve('plane'), 'fallback:plane');
+assert.match(art.picture('plane', 'Plane'), /<svg/);
+assert.equal(art.resolve('key'), 'objects/key');
+assert.match(art.picture('key', 'Key'), /src="art\/objects\/key\.webp"/);
+const translatedLion = art.renderChoice('lion', value => value === 'lion' ? 'أسد' : value);
+assert.match(translatedLion, /alt="lion"/);
+assert.doesNotMatch(translatedLion, /أسد/);
+assert.equal(art.renderChoice('ordinary text', value => `translated:${value}`), 'translated:ordinary text');
+
+const patternSymbols = ['🔴', '🟡', '🔵', '🟢', '🟣', '🟠', '⭐', '❤️'];
+const renderedPattern = art.renderTextSequence(patternSymbols.join(' '));
+assert.equal((renderedPattern.match(/<svg /g) || []).length, patternSymbols.length);
+for (const symbol of patternSymbols) {
+  assert.ok(renderedPattern.includes(`aria-label="${symbol}"`), `Missing artwork for ${symbol}`);
+}
+for (const color of ['#E8483F', '#FFD34D', '#2E86D6', '#62B85A', '#9B7BFF', '#FF9F43']) {
+  assert.ok(renderedPattern.includes(`fill="${color}"`), `Missing distinct pattern color ${color}`);
+}
+assert.equal((renderedPattern.match(/<\/svg> /g) || []).length, patternSymbols.length - 1);
+
+console.log('Art asset fallback and prompt sequence checks passed.');
